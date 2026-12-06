@@ -1,0 +1,18 @@
+{
+  "name": "靠餐優 · 台灣常用通路優惠券搜尋",
+  "short_name": "靠餐優",
+  "description": "無廣告台灣連鎖餐飲、超商與咖啡飲品優惠代碼搜尋工具，支援每月 1 號自動更新、一鍵複製代碼與前往官方點餐。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#f97316",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

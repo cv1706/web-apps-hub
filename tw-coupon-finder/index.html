@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="coral">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>靠餐優 · 台灣常用通路優惠代碼</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0c0f16;
+      --surface: #141923;
+      --surface-2: #1b2230;
+      --surface-hover: #212a3b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fc;
+      --text-muted: #93a0b8;
+      --accent: #f97316;
+      --accent-2: #fb7185;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-border: rgba(249, 115, 22, 0.45);
+      --green: #22c55e;
+      --price-bg: rgba(244, 63, 94, 0.16);
+      --price-text: #fda4af;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.48);
+    }
+
+    html[data-theme="sunset"] {
+      --bg: #110d12;
+      --surface: #1c151d;
+      --surface-2: #251c27;
+      --surface-hover: #2f2332;
+      --accent: #fb7185;
+      --accent-2: #f97316;
+      --accent-soft: rgba(251, 113, 133, 0.15);
+      --accent-border: rgba(251, 113, 133, 0.45);
+    }
+
+    html[data-theme="mint"] {
+      --bg: #091315;
+      --surface: #101e22;
+      --surface-2: #16292e;
+      --surface-hover: #1d353b;
+      --accent: #14b8a6;
+      --accent-2: #38bdf8;
+      --accent-soft: rgba(20, 184, 166, 0.15);
+      --accent-border: rgba(20, 184, 166, 0.45);
+      --price-bg: rgba(20, 184, 166, 0.18);
+      --price-text: #5eead4;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --surface-hover: #e5ebf3;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text: #0f172a;
+      --text-muted: #526075;
+      --accent: #ea580c;
+      --accent-2: #e11d48;
+      --accent-soft: rgba(234, 88, 12, 0.1);
+      --accent-border: rgba(234, 88, 12, 0.4);
+      --price-bg: rgba(225, 29, 72, 0.1);
+      --price-text: #be123c;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 88px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-sub {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+    .share-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .share-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Controls Row */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-dot.active {
+      border-color: var(--text);
+      transform: scale(1.1);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .badge-count {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
+    }
+
+    .btn-primary-gradient {
+      border: none;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28);
+    }
+
+    .btn-primary-gradient:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Category Bar */
+    .category-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cat-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-tab.active {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    /* Search Input */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 38px 12px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    /* Brand Grid */
+    .brand-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .brand-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .brand-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .brand-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .brand-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-stats {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Cross-brand Quick Matches */
+    .quick-matches {
+      margin-top: 22px;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Drawer / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 640px) {
+      .sheet {
+        border-radius: 22px;
+        max-height: 86vh;
+      }
+    }
+
+    .sheet-header {
+      padding: 16px 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sheet-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sheet-brand .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 1rem;
+    }
+
+    .sheet-brand h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .source-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .official-link-btn {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .sheet-body {
+      padding: 12px 14px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    /* Coupon Card */
+    .coupon-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .coupon-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .coupon-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .price-pill {
+      background: var(--price-bg);
+      color: var(--price-text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .coupon-desc {
+      font-size: 0.84rem;
+      color: var(--text);
+      opacity: 0.9;
+    }
+
+    .coupon-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .meta-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    .coupon-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .copy-code-btn {
+      border: 1px dashed var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-code-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .copy-code-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .fav-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fav-btn.active {
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #facc15;
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    .load-more-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Form Modal */
+    .form-sheet {
+      padding: 18px;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      max-width: calc(100vw - 28px);
+      transition: transform 0.22s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-action {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand-bar">
+        <div class="brand-title-wrap">
+          <img src="./icon.svg" alt="靠餐優" class="app-logo" />
+          <div class="title-group">
+            <h1>靠餐優 <span class="title-sub">台灣常用通路優惠代碼</span></h1>
+            <div class="status-pill">
+              <span class="dot-live"></span>
+              <span id="updateStatusText">每月 1 號自動更新 · 載入中...</span>
+            </div>
+          </div>
+        </div>
+        <button class="share-btn" id="shareAppBtn" title="分享給親友使用">分享</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="theme-switcher" aria-label="主題切換">
+          <button class="theme-dot active" data-theme-pick="coral" style="background: linear-gradient(135deg,#0c0f16 50%,#f97316 50%)" title="深海橘"></button>
+          <button class="theme-dot" data-theme-pick="sunset" style="background: linear-gradient(135deg,#110d12 50%,#fb7185 50%)" title="夜櫻紅"></button>
+          <button class="theme-dot" data-theme-pick="mint" style="background: linear-gradient(135deg,#091315 50%,#14b8a6 50%)" title="極光綠"></button>
+          <button class="theme-dot" data-theme-pick="light" style="background: linear-gradient(135deg,#f4f6fa 50%,#ea580c 50%)" title="日間白"></button>
+        </div>
+
+        <button class="pill-btn" id="openFavBtn">
+          <span>★ 收藏</span>
+          <span class="badge-count" id="favCountBadge">0</span>
+        </button>
+
+        <button class="pill-btn" id="openAddModalBtn">+ 新增代碼</button>
+
+        <button class="btn-primary-gradient" id="checkUpdateBtn">檢查更新</button>
+      </div>
+    </header>
+
+    <nav class="category-box" id="categoryTabs">
+      <button class="cat-tab active" data-cat="all">全部品牌</button>
+      <button class="cat-tab" data-cat="fastfood">速食炸雞</button>
+      <button class="cat-tab" data-cat="pizza">披薩</button>
+      <button class="cat-tab" data-cat="cvs">超商</button>
+      <button class="cat-tab" data-cat="coffee">咖啡飲品</button>
+    </nav>
+
+    <div class="search-wrap">
+      <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        type="search"
+        id="globalSearchInput"
+        class="search-input"
+        placeholder="跨品牌搜尋：蛋撻、買一送一、咖啡、代碼..."
+      />
+      <button class="search-clear" id="globalSearchClear" aria-label="清除搜尋">×</button>
+    </div>
+
+    <p class="hint-text" id="gridHintText">點選任一通路圖示，立即展開當期優惠代碼與官方點餐連結</p>
+
+    <section class="brand-grid" id="brandGrid"></section>
+
+    <section class="quick-matches" id="quickMatchesSection" style="display:none;">
+      <div class="section-title">
+        <span id="quickMatchesTitle">搜尋結果</span>
+      </div>
+      <div id="quickMatchesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+  </div>
+
+  <!-- 品牌詳情抽屜 / 收藏清單 -->
+  <div class="modal-backdrop" id="brandModal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-header">
+        <div class="sheet-top">
+          <div class="sheet-brand">
+            <div class="brand-badge" id="modalBrandBadge"></div>
+            <div>
+              <h2 id="modalBrandName"></h2>
+              <span class="source-tag" id="modalSourceTag"></span>
+            </div>
+          </div>
+          <div class="sheet-actions">
+            <a id="modalOfficialLink" class="official-link-btn" href="#" target="_blank" rel="noopener noreferrer">
+              前往官方 App / 點餐
+            </a>
+            <button class="icon-btn" id="closeBrandModal" aria-label="關閉">×</button>
+          </div>
+        </div>
+
+        <div class="search-wrap" style="margin-bottom:0;">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="modalSearchInput"
+            class="search-input"
+            style="padding-top:9px;padding-bottom:9px;"
+            placeholder="篩選代碼或餐點關鍵字（如：蛋撻、炸雞、買一送一）"
+          />
+        </div>
+
+        <div class="filter-chips" id="modalFilterChips">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="has_code">有優惠碼</button>
+          <button class="chip" data-filter="under_100">100 元以下</button>
+          <button class="chip" data-filter="fav">已收藏</button>
+          <button class="chip" data-filter="custom">自訂新增</button>
+          <button class="chip" id="modalAddCodeBtn" style="border-style:dashed;color:var(--accent);">+ 新增此店代碼</button>
+        </div>
+      </div>
+
+      <div class="sheet-body" id="modalCouponList"></div>
+    </div>
+  </div>
+
+  <!-- 新增自訂代碼彈窗 -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="sheet form-sheet" role="dialog" aria-modal="true">
+      <div class="sheet-top" style="margin-bottom:4px;">
+        <h2 style="margin:0;font-size:1.05rem;">新增自訂優惠代碼</h2>
+        <button class="icon-btn" id="closeAddModal" aria-label="關閉">×</button>
+      </div>
+      <div class="form-group">
+        <label for="addBrandSelect">選擇通路品牌</label>
+        <select id="addBrandSelect" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label for="addTitleInput">優惠名稱</label>
+        <input id="addTitleInput" class="form-control" type="text" placeholder="例如：週末買一送一 / 隱藏個人餐" />
+      </div>
+      <div class="form-group">
+        <label for="addCodeInput">優惠代碼（選填）</label>
+        <input id="addCodeInput" class="form-control" type="text" placeholder="例如：16217 或 OPEN2026" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label for="addPriceInput">價格（元，選填）</label>
+          <input id="addPriceInput" class="form-control" type="number" min="0" placeholder="例如：99" />
+        </div>
+        <div class="form-group">
+          <label for="addExpiresInput">有效期限（選填）</label>
+          <input id="addExpiresInput" class="form-control" type="date" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="addDescInput">餐點 / 活動說明</label>
+        <input id="addDescInput" class="form-control" type="text" placeholder="例如：雙色轉轉QQ球 + 無糖綠茶(小)" />
+      </div>
+      <button class="btn-primary-gradient" id="saveCustomCouponBtn" style="justify-content:center;padding:12px;">
+        儲存至本機清單
+      </button>
+    </div>
+  </div>
+
+  <!-- 底部複製提示 Toast -->
+  <div class="toast" id="toastBox" role="status" aria-live="polite">
+    <span id="toastMessage" style="font-size:0.84rem;font-weight:600;"></span>
+    <a id="toastActionLink" class="toast-action" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">前往官方輸入</a>
+  </div>
+
+  <script>
+    const STORAGE_FAVS = 'tw_coupon_favs_v1';
+    const STORAGE_CUSTOM = 'tw_coupon_custom_v1';
+    const STORAGE_THEME = 'tw_coupon_theme_v1';
+    const STORAGE_DATA_CACHE = 'tw_coupon_data_cache_v1';
+
+    const BRAND_SHORT_ICONS = {
+      kfc: 'KFC',
+      pizzahut: 'PH',
+      burgerking: 'BK',
+      dominos: 'DM',
+      mcdonalds: 'M',
+      mos: 'MOS',
+      '7eleven': '7-11',
+      familymart: '全家',
+      starbucks: 'SB',
+      louisa: 'LOU'
+    };
+
+    const state = {
+      data: null,
+      category: 'all',
+      globalQuery: '',
+      activeBrandId: null,
+      favoritesMode: false,
+      modalQuery: '',
+      modalFilter: 'all',
+      renderLimit: 50,
+      favIds: new Set(JSON.parse(localStorage.getItem(STORAGE_FAVS) || '[]')),
+      customByBrand: JSON.parse(localStorage.getItem(STORAGE_CUSTOM) || '{}')
+    };
+
+    let toastTimer = null;
+
+    function showToast(message, actionUrl = '', actionLabel = '前往官方 App / 點餐') {
+      const box = document.getElementById('toastBox');
+      const msgEl = document.getElementById('toastMessage');
+      const linkEl = document.getElementById('toastActionLink');
+      msgEl.textContent = message;
+      if (actionUrl) {
+        linkEl.href = actionUrl;
+        linkEl.textContent = actionLabel;
+        linkEl.style.display = 'inline-block';
+      } else {
+        linkEl.style.display = 'none';
+      }
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 4200);
+    }
+
+    function saveFavs() {
+      localStorage.setItem(STORAGE_FAVS, JSON.stringify([...state.favIds]));
+      document.getElementById('favCountBadge').textContent = state.favIds.size;
+    }
+
+    function saveCustomCoupons() {
+      localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(state.customByBrand));
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(STORAGE_THEME, theme);
+      document.querySelectorAll('.theme-dot').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.themePick === theme);
+      });
+    }
+
+    function getMergedCoupons(brand) {
+      const customs = (state.customByBrand[brand.id] || []).map((c) => ({ ...c, is_custom: true }));
+      return [...customs, ...(brand.coupons || [])];
+    }
+
+    async function loadCouponData(forceNetwork = false) {
+      const btn = document.getElementById('checkUpdateBtn');
+      if (forceNetwork) {
+        btn.disabled = true;
+        btn.textContent = '檢查中...';
+      }
+
+      try {
+        const url = forceNetwork ? `./data/coupons.json?t=${Date.now()}` : './data/coupons.json';
+        const res = await fetch(url, { cache: forceNetwork ? 'no-store' : 'default' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const prevVersion = state.data?.version;
+        state.data = json;
+        localStorage.setItem(STORAGE_DATA_CACHE, JSON.stringify(json));
+        renderAll();
+        if (forceNetwork) {
+          if (prevVersion && prevVersion === json.version) {
+            showToast(`目前已是最新版本（${json.version}）`);
+          } else {
+            showToast(`已更新至最新版本（${json.version}）`);
+          }
+        }
+      } catch (err) {
+        const cached = localStorage.getItem(STORAGE_DATA_CACHE);
+        if (cached && !state.data) {
+          state.data = JSON.parse(cached);
+          renderAll();
+          showToast('目前處於離線模式，顯示本機快取資料');
+        } else if (forceNetwork) {
+          showToast('無法連線更新伺服器，請稍後再試');
+        }
+      } finally {
+        if (forceNetwork) {
+          btn.disabled = false;
+          btn.textContent = '檢查更新';
+        }
+      }
+    }
+
+    function renderAll() {
+      if (!state.data) return;
+      document.getElementById('updateStatusText').textContent =
+        `每月 1 號自動更新 · 下次 ${state.data.next_auto_update || '下月 1 號'}`;
+      document.getElementById('favCountBadge').textContent = state.favIds.size;
+
+      const select = document.getElementById('addBrandSelect');
+      select.innerHTML = state.data.brands
+        .map((b) => `<option value="${b.id}">${b.name}</option>`)
+        .join('');
+
+      renderBrandGrid();
+      renderQuickMatches();
+    }
+
+    function renderBrandGrid() {
+      const grid = document.getElementById('brandGrid');
+      const q = state.globalQuery.trim().toLowerCase();
+      const brands = (state.data?.brands || []).filter((b) => {
+        if (state.category !== 'all' && b.category !== state.category) return false;
+        if (!q) return true;
+        if (b.name.toLowerCase().includes(q) || b.category_label.toLowerCase().includes(q)) return true;
+        return getMergedCoupons(b).some(
+          (c) =>
+            (c.title || '').toLowerCase().includes(q) ||
+            (c.description || '').toLowerCase().includes(q) ||
+            (c.code || '').toLowerCase().includes(q)
+        );
+      });
+
+      if (brands.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">找不到符合「${escapeHtml(state.globalQuery)}」的通路或優惠</div>`;
+        return;
+      }
+
+      grid.innerHTML = brands
+        .map((b) => {
+          const items = getMergedCoupons(b);
+          const codeCount = items.filter((c) => c.code).length;
+          const shortIcon = BRAND_SHORT_ICONS[b.id] || b.name.slice(0, 2);
+          return `
+            <article class="brand-card" data-brand-id="${b.id}">
+              <div class="brand-badge" style="background:${b.color};">${escapeHtml(shortIcon)}</div>
+              <div class="brand-name">${escapeHtml(b.name)}</div>
+              <div class="brand-stats">${items.length} 筆 · ${codeCount} 組代碼</div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.brand-card').forEach((card) => {
+        card.addEventListener('click', () => openBrandModal(card.dataset.brandId, state.globalQuery));
+      });
+    }
+
+    function renderQuickMatches() {
+      const section = document.getElementById('quickMatchesSection');
+      const list = document.getElementById('quickMatchesList');
+      const q = state.globalQuery.trim().toLowerCase();
+      if (!q || !state.data) {
+        section.style.display = 'none';
+        return;
+      }
+
+      const matches = [];
+      for (const brand of state.data.brands) {
+        if (state.category !== 'all' && brand.category !== state.category) continue;
+        for (const c of getMergedCoupons(brand)) {
+          const hit =
+            (c.title || '').toLowerCase().includes(q) ||
+            (c.description || '').toLowerCase().includes(q) ||
+            (c.code || '').toLowerCase().includes(q);
+          if (hit) {
+            matches.push({ brand, coupon: c });
+            if (matches.length >= 24) break;
+          }
+        }
+        if (matches.length >= 24) break;
+      }
+
+      if (matches.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+      document.getElementById('quickMatchesTitle').textContent = `跨品牌快速匹配（前 ${matches.length} 筆）`;
+      list.innerHTML = matches.map(({ brand, coupon }) => createCouponCardHtml(brand, coupon, true)).join('');
+      bindCouponCardEvents(list);
+    }
+
+    function openBrandModal(brandId, prefillQuery = '') {
+      state.favoritesMode = false;
+      state.activeBrandId = brandId;
+      state.modalQuery = prefillQuery;
+      state.modalFilter = 'all';
+      state.renderLimit = 50;
+
+      const brand = state.data.brands.find((b) => b.id === brandId);
+      if (!brand) return;
+
+      const badge = document.getElementById('modalBrandBadge');
+      badge.style.background = brand.color;
+      badge.textContent = BRAND_SHORT_ICONS[brand.id] || brand.name.slice(0, 2);
+      document.getElementById('modalBrandName').textContent = brand.name;
+      document.getElementById('modalSourceTag').textContent = brand.source;
+
+      const link = document.getElementById('modalOfficialLink');
+      link.href = brand.app_url || brand.official_url;
+      link.style.display = 'inline-flex';
+
+      document.getElementById('modalAddCodeBtn').style.display = 'inline-block';
+      document.getElementById('modalSearchInput').value = prefillQuery;
+      updateModalFilterChips();
+      renderModalList();
+      document.getElementById('brandModal').classList.add('open');
+    }
+
+    function openFavoritesModal() {
+      state.favoritesMode = true;
+      state.activeBrandId = null;
+      state.modalQuery = '';
+      state.modalFilter = 'all';
+      state.renderLimit = 80;
+
+      const badge = document.getElementById('modalBrandBadge');
+      badge.style.background = 'linear-gradient(135deg, #f59e0b, #f97316)';
+      badge.textContent = '★';
+      document.getElementById('modalBrandName').textContent = '我的收藏夾';
+      document.getElementById('modalSourceTag').textContent = `共收藏 ${state.favIds.size} 筆優惠`;
+      document.getElementById('modalOfficialLink').style.display = 'none';
+      document.getElementById('modalAddCodeBtn').style.display = 'none';
+      document.getElementById('modalSearchInput').value = '';
+      updateModalFilterChips();
+      renderModalList();
+      document.getElementById('brandModal').classList.add('open');
+    }
+
+    function updateModalFilterChips() {
+      document.querySelectorAll('#modalFilterChips .chip[data-filter]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === state.modalFilter);
+      });
+    }
+
+    function renderModalList() {
+      const container = document.getElementById('modalCouponList');
+      if (!state.data) return;
+
+      const q = state.modalQuery.trim().toLowerCase();
+      let pairs = [];
+
+      if (state.favoritesMode) {
+        for (const brand of state.data.brands) {
+          for (const c of getMergedCoupons(brand)) {
+            if (state.favIds.has(c.id)) pairs.push({ brand, coupon: c });
+          }
+        }
+      } else {
+        const brand = state.data.brands.find((b) => b.id === state.activeBrandId);
+        if (!brand) return;
+        pairs = getMergedCoupons(brand).map((c) => ({ brand, coupon: c }));
+      }
+
+      const filtered = pairs.filter(({ coupon: c }) => {
+        if (state.modalFilter === 'has_code' && !c.code) return false;
+        if (state.modalFilter === 'under_100' && !(typeof c.price === 'number' && c.price <= 100)) return false;
+        if (state.modalFilter === 'fav' && !state.favIds.has(c.id)) return false;
+        if (state.modalFilter === 'custom' && !c.is_custom) return false;
+        if (!q) return true;
+        return (
+          (c.title || '').toLowerCase().includes(q) ||
+          (c.description || '').toLowerCase().includes(q) ||
+          (c.code || '').toLowerCase().includes(q)
+        );
+      });
+
+      const activeBrand = state.favoritesMode
+        ? null
+        : state.data.brands.find((b) => b.id === state.activeBrandId);
+
+      let html = '';
+      if (activeBrand?.note) {
+        html += `<div class="brand-note">${escapeHtml(activeBrand.note)}</div>`;
+      }
+
+      if (filtered.length === 0) {
+        html += `<div class="empty-state">目前篩選條件下沒有符合的優惠代碼，可嘗試清除關鍵字或點「+ 新增代碼」。</div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      const slice = filtered.slice(0, state.renderLimit);
+      html += slice.map(({ brand, coupon }) => createCouponCardHtml(brand, coupon, state.favoritesMode)).join('');
+
+      if (filtered.length > state.renderLimit) {
+        const remain = filtered.length - state.renderLimit;
+        html += `<button class="load-more-btn" id="loadMoreBtn">顯示更多優惠（尚有 ${remain} 筆）</button>`;
+      }
+
+      container.innerHTML = html;
+      bindCouponCardEvents(container);
+
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', () => {
+          state.renderLimit += 60;
+          renderModalList();
+        });
+      }
+    }
+
+    function createCouponCardHtml(brand, c, showBrandPrefix = false) {
+      const isFav = state.favIds.has(c.id);
+      const priceBadge = typeof c.price === 'number' ? `<span class="price-pill">$${c.price}</span>` : '';
+      const brandPrefix = showBrandPrefix
+        ? `<span class="meta-tag" style="color:var(--text);font-weight:700;">${escapeHtml(brand.name)}</span>`
+        : '';
+      const tagsHtml = (c.tags || [])
+        .map((t) => `<span class="meta-tag">${escapeHtml(t)}</span>`)
+        .join('');
+      const customBadge = c.is_custom ? `<span class="meta-tag" style="color:var(--accent);">自訂</span>` : '';
+
+      const actionBtn = c.code
+        ? `<button class="copy-code-btn" data-copy-code="${escapeHtml(c.code)}" data-official-url="${escapeHtml(brand.app_url || brand.official_url)}" data-brand-name="${escapeHtml(brand.name)}">
+             <span>${escapeHtml(c.code)}</span>
+             <span class="copy-code-sub">點我複製</span>
+           </button>`
+        : `<a class="copy-code-btn" style="text-decoration:none;" href="${escapeHtml(brand.app_url || brand.official_url)}" target="_blank" rel="noopener noreferrer">
+             <span>前往官方活動頁</span>
+           </a>`;
+
+      return `
+        <article class="coupon-card">
+          <div class="coupon-head">
+            ${brandPrefix}
+            <span class="coupon-title">${escapeHtml(c.title)}</span>
+            ${priceBadge}
+          </div>
+          <div class="coupon-desc">${escapeHtml(c.description || '')}</div>
+          <div class="coupon-meta">
+            ${tagsHtml}
+            ${customBadge}
+            <span>效期：${escapeHtml(c.expires || '依官網公告')}</span>
+          </div>
+          <div class="coupon-footer">
+            ${actionBtn}
+            <button class="fav-btn ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(c.id)}">
+              ${isFav ? '★ 已收藏' : '☆ 收藏'}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindCouponCardEvents(rootEl) {
+      rootEl.querySelectorAll('[data-copy-code]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = btn.dataset.copyCode;
+          const url = btn.dataset.officialUrl;
+          const bName = btn.dataset.brandName;
+          await copyText(code);
+          showToast(`已複製 ${bName} 代碼：${code}`, url, '前往官方 App / 點餐');
+        });
+      });
+
+      rootEl.querySelectorAll('[data-fav-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.favId;
+          if (state.favIds.has(id)) {
+            state.favIds.delete(id);
+            btn.classList.remove('active');
+            btn.textContent = '☆ 收藏';
+          } else {
+            state.favIds.add(id);
+            btn.classList.add('active');
+            btn.textContent = '★ 已收藏';
+          }
+          saveFavs();
+          if (state.favoritesMode) {
+            document.getElementById('modalSourceTag').textContent = `共收藏 ${state.favIds.size} 筆優惠`;
+            renderModalList();
+          }
+        });
+      });
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.theme-dot').forEach((btn) => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.themePick));
+    });
+
+    document.querySelectorAll('#categoryTabs .cat-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#categoryTabs .cat-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.category = tab.dataset.cat;
+        renderBrandGrid();
+        renderQuickMatches();
+      });
+    });
+
+    const globalSearchInput = document.getElementById('globalSearchInput');
+    const globalSearchClear = document.getElementById('globalSearchClear');
+    globalSearchInput.addEventListener('input', (e) => {
+      state.globalQuery = e.target.value;
+      globalSearchClear.classList.toggle('visible', state.globalQuery.length > 0);
+      renderBrandGrid();
+      renderQuickMatches();
+    });
+    globalSearchClear.addEventListener('click', () => {
+      globalSearchInput.value = '';
+      state.globalQuery = '';
+      globalSearchClear.classList.remove('visible');
+      renderBrandGrid();
+      renderQuickMatches();
+    });
+
+    document.getElementById('checkUpdateBtn').addEventListener('click', () => loadCouponData(true));
+    document.getElementById('openFavBtn').addEventListener('click', openFavoritesModal);
+
+    document.getElementById('closeBrandModal').addEventListener('click', () => {
+      document.getElementById('brandModal').classList.remove('open');
+    });
+    document.getElementById('brandModal').addEventListener('click', (e) => {
+      if (e.target.id === 'brandModal') document.getElementById('brandModal').classList.remove('open');
+    });
+
+    document.getElementById('modalSearchInput').addEventListener('input', (e) => {
+      state.modalQuery = e.target.value;
+      state.renderLimit = 50;
+      renderModalList();
+    });
+
+    document.querySelectorAll('#modalFilterChips .chip[data-filter]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.modalFilter = chip.dataset.filter;
+        state.renderLimit = 50;
+        updateModalFilterChips();
+        renderModalList();
+      });
+    });
+
+    // Custom Add Modal
+    function openAddModal(preselectBrandId = null) {
+      if (preselectBrandId) {
+        document.getElementById('addBrandSelect').value = preselectBrandId;
+      }
+      document.getElementById('addModal').classList.add('open');
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => openAddModal());
+    document.getElementById('modalAddCodeBtn').addEventListener('click', () => openAddModal(state.activeBrandId));
+    document.getElementById('closeAddModal').addEventListener('click', () => {
+      document.getElementById('addModal').classList.remove('open');
+    });
+    document.getElementById('addModal').addEventListener('click', (e) => {
+      if (e.target.id === 'addModal') document.getElementById('addModal').classList.remove('open');
+    });
+
+    document.getElementById('saveCustomCouponBtn').addEventListener('click', () => {
+      const brandId = document.getElementById('addBrandSelect').value;
+      const title = document.getElementById('addTitleInput').value.trim();
+      const code = document.getElementById('addCodeInput').value.trim();
+      const priceRaw = document.getElementById('addPriceInput').value.trim();
+      const expires = document.getElementById('addExpiresInput').value.trim() || '自訂效期';
+      const desc = document.getElementById('addDescInput').value.trim() || '使用者自訂優惠項目';
+
+      if (!title) {
+        showToast('請輸入優惠名稱');
+        return;
+      }
+
+      const item = {
+        id: `custom-${Date.now()}`,
+        title,
+        code,
+        price: priceRaw !== '' ? Number(priceRaw) : null,
+        expires,
+        description: desc,
+        tags: code ? ['自訂代碼'] : ['自訂筆記'],
+        is_custom: true
+      };
+
+      if (!state.customByBrand[brandId]) state.customByBrand[brandId] = [];
+      state.customByBrand[brandId].unshift(item);
+      saveCustomCoupons();
+
+      document.getElementById('addTitleInput').value = '';
+      document.getElementById('addCodeInput').value = '';
+      document.getElementById('addPriceInput').value = '';
+      document.getElementById('addExpiresInput').value = '';
+      document.getElementById('addDescInput').value = '';
+      document.getElementById('addModal').classList.remove('open');
+
+      renderBrandGrid();
+      if (state.activeBrandId === brandId && document.getElementById('brandModal').classList.contains('open')) {
+        renderModalList();
+      }
+      showToast('已新增自訂優惠代碼');
+    });
+
+    document.getElementById('shareAppBtn').addEventListener('click', async () => {
+      const shareData = {
+        title: '靠餐優 · 台灣常用通路優惠代碼',
+        text: '免看蓋板廣告！速食、超商、咖啡優惠代碼一鍵複製並前往官方點餐。',
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch {}
+      }
+      await copyText(window.location.href);
+      showToast('已複製工具網址，可直接貼給親友');
+    });
+
+    // Init
+    applyTheme(localStorage.getItem(STORAGE_THEME) || 'coral');
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    loadCouponData(false);
+  </script>
+</body>
+</html>
