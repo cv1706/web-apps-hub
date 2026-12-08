@@ -146,12 +146,11 @@
     </div>
 
     <div class="flex items-center space-x-2 sm:space-x-3">
-      <!-- 暫時隱藏返回主畫面功能（回到首頁 Hub 連結）
-      <a href="../../../output/web-apps-hub/index.html" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center space-x-1" title="返回 Web Apps Hub 總覽">
+      <!-- 回到首頁 Hub 連結 -->
+      <a href="../index.html" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center space-x-1" title="返回 Web Apps Hub 總覽">
         <i data-lucide="layout-grid" class="w-4 h-4"></i>
         <span class="hidden md:inline">應用總覽</span>
       </a>
-      -->
 
       <!-- 使用說明按鈕 -->
       <button id="btn-open-help" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center space-x-1" title="查看操作指引與功能說明">
@@ -453,7 +452,28 @@
             <p class="text-[10px] text-slate-400">「平衡」兼顧手機閱讀與文字清晰度，體積約縮減 70% 至 85%。</p>
           </div>
 
-          <!-- 5. 防偽浮水印與頁尾編號 -->
+          <!-- 5. 文件標題設定 -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="cfg-doc-title" class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                文件標題 (選填)
+              </label>
+              <span class="text-[10px] text-slate-400">留空則不顯示</span>
+            </div>
+            <input type="text" id="cfg-doc-title" placeholder="例：2026 年度設備巡檢紀錄表" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 select-text">
+            <div class="flex items-center space-x-3 text-[11px] text-slate-600 dark:text-slate-400">
+              <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                <input type="radio" name="cfg-title-scope" value="first" checked class="text-brand-600 focus:ring-brand-500">
+                <span>僅第一頁頂部</span>
+              </label>
+              <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                <input type="radio" name="cfg-title-scope" value="all" class="text-brand-600 focus:ring-brand-500">
+                <span>每頁頁首皆顯示</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 6. 防偽浮水印與頁尾編號 -->
           <div class="space-y-3">
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
               頁尾頁碼與防偽浮水印
@@ -461,8 +481,8 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label for="cfg-show-page-num" class="text-xs text-slate-600 dark:text-slate-400 flex items-center space-x-1.5 cursor-pointer">
-                  <input type="checkbox" id="cfg-show-page-num" class="rounded text-brand-600 focus:ring-brand-500 border-slate-300 dark:border-slate-700">
-                  <span>啟用頁尾置中頁碼 (如 Page 1 / 10)</span>
+                  <input type="checkbox" id="cfg-show-page-num" checked class="rounded text-brand-600 focus:ring-brand-500 border-slate-300 dark:border-slate-700">
+                  <span>超過 1 頁時顯示頁尾頁碼 (頁數 / 總頁數)</span>
                 </label>
               </div>
 
@@ -471,16 +491,16 @@
                   <label for="cfg-watermark" class="text-[11px] text-slate-500">自訂防偽斜向浮水印 (選填)</label>
                   <span class="text-[10px] text-slate-400">留空則不添加</span>
                 </div>
-                <input type="text" id="cfg-watermark" placeholder="例：僅供身分查核使用 影本無效" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <input type="text" id="cfg-watermark" placeholder="例：僅供身分查核使用 影本無效" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 placeholder-slate-400 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 select-text">
               </div>
             </div>
           </div>
 
-          <!-- 6. 檔名自訂 -->
+          <!-- 7. 檔名自訂 -->
           <div class="space-y-1">
             <label for="cfg-filename" class="block text-[11px] text-slate-500 font-medium">匯出檔案名稱</label>
             <div class="flex items-center space-x-1">
-              <input type="text" id="cfg-filename" value="Photos-Merged" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <input type="text" id="cfg-filename" value="Photos-Merged" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 select-text">
               <span class="text-slate-400 text-xs font-mono">.pdf</span>
             </div>
           </div>
@@ -749,8 +769,8 @@
               <p class="text-[11px] text-slate-500 dark:text-slate-400">提供畫布「分頁排版模擬」與「全螢幕 PDF 閱讀器預覽」，在真正下載前確認每一頁邊距、拼貼與浮水印。</p>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60">
-              <strong class="text-slate-900 dark:text-white block mb-0.5">防偽中文浮水印</strong>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">離線向量繪製透明中文字串（如「僅供身分查核使用」），免載入肥大字型檔即可精準防盜用。</p>
+              <strong class="text-slate-900 dark:text-white block mb-0.5">防偽浮水印與標題備註</strong>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">離線高解析 Canvas 渲染繁體中文文件標題、每張相片置中備註說明與斜向防偽浮水印，免載入字型檔即可精準排版。</p>
             </div>
           </div>
         </section>
@@ -766,9 +786,9 @@
               <strong class="text-brand-600 dark:text-brand-400 block mb-1">【相片轉 PDF】模式：</strong>
               <ol class="space-y-1 list-decimal list-inside text-slate-600 dark:text-slate-300">
                 <li><strong class="text-slate-800 dark:text-slate-200">載入相片</strong>：點擊「選取本機相片」、拖曳檔案至框內，或直接按 <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">Ctrl+V</kbd> 貼上。</li>
-                <li><strong class="text-slate-800 dark:text-slate-200">排序與方向</strong>：長按相片卡片拖曳重排順序；懸浮旋轉按鈕調整橫直向。</li>
-                <li><strong class="text-slate-800 dark:text-slate-200">排版與浮水印</strong>：選擇紙張規格、邊距、單頁拼貼格數（1/2/4 張）、頁碼與防偽浮水印。</li>
-                <li><strong class="text-slate-800 dark:text-slate-200">預覽與匯出</strong>：可點擊「分頁模擬」或「匯出前預覽」，審核無誤點擊下載 PDF。</li>
+                <li><strong class="text-slate-800 dark:text-slate-200">排序、旋轉與備註</strong>：長按相片卡片拖曳重排順序；懸浮旋轉按鈕調整橫直向；於卡片底部輸入框填寫該張照片之備註說明（匯出時置中顯示於圖片下方）。</li>
+                <li><strong class="text-slate-800 dark:text-slate-200">標題、排版與浮水印</strong>：可設定文件標題（選擇僅第一頁頂部或每頁頁首顯示）、紙張規格、邊距、單頁拼貼格數（1/2/4 張）、防偽浮水印，超過 1 頁時預設於頁尾置中顯示「頁數 / 總頁數」。</li>
+                <li><strong class="text-slate-800 dark:text-slate-200">預覽與匯出</strong>：可點擊「分頁模擬」或「匯出前預覽」，審核標題、備註與頁碼無誤後點擊下載 PDF。</li>
               </ol>
             </div>
 
@@ -816,7 +836,7 @@
     let activeMode = 'photo2pdf'; // 'photo2pdf' 或 'pdf2img'
 
     const state = {
-      images: [], // 陣列物件: { id, file, name, size, width, height, rotation (0, 90, 180, 270), thumbUrl }
+      images: [], // 陣列物件: { id, file, name, size, width, height, rotation (0, 90, 180, 270), thumbUrl, note }
       activeView: 'gallery', // 'gallery' (縮圖管理) 或 'pages' (分頁排版模擬)
       cachedPdfBlob: null,
       pageSize: 'a4',
@@ -825,7 +845,9 @@
       fitMode: 'contain',
       gridLayout: 1, // 1, 2, 4
       qualityPreset: 'balanced', // compact, balanced, print, lossless
-      showPageNum: false,
+      docTitle: '',
+      titleScope: 'first', // 'first' | 'all'
+      showPageNum: true,
       watermarkText: '',
       isExporting: false
     };
@@ -940,6 +962,8 @@
     const cfgPageOrientation = document.getElementById('cfg-page-orientation');
     const cfgPageMargin = document.getElementById('cfg-page-margin');
     const cfgImageFit = document.getElementById('cfg-image-fit');
+    const cfgDocTitle = document.getElementById('cfg-doc-title');
+    const cfgTitleScopeRadios = document.querySelectorAll('input[name="cfg-title-scope"]');
     const cfgShowPageNum = document.getElementById('cfg-show-page-num');
     const cfgWatermark = document.getElementById('cfg-watermark');
     const cfgFilename = document.getElementById('cfg-filename');
@@ -1031,6 +1055,7 @@
         const imageMap = new Map(state.images.map(img => [img.id, img]));
         state.images = newOrderIds.map(id => imageMap.get(id)).filter(Boolean);
         updatePageBadges();
+        onParamChange();
       }
     });
 
@@ -1149,7 +1174,8 @@
             width: width,
             height: height,
             rotation: 0,
-            thumbUrl: thumbUrl
+            thumbUrl: thumbUrl,
+            note: ''
           };
 
           state.images.push(newImageObj);
@@ -1267,13 +1293,21 @@
             </div>
           </div>
 
-          <!-- 底部檔名與尺寸 -->
-          <div class="p-2 text-[10px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/40 bg-white dark:bg-slate-800">
-            <p class="truncate font-medium text-slate-700 dark:text-slate-300" title="${item.name}">${item.name}</p>
-            <div class="flex justify-between items-center mt-0.5 font-mono text-[9px] text-slate-400">
-              <span>${item.width} × ${item.height}</span>
-              <span>${formatBytes(item.size)}</span>
+          <!-- 底部檔名、尺寸與備註說明 -->
+          <div class="p-2 text-[10px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-700/40 bg-white dark:bg-slate-800 space-y-1.5">
+            <div>
+              <p class="truncate font-medium text-slate-700 dark:text-slate-300" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
+              <div class="flex justify-between items-center mt-0.5 font-mono text-[9px] text-slate-400">
+                <span>${item.width} × ${item.height}</span>
+                <span>${formatBytes(item.size)}</span>
+              </div>
             </div>
+            <textarea
+              class="photo-note-input w-full px-2 py-1 rounded-md bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 placeholder-slate-400 text-[11px] leading-snug resize-none focus:outline-none focus:ring-1 focus:ring-brand-500 select-text"
+              rows="2"
+              placeholder="新增備註說明 (選填)..."
+              data-id="${item.id}"
+            >${escapeHtml(item.note || '')}</textarea>
           </div>
 
         </div>
@@ -1316,6 +1350,20 @@
             if (cardImg) {
               cardImg.style.transform = `rotate(${target.rotation}deg)`;
             }
+          }
+        });
+      });
+
+      // 備註說明輸入 (防止點擊或選取時觸發預覽)
+      imageGallery.querySelectorAll('.photo-note-input').forEach(textarea => {
+        textarea.addEventListener('click', (e) => e.stopPropagation());
+        textarea.addEventListener('mousedown', (e) => e.stopPropagation());
+        textarea.addEventListener('input', (e) => {
+          const id = textarea.getAttribute('data-id');
+          const target = state.images.find(img => img.id === id);
+          if (target) {
+            target.note = e.target.value;
+            onParamChange();
           }
         });
       });
@@ -1406,6 +1454,8 @@
         }
 
         const marginPadding = Math.min(Math.round(state.margin * 0.45), 28);
+        const showTitleOnPage = Boolean(state.docTitle) && (state.titleScope === 'all' || pageIdx === 0);
+        const showPageNumOnPage = state.showPageNum && totalPages > 1;
 
         html += `
           <div class="flex flex-col items-center w-full max-w-xl">
@@ -1418,14 +1468,28 @@
             <!-- 紙張本體卡片 -->
             <div class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl shadow-xl relative overflow-hidden flex flex-col transition-all" 
                  style="aspect-ratio: ${aspectRatio}; padding: ${marginPadding}px;">
+
+              <!-- 文件標題模擬 (若有) -->
+              ${showTitleOnPage ? `
+                <div class="w-full text-center font-bold text-slate-800 dark:text-slate-100 text-xs sm:text-sm pb-1.5 mb-2 border-b border-slate-200 dark:border-slate-700 shrink-0 break-words">
+                  ${escapeHtml(state.docTitle)}
+                </div>
+              ` : ''}
               
               <!-- 影像網格 -->
-              <div class="w-full h-full grid ${gridColsClass} ${gridRowsClass} gap-2 relative z-0">
+              <div class="w-full flex-1 min-h-0 grid ${gridColsClass} ${gridRowsClass} gap-2 relative z-0">
                 ${currentBatch.map(item => `
-                  <div class="relative w-full h-full bg-slate-50 dark:bg-slate-950/50 rounded flex items-center justify-center overflow-hidden border border-dashed border-slate-200 dark:border-slate-800">
-                    <img src="${item.thumbUrl}" alt="${item.name}" 
-                         class="max-w-full max-h-full ${isFitModeCover ? 'w-full h-full object-cover' : 'object-contain'} transition-transform" 
-                         style="transform: rotate(${item.rotation}deg);">
+                  <div class="relative w-full h-full bg-slate-50 dark:bg-slate-950/50 rounded flex flex-col overflow-hidden border border-dashed border-slate-200 dark:border-slate-800">
+                    <div class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+                      <img src="${item.thumbUrl}" alt="${escapeHtml(item.name)}" 
+                           class="max-w-full max-h-full ${isFitModeCover ? 'w-full h-full object-cover' : 'object-contain'} transition-transform" 
+                           style="transform: rotate(${item.rotation}deg);">
+                    </div>
+                    ${item.note && item.note.trim() ? `
+                      <div class="w-full px-1.5 py-1 text-center text-[10px] leading-tight text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words bg-white/90 dark:bg-slate-900/90 border-t border-slate-200/70 dark:border-slate-800 shrink-0">
+                        ${escapeHtml(item.note.trim())}
+                      </div>
+                    ` : ''}
                   </div>
                 `).join('')}
               </div>
@@ -1439,10 +1503,10 @@
                 </div>
               ` : ''}
 
-              <!-- 頁尾頁碼模擬 (若啟用) -->
-              ${state.showPageNum ? `
-                <div class="absolute bottom-1.5 inset-x-0 text-center pointer-events-none z-10">
-                  <span class="text-[9px] font-mono text-slate-400">Page ${pageIdx + 1} / ${totalPages}</span>
+              <!-- 頁尾頁碼模擬 (超過 1 頁且啟用時) -->
+              ${showPageNumOnPage ? `
+                <div class="pt-1 text-center pointer-events-none z-10 shrink-0">
+                  <span class="text-[9px] font-mono text-slate-400">${pageIdx + 1} / ${totalPages}</span>
                 </div>
               ` : ''}
 
@@ -1570,7 +1634,8 @@
           width: width,
           height: height,
           rotation: 0,
-          thumbUrl: thumbUrl
+          thumbUrl: thumbUrl,
+          note: ''
         });
       }
 
@@ -1593,6 +1658,15 @@
     cfgPageOrientation.addEventListener('change', (e) => { state.orientation = e.target.value; onParamChange(); });
     cfgPageMargin.addEventListener('change', (e) => { state.margin = parseFloat(e.target.value); onParamChange(); });
     cfgImageFit.addEventListener('change', (e) => { state.fitMode = e.target.value; onParamChange(); });
+    cfgDocTitle.addEventListener('input', (e) => { state.docTitle = e.target.value.trim(); onParamChange(); });
+    cfgTitleScopeRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          state.titleScope = e.target.value;
+          onParamChange();
+        }
+      });
+    });
     cfgShowPageNum.addEventListener('change', (e) => { state.showPageNum = e.target.checked; onParamChange(); });
     cfgWatermark.addEventListener('input', (e) => { state.watermarkText = e.target.value.trim(); onParamChange(); });
 
@@ -1640,6 +1714,9 @@
       }
       const { PDFDocument, rgb, degrees, StandardFonts } = pdfLibInstance;
       const pdfDoc = await PDFDocument.create();
+      if (state.docTitle) {
+        pdfDoc.setTitle(state.docTitle);
+      }
 
       // 載入內建標準字型 (用於頁碼)
       const fontHelvetica = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -1666,16 +1743,58 @@
 
         // 決定該頁的尺寸與方向
         let [pageW, pageH] = getPageDimensions(currentBatch[0]);
+        const margin = state.margin;
+        const contentW = Math.max(pageW - (margin * 2), 40);
+
+        const showTitleOnPage = Boolean(state.docTitle) && (state.titleScope === 'all' || pageIdx === 0);
+        const showPageNumOnPage = state.showPageNum && totalPages > 1;
+
+        let titleAsset = null;
+        let titleReserveH = 0;
+        if (showTitleOnPage) {
+          titleAsset = await createTextPng(pdfDoc, state.docTitle, {
+            maxWidthPt: contentW,
+            fontSizePt: 15,
+            fontWeight: 'bold',
+            color: '#0F172A',
+            align: 'center',
+            paddingXPt: 4,
+            paddingYPt: 4,
+            drawDivider: true
+          });
+          titleReserveH = titleAsset.heightPt + 8;
+        }
+
+        const footerReserveH = showPageNumOnPage ? 18 : 0;
+
+        // 自適應尺寸模式下，額外擴增畫布高度以容納標題、備註與頁碼
+        const preRenderedNotes = new Map();
+        if (state.pageSize === 'fit') {
+          let extraFitNoteH = 0;
+          if (perPage === 1 && currentBatch[0].note && currentBatch[0].note.trim()) {
+            const noteAsset = await createTextPng(pdfDoc, currentBatch[0].note.trim(), {
+              maxWidthPt: contentW,
+              fontSizePt: 10.5,
+              fontWeight: 'normal',
+              color: '#334155',
+              align: 'center',
+              paddingXPt: 4,
+              paddingYPt: 2
+            });
+            preRenderedNotes.set(0, noteAsset);
+            extraFitNoteH = noteAsset.heightPt + 6;
+          }
+          pageH += titleReserveH + footerReserveH + extraFitNoteH;
+        }
 
         const page = pdfDoc.addPage([pageW, pageH]);
-        const margin = state.margin;
 
-        // 計算可用內容寬高
-        const contentW = pageW - (margin * 2);
-        const contentH = pageH - (margin * 2);
+        // 計算扣除標題與頁尾後之可用內容區
+        const availBottomY = margin + footerReserveH;
+        const availContentH = Math.max(pageH - margin - titleReserveH - availBottomY, 40);
 
         // 依據拼貼模式劃分子區域
-        const slots = calculateGridSlots(perPage, margin, pageW, pageH, contentW, contentH);
+        const slots = calculateGridSlots(perPage, margin, availBottomY, pageW, pageH, contentW, availContentH);
 
         // 逐張繪入該頁格子中
         for (let i = 0; i < currentBatch.length; i++) {
@@ -1692,14 +1811,46 @@
             embeddedImage = await pdfDoc.embedJpg(imgBytes);
           }
 
+          let imgBoxY = slot.y;
+          let imgBoxH = slot.h;
+          const noteText = (imgData.note || '').trim();
+
+          if (noteText) {
+            const noteFontSize = perPage === 1 ? 10.5 : perPage === 2 ? 9 : 8;
+            const noteAsset = preRenderedNotes.get(i) || await createTextPng(pdfDoc, noteText, {
+              maxWidthPt: slot.w,
+              fontSizePt: noteFontSize,
+              fontWeight: 'normal',
+              color: '#334155',
+              align: 'center',
+              paddingXPt: 4,
+              paddingYPt: 2
+            });
+            const noteGap = 4;
+            const maxNoteH = (state.pageSize === 'fit' && perPage === 1) ? noteAsset.heightPt : slot.h * 0.35;
+            const noteScale = noteAsset.heightPt > maxNoteH ? (maxNoteH / noteAsset.heightPt) : 1;
+            const drawNoteW = noteAsset.widthPt * noteScale;
+            const drawNoteH = noteAsset.heightPt * noteScale;
+
+            imgBoxY = slot.y + drawNoteH + noteGap;
+            imgBoxH = Math.max(slot.h - drawNoteH - noteGap, 20);
+
+            page.drawImage(noteAsset.embeddedImage, {
+              x: slot.x + (slot.w - drawNoteW) / 2,
+              y: slot.y,
+              width: drawNoteW,
+              height: drawNoteH,
+            });
+          }
+
           // 計算在 slot 內的繪製座標與尺寸 (Contain / Cover)
           const { drawX, drawY, drawW, drawH } = fitImageInBox(
             embeddedImage.width,
             embeddedImage.height,
             slot.x,
-            slot.y,
+            imgBoxY,
             slot.w,
-            slot.h,
+            imgBoxH,
             state.fitMode
           );
 
@@ -1708,6 +1859,16 @@
             y: drawY,
             width: drawW,
             height: drawH,
+          });
+        }
+
+        // 繪製文件標題 (若有)
+        if (titleAsset) {
+          page.drawImage(titleAsset.embeddedImage, {
+            x: margin + (contentW - titleAsset.widthPt) / 2,
+            y: pageH - margin - titleAsset.heightPt,
+            width: titleAsset.widthPt,
+            height: titleAsset.heightPt,
           });
         }
 
@@ -1727,14 +1888,14 @@
           });
         }
 
-        // 繪製頁碼 (若啟用)
-        if (state.showPageNum) {
-          const pageNumText = `Page ${pageIdx + 1} / ${totalPages}`;
+        // 繪製頁碼 (超過 1 頁且啟用時)
+        if (showPageNumOnPage) {
+          const pageNumText = `${pageIdx + 1} / ${totalPages}`;
           const textSize = 9;
           const textWidth = fontHelvetica.widthOfTextAtSize(pageNumText, textSize);
           page.drawText(pageNumText, {
             x: (pageW - textWidth) / 2,
-            y: Math.max(margin / 2, 12),
+            y: margin + 4,
             size: textSize,
             font: fontHelvetica,
             color: rgb(0.4, 0.4, 0.4),
@@ -1884,22 +2045,22 @@
     }
 
     // 計算單頁多格拼貼格子
-    function calculateGridSlots(gridCount, margin, pageW, pageH, contentW, contentH) {
+    function calculateGridSlots(gridCount, margin, startY, pageW, pageH, contentW, contentH) {
       const slots = [];
       if (gridCount === 1) {
-        slots.push({ x: margin, y: margin, w: contentW, h: contentH });
+        slots.push({ x: margin, y: startY, w: contentW, h: contentH });
       } else if (gridCount === 2) {
         const gap = 10;
         if (pageW >= pageH) {
           // 橫向：左右並排
           const slotW = (contentW - gap) / 2;
-          slots.push({ x: margin, y: margin, w: slotW, h: contentH });
-          slots.push({ x: margin + slotW + gap, y: margin, w: slotW, h: contentH });
+          slots.push({ x: margin, y: startY, w: slotW, h: contentH });
+          slots.push({ x: margin + slotW + gap, y: startY, w: slotW, h: contentH });
         } else {
           // 直向：上下堆疊 (PDF 原點在左下角，slot0 為上方，slot1 為下方)
           const slotH = (contentH - gap) / 2;
-          slots.push({ x: margin, y: margin + slotH + gap, w: contentW, h: slotH });
-          slots.push({ x: margin, y: margin, w: contentW, h: slotH });
+          slots.push({ x: margin, y: startY + slotH + gap, w: contentW, h: slotH });
+          slots.push({ x: margin, y: startY, w: contentW, h: slotH });
         }
       } else if (gridCount === 4) {
         // 2x2 四格
@@ -1907,13 +2068,13 @@
         const slotW = (contentW - gap) / 2;
         const slotH = (contentH - gap) / 2;
         // 左上
-        slots.push({ x: margin, y: margin + slotH + gap, w: slotW, h: slotH });
+        slots.push({ x: margin, y: startY + slotH + gap, w: slotW, h: slotH });
         // 右上
-        slots.push({ x: margin + slotW + gap, y: margin + slotH + gap, w: slotW, h: slotH });
+        slots.push({ x: margin + slotW + gap, y: startY + slotH + gap, w: slotW, h: slotH });
         // 左下
-        slots.push({ x: margin, y: margin, w: slotW, h: slotH });
+        slots.push({ x: margin, y: startY, w: slotW, h: slotH });
         // 右下
-        slots.push({ x: margin + slotW + gap, y: margin, w: slotW, h: slotH });
+        slots.push({ x: margin + slotW + gap, y: startY, w: slotW, h: slotH });
       }
       return slots;
     }
@@ -2051,6 +2212,97 @@
         reader.onerror = reject;
         reader.readAsDataURL(imgData.file);
       });
+    }
+
+    // 透過 Canvas 將中文標題與備註文字渲染為高解析透明 PNG 以嵌入 PDF
+    async function createTextPng(pdfDoc, text, options = {}) {
+      const {
+        maxWidthPt = 500,
+        fontSizePt = 10,
+        lineHeightFactor = 1.4,
+        fontWeight = 'normal',
+        color = '#1E293B',
+        align = 'center',
+        paddingXPt = 4,
+        paddingYPt = 2,
+        drawDivider = false
+      } = options;
+
+      const scale = 3; // 3x 超採樣確保文字於高解析 PDF 清晰銳利
+      const fontPx = fontSizePt * scale;
+      const lineHeightPx = fontPx * lineHeightFactor;
+      const padXPx = paddingXPt * scale;
+      const padYPx = paddingYPt * scale;
+      const maxTextWidthPx = Math.max((maxWidthPt - paddingXPt * 2) * scale, fontPx * 2);
+
+      const measureCanvas = document.createElement('canvas');
+      const mCtx = measureCanvas.getContext('2d');
+      mCtx.font = `${fontWeight} ${fontPx}px "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+
+      const lines = [];
+      const paragraphs = String(text).split(/\r?\n/);
+      for (const para of paragraphs) {
+        if (!para) {
+          lines.push('');
+          continue;
+        }
+        let currentLine = '';
+        for (const ch of para) {
+          const testLine = currentLine + ch;
+          if (currentLine && mCtx.measureText(testLine).width > maxTextWidthPx) {
+            lines.push(currentLine);
+            currentLine = ch;
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) {
+          lines.push(currentLine);
+        }
+      }
+
+      if (lines.length === 0) lines.push('');
+
+      const dividerSpacePx = drawDivider ? 6 * scale : 0;
+      const canvasW = Math.ceil(maxWidthPt * scale);
+      const canvasH = Math.ceil(lines.length * lineHeightPx + padYPx * 2 + dividerSpacePx);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = color;
+      ctx.font = `${fontWeight} ${fontPx}px "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+
+      const drawX = align === 'center' ? canvasW / 2 : padXPx;
+      lines.forEach((line, idx) => {
+        const y = padYPx + idx * lineHeightPx + lineHeightPx / 2;
+        ctx.fillText(line, drawX, y);
+      });
+
+      if (drawDivider) {
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = Math.max(1, 0.75 * scale);
+        const lineY = canvasH - 2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(padXPx, lineY);
+        ctx.lineTo(canvasW - padXPx, lineY);
+        ctx.stroke();
+      }
+
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const arrayBuffer = await blob.arrayBuffer();
+      const embeddedImage = await pdfDoc.embedPng(new Uint8Array(arrayBuffer));
+
+      return {
+        embeddedImage,
+        widthPt: canvasW / scale,
+        heightPt: canvasH / scale
+      };
     }
 
     // 透過 Canvas 將中文文字渲染為透明 PNG 以作為 PDF 浮水印
