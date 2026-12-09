@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Air Liquide 環安衛巡檢快速填表小工具 (W-HS-002 F04 & F05)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            al: {
+              navy: '#00205B',
+              blue: '#005596',
+              light: '#EBF3FA',
+              accent: '#E4002B',
+              teal: '#008578'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .btn-option {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-option:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-36 min-h-screen">
+
+  <!-- 頂部品牌標題與表單切換列 -->
+  <header class="bg-al-navy text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/25 shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">環安衛巡檢快速填表小工具</h1>
+            <p class="text-[11px] sm:text-xs text-blue-200">W-HS-002_V07 現場預填生成器 • 自動記憶設定</p>
+          </div>
+        </div>
+        <button onclick="resetCurrentForm()" title="清空目前表單選項" class="text-xs bg-white/10 hover:bg-white/20 active:bg-white/25 text-blue-100 px-3 py-1.5 rounded-lg border border-white/15 transition flex items-center gap-1 shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>重設選項</span>
+        </button>
+      </div>
+
+      <!-- 表單切換分頁 (Tabs) -->
+      <div class="grid grid-cols-2 gap-2 bg-black/25 p-1 rounded-xl">
+        <button id="tab-F05" onclick="switchForm('F05')" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-blue-500/30 border border-blue-300/30">F05</span>
+          <span>COTS / CTS 巡檢表</span>
+        </button>
+        <button id="tab-F04" onclick="switchForm('F04')" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-teal-500/30 border border-teal-300/30">F04</span>
+          <span>ASU / HPN / Floxal</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 置頂智慧工具列 (Sticky Toolbar) -->
+  <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 space-y-2">
+      <!-- 第一排：批次預設按鈕 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="batchSetAllPass()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>一鍵全設「符合」</span>
+          </button>
+
+          <button id="btn-standard-preset" onclick="applyStandardRule()" class="px-3 py-1.5 rounded-lg bg-al-blue hover:bg-blue-800 text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            <span id="label-standard-preset">套用 CTS 基準 (V/X)</span>
+          </button>
+
+          <button onclick="applySiteTemplate()" id="btn-apply-site-tpl" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-medium flex items-center gap-1 transition hidden">
+            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+            <span>套用此廠區範本</span>
+          </button>
+        </div>
+
+        <!-- 僅顯示異常/未填過濾開關 -->
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <input type="checkbox" id="filter-exceptions" onchange="renderChecklist()" class="w-4 h-4 rounded text-al-blue focus:ring-al-blue">
+          <span class="text-xs font-medium text-slate-700">僅看異常 / 未填</span>
+        </label>
+      </div>
+
+      <!-- 第二排：即時統計進度徽章 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px] sm:text-xs">
+        <div class="flex items-center gap-2 font-medium">
+          <span class="text-slate-600">進度：<strong id="stat-progress" class="text-al-navy">0 / 0</strong></span>
+          <div class="w-20 sm:w-28 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="stat-bar" class="h-full bg-al-blue transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">符合 <strong id="stat-pass">0</strong></span>
+          <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-medium">不符合 <strong id="stat-fail">0</strong></span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-medium">不適用 <strong id="stat-na">0</strong></span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">其他 <strong id="stat-other">0</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主內容區塊 -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- 1. 巡檢基本資料卡片 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3.5 pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-5 rounded-full bg-al-navy"></span>
+          <h2 class="text-sm sm:text-base font-bold text-slate-800">基本巡檢資訊（自動記憶）</h2>
+        </div>
+        <button onclick="saveSiteTemplate()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium flex items-center gap-1 transition" title="將目前的選項與EIS清單儲存為此廠區的專屬範本">
+          <svg class="w-3.5 h-3.5 text-al-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+          </svg>
+          <span>存為此廠區範本</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 巡檢日期 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">巡檢日期 <span class="text-rose-500">*</span></label>
+          <input type="date" id="meta-date" onchange="handleMetaChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-al-blue focus:ring-2 focus:ring-al-blue/20 outline-none text-sm font-medium" />
+        </div>
+
+        <!-- 巡檢人員姓名 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">巡檢人員姓名 <span class="text-rose-500">*</span></label>
+          <input type="text" id="meta-inspector" oninput="handleMetaChange()" placeholder="例如：Kevin Yang" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-al-blue focus:ring-2 focus:ring-al-blue/20 outline-none text-sm" />
+        </div>
+
+        <!-- 巡檢區域 (Site) -->
+        <div class="sm:col-span-2">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600">巡檢區域 (Site) <span class="text-rose-500">*</span></label>
+            <span id="site-tpl-badge" class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 hidden">★ 此廠區已有專屬範本</span>
+          </div>
+          <input type="text" id="meta-site" oninput="handleSiteInput()" placeholder="輸入廠區名稱或點選下方常用標籤" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-al-blue focus:ring-2 focus:ring-al-blue/20 outline-none text-sm font-medium" />
+          
+          <!-- 常用廠區快速標籤 -->
+          <div class="mt-2 flex flex-wrap items-center gap-1.5" id="site-chips-container">
+            <!-- JS 動態渲染 -->
+          </div>
+        </div>
+
+        <!-- 執掌 -->
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">執掌 <span class="text-rose-500">*</span></label>
+          <div id="role-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- JS 動態渲染 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 動態檢查項目分類與題目列表 -->
+    <div id="checklist-container" class="space-y-4">
+      <!-- JS 動態渲染 -->
+    </div>
+
+    <!-- 3. 加註/備註 區塊 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-800">加註 / 備註</h3>
+          <p class="text-xs text-slate-500">可加入其他巡檢表內無法填入之其他資料（無需求則填 NA or 無）</p>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="setRemarkValue('NA')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200">填入 NA</button>
+          <button type="button" onclick="appendExceptionsToRemark()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold border border-rose-200">彙整異常至此</button>
+        </div>
+      </div>
+      <textarea id="meta-remark" rows="2" oninput="handleRemarkInput()" placeholder="無需求可填 NA" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-al-blue focus:ring-2 focus:ring-al-blue/20 outline-none text-sm"></textarea>
+    </section>
+
+    <!-- 貼心提醒卡 -->
+    <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 text-xs text-blue-900 space-y-1.5">
+      <div class="font-bold flex items-center gap-1.5 text-al-navy">
+        <svg class="w-4 h-4 text-al-blue shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        <span>送出操作說明（免編輯權限直通車）</span>
+      </div>
+      <p class="leading-relaxed text-slate-700">
+        點擊下方<strong>「產生並開啟 Google 表單」</strong>後，系統會自動把你在這裡勾選的所有答案帶入官方 Google 表單頁面。你只需要在開啟的分頁中：
+        <span class="inline-block bg-white px-1.5 py-0.5 rounded border border-blue-200 font-medium text-al-navy">1. 勾選記錄電子郵件</span> → 
+        <span class="inline-block bg-white px-1.5 py-0.5 rounded border border-blue-200 font-medium text-al-navy">2. 按「繼續」核對第 2、3 頁（皆已自動填好）</span> → 
+        <span class="inline-block bg-white px-1.5 py-0.5 rounded border border-blue-200 font-medium text-al-navy">3. 如有照片可於最後一頁上傳並按「提交」</span>。
+      </p>
+    </div>
+
+  </main>
+
+  <!-- 底部固定操作列 (Fixed Bottom Action Bar) -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <!-- 主按鈕：開啟預填 Google 表單 -->
+        <button onclick="openPrefilledForm()" class="flex-1 bg-al-navy hover:bg-blue-900 active:bg-blue-950 text-white font-bold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm sm:text-base transition">
+          <span>產生並開啟 Google 表單</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        </button>
+
+        <!-- 次要操作按鈕群 -->
+        <div class="grid grid-cols-2 sm:flex gap-2">
+          <button onclick="copyPrefilledUrl()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-slate-200 transition">
+            <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            </svg>
+            <span>複製預填連結</span>
+          </button>
+
+          <button onclick="copySummaryText()" class="px-3 py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-800 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-teal-200 transition">
+            <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+            </svg>
+            <span>複製巡檢摘要</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast 提示訊息框 (取代 alert) -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+    <div id="toast-content" class="bg-slate-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-white/10">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">提示訊息</span>
+    </div>
+  </div>
+
+  <!-- 複製用隱藏 Textarea -->
+  <textarea id="clipboard-helper" class="fixed -top-96 -left-96 opacity-0" readonly></textarea>
+
+  <script>
+    // =========================================================================
+    // 1. 表單結構與 Google Forms Entry ID 定義
+    // =========================================================================
+    const FORMS_CONFIG = {
+      F05: {
+        id: 'F05',
+        code: 'W-HS-002_F05',
+        name: 'COTS / CTS 環安衛巡檢表',
+        baseUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeVd7W15gTC3T79QW0YcwYx1LK53rFCDYyNf9cNRVwpxCYBcw/viewform',
+        metaEntries: {
+          date: '1753902922',
+          site: '323056180',
+          role: '1464930285',
+          inspector: '1561324686',
+          remark: '460548764'
+        },
+        roles: [
+          '裝置經理/專案經理(FM/PM)',
+          '運轉/專案工程單位主管(Site Supervisor、Shift Leader 、Construction Manager)',
+          '專案工程監工人員'
+        ],
+        defaultSites: ['朋程', 'Guanying', 'MTTW O&M', 'TTIP', 'tsmc18F', 'INX T2', '大成長城', '彰基二林'],
+        sections: [
+          {
+            title: '1. 安全資料表 (SDS)',
+            items: [
+              {
+                entry: '1505554015',
+                code: '1-1',
+                text: '安全資料表應適時更新，其製表日期確認至少為三年內之版本或最新版本。',
+                method: '檢查資料內容',
+                ctsDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '2. 廠區整體 5S',
+            items: [
+              {
+                entry: '1933992571',
+                code: '2-1',
+                text: '人行動線及作業環境地面維持整潔無積水、無油漬或容易滑倒之青苔',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '555160510',
+                code: '2-2',
+                text: '自路面算起兩公尺高度範圍內之障礙物，應移除或設置防護包覆及標示',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '515725058',
+                code: '2-3',
+                text: '廠區設置供人員使用之主要人行道不得小於一公尺及保持暢通不得被雜物阻擋',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '1772697913',
+                code: '2-4',
+                text: '廠區圍牆周邊保持暢通，不得有雜物堆置',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '1902615127',
+                code: '2-5',
+                text: '風向旗在任一逃生出口皆可以目視辨別風向，風向旗沒有纏繞、嚴重破損，並且足以使人判斷風向。',
+                method: '目視',
+                ctsDefault: '不適用或未檢核',
+                hint: 'CTS 廠區若無設置風向旗，對照表標記為「不適用或未檢核」'
+              },
+              {
+                entry: '157438754',
+                code: '2-6',
+                text: '製程管線是否有經常性低溫液體洩漏、保溫層結冰、設備表面結霜及青苔',
+                method: '目視',
+                ctsDefault: '不適用或未檢核',
+                hint: 'CTS 若無低溫液體槽/管線，可設為「不適用或未檢核」'
+              },
+              {
+                entry: '1660670001',
+                code: '2-7',
+                text: '作業手工具、物料是否有明確存放位置，並隨時歸位放置',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '623535730',
+                code: '2-8',
+                text: '抽查檢視管線、支撐、閥件、螺栓是否有銹蝕情況',
+                method: '目視',
+                ctsDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '3. 消防設施、安全設施、逃生通道及動線',
+            items: [
+              {
+                entry: '2074192721',
+                code: '3-1',
+                text: '消防設備(滅火器、消防栓)、安全設備(緊急沖淋設備、中和藥劑、緊急應變櫃)周圍一公尺內及取用動線是否暢通無堆置雜物阻擋使用空間',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '808599618',
+                code: '3-2',
+                text: '逃生通道是否堆置雜物影響逃生動線',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '1420091197',
+                code: '3-3',
+                text: '乾粉滅火器壓力表指針位於綠色安全範圍，並置於滅火器放置盒或掛於指定位置牆面',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '1982423065',
+                code: '3-4',
+                text: '安全閥出口是否有異物阻擋、根閥未移除或未上鎖掛牌管制',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '2021203197',
+                code: '3-5',
+                text: '緊急停止按紐及取用動線是否被遮蔽造成阻礙使用',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '817205149',
+                code: '3-6',
+                text: '防火填塞是否完整',
+                method: '目視',
+                ctsDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '4. 安全防護罩',
+            items: [
+              {
+                entry: '2072077948',
+                code: '4-1',
+                text: '高、低溫表面於兩公尺內有勞工接觸之虞是否設置警示標示或防護裝置',
+                method: '目視',
+                ctsDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '5. 偵測器 & CCTV',
+            items: [
+              {
+                entry: '1122639228',
+                code: '5-1',
+                text: '氣體偵測器是否設置蜂鳴器及警示燈號且其功能正常: 1.測試蜂鳴器具有蜂鳴聲 2.警示燈號為正常時綠燈、測試時轉為紅燈 3.顯示器數值是否明顯偏離正常狀態(例如氧氣20.5%、氫氣50 ppm)',
+                method: '目視及手動測試',
+                ctsDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '6. 環境狀況',
+            items: [
+              {
+                entry: '1162587332',
+                code: '6-1',
+                text: '槽區環境是否有非常態之低溫霧氣蓄積或溢散情況',
+                method: '目視',
+                ctsDefault: '不適用或未檢核',
+                hint: 'CTS 無低溫儲槽區時可設為「不適用或未檢核」'
+              }
+            ]
+          },
+          {
+            title: '7. 環安衛標示',
+            items: [
+              {
+                entry: '822863685',
+                code: '7-1',
+                text: '抽查環安衛標示是否缺漏(依據該廠區設置基準為依據)',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '1029358639',
+                code: '7-2',
+                text: '標示是否設置於明顯處(便於作業人員辨識風險)',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '206000148',
+                code: '7-3',
+                text: '環安衛標示是否被外物阻擋導致作業人員無法直觀確認內容',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '437019965',
+                code: '7-4',
+                text: '環安衛標示是否退色模糊導致作業人員無法直觀確認內容',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '2012070333',
+                code: '7-5',
+                text: '危害告示內容與SDS相符',
+                method: '檢查資料內容',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '1998026084',
+                code: '7-6',
+                text: '管路流體名稱及流向標示是否缺漏',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '2006583861',
+                code: '7-7',
+                text: 'LOTO清單閥件之掛牌是否缺漏',
+                method: '目視',
+                ctsDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '8. EIS 檢查重點',
+            items: [
+              {
+                entry: '644411371',
+                code: 'EIS清單',
+                type: 'text',
+                text: '請依貴廠W-RM-004的EIS管理清單中挑選3~5項主動型安全重要元件(Active EIS)進行檢查，如SPL、PRD、A類型:',
+                method: '自行填入資料',
+                quickTags: ['SPL', 'PRD', 'A類型', 'PSV', 'ESD閥件', '氣體偵測器連動']
+              },
+              {
+                entry: '1284305226',
+                code: '8-1',
+                text: '確認上述項目於現場的掛牌與標示，是否清楚',
+                method: '目視',
+                ctsDefault: '符合'
+              },
+              {
+                entry: '62206485',
+                code: '8-2',
+                text: '確認上述項目的操作指引是否列於W-RM-004所屬附錄的應變卡中',
+                method: '檢查資料內容',
+                ctsDefault: '符合'
+              }
+            ]
+          }
+        ]
+      },
+
+      F04: {
+        id: 'F04',
+        code: 'W-HS-002_F04',
+        name: 'ASU / HPN / Floxal 環安衛巡檢表',
+        baseUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSefVVa9xcZZi9zWmvLqkdla_nYIFpsx5SrXqnQ-Kjmixgi6Yg/viewform',
+        metaEntries: {
+          date: '1753902922',
+          site: '323056180',
+          role: '1464930285',
+          inspector: '1561324686',
+          remark: '1761686909'
+        },
+        roles: [
+          '裝置經理/專案經理(FM/PM)',
+          '運轉/專案工程單位主管(Site Supervisor、Shift Leader 、Construction Manager)',
+          '專案工程監工人員',
+          '其他'
+        ],
+        defaultSites: ['大成長城', '彰基二林', 'INX T2', 'MTTW O&M', 'tsmc18F', 'Guanying', 'TTIP'],
+        sections: [
+          {
+            title: '1. 安全資料表 (SDS)',
+            items: [
+              {
+                entry: '644309394',
+                code: '1-1',
+                text: '安全資料表應適時更新，其製表日期確認至少為三年內之版本或最新版本。',
+                method: '檢查資料內容',
+                stdDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '2. 化學品種類及數量配置圖',
+            items: [
+              {
+                entry: '1420965851',
+                code: '2-1',
+                text: '化學品種類及數量配置圖須符合以下情形: 1.設置於警衛室或常時有人駐守之值班室之固定位置 2.版次為至少每半年更新一次或最新版本 3.確認廠區內使用之化學品品項、儲存位置、儲存量是否符合化學品種類及數量配置圖內容所示',
+                method: '檢查資料內容',
+                stdDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '3. 緊急應變準備計畫',
+            items: [
+              {
+                entry: '663237205',
+                code: '3-1',
+                text: '緊急應變準備計畫內容須符合以下情形: 1.紙本資料放置於警衛室或常時有人駐守之值班室之固定位置 2.廠區緊急應變準備計畫程序版次日期確認至少為三年內之版本或最新版本。 3.具有廠區配置圖(須包含物料及製程位置、應變設施:滅火消防系統、逃生門、緊急斷電開關、重要製程遮斷閥、急救箱及救援設備位置)、緊急連絡清單',
+                method: '檢查資料內容',
+                stdDefault: '符合'
+              }
+            ]
+          },
+          {
+            title: '4. 化學品及油品儲存管理',
+            items: [
+              { entry: '1205307717', code: '4-1', text: '儲存區之漏液偵測器警示燈號是否正常(如無測試鈕，則檢視區域液位狀態與燈號狀態是否相符)', method: '目視', stdDefault: '符合' },
+              { entry: '1012180112', code: '4-2', text: '儲存區容器若有堆疊時是否使用束帶緊固防止掉落傾倒', method: '目視', stdDefault: '符合' },
+              { entry: '2128485764', code: '4-3', text: '化學品及油品儲存區域是否設置防溢堤或盛液設施，其防液堤或盛液設施不應有殘留液體。', method: '目視', stdDefault: '符合' },
+              { entry: '349515229', code: '4-4', text: '化學品及油品儲存區域防溢堤或盛液設施之排水閥是否常關', method: '目視', stdDefault: '符合' },
+              { entry: '231482193', code: '4-5', text: '化學品及油品容器開口處是否具有緊密上蓋', method: '目視', stdDefault: '符合' },
+              { entry: '1908809635', code: '4-6', text: '化學品及油品是否儲存於指定地點', method: '目視', stdDefault: '符合' },
+              { entry: '1578455954', code: '4-7', text: '不相容化學品是否分開儲放、防溢堤區隔', method: '目視', stdDefault: '符合' },
+              { entry: '423817864', code: '4-8', text: '加藥泵是否設置於防溢堤含蓋範圍內，且加藥泵管線銜接處是否有有效防止噴濺措施', method: '目視', stdDefault: '符合' },
+              { entry: '109874673', code: '4-9', text: '化學品加藥作業區域是否依據環安衛標示標準進行現場標示', method: '目視', stdDefault: '符合' },
+              { entry: '940389662', code: '4-10', text: '氣體鋼瓶固定是否以雙鍊條固定且不會搖晃', method: '目視及手動測試', stdDefault: '符合' },
+              { entry: '1298644234', code: '4-11', text: '氣體鋼瓶閒置時是否安裝帽蓋，且帽蓋無法輕易移除或掉落', method: '目視及手動測試', stdDefault: '符合' },
+              { entry: '1030449644', code: '4-12', text: '氣體鋼瓶儲存區是否明確區分其空瓶、滿瓶區域', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '5. 化學品洗滌塔周邊區域環境狀況巡檢',
+            note: '依據對照表，ASU/HPN 與 Floxal 廠區通常無化學品洗滌塔，套用標準基準時將自動設為「不適用或未檢核」。',
+            items: [
+              { entry: '1052351058', code: '5-1', text: '防溢堤內或設備周圍是否有洩漏狀況', method: '目視', stdDefault: '不適用或未檢核' },
+              { entry: '1728849559', code: '5-2', text: '防溢堤內或設備周圍是否有異常PH值之液體', method: '目視及手動測試', stdDefault: '不適用或未檢核' },
+              { entry: '1898292961', code: '5-3', text: '洗滌塔是否有異常冒煙情況', method: '目視', stdDefault: '不適用或未檢核' },
+              { entry: '1680742622', code: '5-4', text: '洗滌塔周邊是否有異常粉末結晶物質', method: '目視', stdDefault: '不適用或未檢核' },
+              { entry: '1211684917', code: '5-4(2)', text: '防溢堤排放內部積水之排放口閥件是否保持關閉狀態', method: '目視', stdDefault: '不適用或未檢核' }
+            ]
+          },
+          {
+            title: '6. 廠區整體 5S',
+            items: [
+              { entry: '849158543', code: '6-1', text: '人行動線及作業環境地面維持整潔無積水、無油漬或容易滑倒之青苔', method: '目視', stdDefault: '符合' },
+              { entry: '414333271', code: '6-2', text: '自路面算起兩公尺高度範圍內之障礙物，應移除或設置防護包覆及標示', method: '目視', stdDefault: '符合' },
+              { entry: '1269163477', code: '6-3', text: '廠區設置供人員使用之主要人行道不得小於一公尺及保持暢通不得被雜物阻擋', method: '目視', stdDefault: '符合' },
+              { entry: '206071781', code: '6-4', text: '廠區圍牆周邊保持暢通，不得有雜物堆置', method: '目視', stdDefault: '符合' },
+              { entry: '1944719514', code: '6-5', text: '風向旗在任一逃生出口皆可以目視辨別風向，風向旗沒有纏繞、嚴重破損，並且足以使人判斷風向。', method: '目視', stdDefault: '符合' },
+              { entry: '350060336', code: '6-6', text: '製程管線是否有經常性低溫液體洩漏、保溫層結冰、設備表面結霜及青苔', method: '目視', stdDefault: '符合' },
+              { entry: '1080372386', code: '6-7', text: '機械房內不應有雜物堆置或易燃物品堆置(紙箱、木板、油類、油漆...等)', method: '目視', stdDefault: '符合' },
+              { entry: '268839165', code: '6-8', text: '電氣室、DCS/FGS(受信總機室)/PLC 室和控制室內不應有雜物堆置或易燃物品堆置(紙箱、木板、油類、油漆...等)', method: '目視', stdDefault: '符合' },
+              { entry: '855213707', code: '6-9', text: '作業手工具、物料是否有明確存放位置，並隨時歸位放置', method: '目視', stdDefault: '符合' },
+              { entry: '186370078', code: '6-10', text: '抽查檢視管線、支撐、閥件、螺栓是否有銹蝕情況', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '7. 消防設施、安全設施、逃生通道及動線',
+            items: [
+              { entry: '635166796', code: '7-1', text: '消防設備(滅火器、消防栓)、安全設備(緊急沖淋設備、中和藥劑、緊急應變櫃)周圍一公尺內及取用動線是否暢通無堆置雜物阻擋使用空間', method: '目視', stdDefault: '符合' },
+              { entry: '1315706766', code: '7-2', text: '緊急出口指示燈是否故障不亮、指示標示是否缺漏', method: '目視', stdDefault: '符合' },
+              { entry: '11431333', code: '7-3', text: '逃生通道是否堆置雜物影響逃生動線', method: '目視', stdDefault: '符合' },
+              { entry: '1822055069', code: '7-4', text: '安全逃生門是否被上鎖影響逃生使用', method: '目視及手動測試', stdDefault: '符合' },
+              { entry: '1293352241', code: '7-5', text: '目視檢查火警綜合盤是否紅燈恆亮（代表運作中)', method: '目視', stdDefault: '符合' },
+              { entry: '406085308', code: '7-6', text: '乾粉滅火器壓力表指針位於綠色安全範圍，並置於滅火器放置盒或掛於指定位置牆面', method: '目視', stdDefault: '符合' },
+              { entry: '314327617', code: '7-7', text: '緊急沖身洗眼器: 1.沖淋器檢查點位置高度150cm時，水幕寬是否達50cm。 2.沖眼器噴嘴高度(從地面算起)是否可達110cm且射水高度至少10cm。 3.沖淋污水是否可被收集或排放至廢水設施?', method: '目視及手動測試', stdDefault: '符合' },
+              { entry: '1501982442', code: '7-8', text: '用於刺激物、腐蝕性物質或毒性物質之緊急沖身洗眼器的沖淋污水是否可被收集或排放至廢水設施?', method: '目視', stdDefault: '符合' },
+              { entry: '865698399', code: '7-9', text: '安全閥出口是否有異物阻擋、根閥未移除或未上鎖掛牌管制', method: '目視', stdDefault: '符合' },
+              { entry: '1178970872', code: '7-10', text: '緊急停止按紐及取用動線是否被遮蔽造成阻礙使用', method: '目視', stdDefault: '符合' },
+              { entry: '2143902109', code: '7-11', text: '防火填塞是否完整', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '8. 安全防護罩',
+            items: [
+              { entry: '1790819920', code: '8-1', text: '動力傳動裝置轉軸、傳動帶是否於兩公尺內有勞工接觸之虞設置護蓋或護罩或圍柵及緊急制動裝置', method: '目視', stdDefault: '符合' },
+              { entry: '1191255718', code: '8-2', text: '高、低溫表面於兩公尺內有勞工接觸之虞是否設置警示標示或防護裝置', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '9. 灌充作業',
+            items: [
+              { entry: '251652118', code: '9-1', text: '灌充時，防駛離機制是否啟動?', method: '目視', stdDefault: '符合' },
+              { entry: '312583201', code: '9-2', text: '灌充時接地線是否確實銜接設備及接地點', method: '目視', stdDefault: '符合' },
+              { entry: '1841349933', code: '9-3', text: '灌充時防甩繩是否確實設置於正確位置(非隨意勾掛於不穩固點)、防甩繩是否銹蝕、接點鬆脫、鋼纜鋼絲斷裂情況', method: '目視', stdDefault: '符合' },
+              { entry: '1591782441', code: '9-4', text: '槽車輪胎表面是否破損、胎紋是否於安全線以上', method: '目視', stdDefault: '符合' },
+              { entry: '939797083', code: '9-5', text: '灌充中槽車是否有使用第五輪支撐架及設置狀態標示(灌充中、分析中...等)', method: '目視', stdDefault: '符合' },
+              { entry: '1127292236', code: '9-6', text: '氫氣槽車緊急遮斷閥氣源鋼瓶一次測壓力值是否高於5 Mpa、二次側壓力是否高於0.5 Mpa', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '10. 偵測器 & CCTV',
+            items: [
+              { entry: '1844495108', code: '10-1', text: '氣體偵測器是否設置蜂鳴器及警示燈號且其功能正常: 1.測試蜂鳴器具有蜂鳴聲 2.警示燈號為正常時綠燈、測試時轉為紅燈 3.顯示器數值是否明顯偏離正常狀態(例如氧氣20.5%、氫氣50 ppm)', method: '目視及手動測試', stdDefault: '符合' },
+              { entry: '461179768', code: '10-2', text: 'CCTV顯示螢幕是否有訊號斷線及異常', method: '目視', stdDefault: '符合' },
+              { entry: '1203318420', code: '10-3', text: 'CCTV鏡頭是否可以清楚拍攝，不因樹葉、灰塵等遮蔽', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '11. 環境狀況',
+            items: [
+              { entry: '2080658908', code: '11-1', text: '廢棄物貯存區是否有廢棄物飛散、滲出、汙染地面、惡臭發散等情況', method: '目視', stdDefault: '符合' },
+              { entry: '33807559', code: '11-2', text: '廢棄物貯存是否有防止雨水流入或滲透之設備措施', method: '目視', stdDefault: '符合' },
+              { entry: '162544231', code: '11-3', text: '廢棄物應分類儲存、儲存區應設置代碼及標示', method: '目視', stdDefault: '符合' },
+              { entry: '951245154', code: '11-4', text: '放流水管線無滲漏且無溢流狀況', method: '目視', stdDefault: '符合' },
+              { entry: '660185662', code: '11-5', text: '槽區環境是否有非常態之低溫霧氣蓄積或溢散情況', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '12. 環安衛標示',
+            items: [
+              { entry: '377232154', code: '12-1', text: '抽查環安衛標示是否缺漏(依據該廠區設置基準為依據)', method: '目視', stdDefault: '符合' },
+              { entry: '1316860096', code: '12-2', text: '標示是否設置於明顯處(便於作業人員辨識風險)', method: '目視', stdDefault: '符合' },
+              { entry: '1045526367', code: '12-3', text: '環安衛標示是否被外物阻擋導致作業人員無法直觀確認內容', method: '目視', stdDefault: '符合' },
+              { entry: '709227069', code: '12-4', text: '環安衛標示是否退色模糊導致作業人員無法直觀確認內容', method: '目視', stdDefault: '符合' },
+              { entry: '1804655030', code: '12-5', text: '危害告示內容與SDS相符', method: '檢查資料內容', stdDefault: '符合' },
+              { entry: '4123152', code: '12-6', text: '管路流體名稱及流向標示是否缺漏', method: '目視', stdDefault: '符合' },
+              { entry: '1541580652', code: '12-7', text: '放流水管線流體名稱及流向標示是否缺漏', method: '目視', stdDefault: '符合' },
+              { entry: '443434265', code: '12-8', text: 'LOTO清單閥件之掛牌是否缺漏', method: '目視', stdDefault: '符合' }
+            ]
+          },
+          {
+            title: '13. EIS 檢查重點',
+            items: [
+              {
+                entry: '1726628263',
+                code: 'EIS清單',
+                type: 'text',
+                text: '請依貴廠W-RM-004的EIS管理清單中挑選3~5項主動型安全重要元件(Active EIS)進行檢查，如SPL、PRD、A類型:',
+                method: '自行填入資料',
+                quickTags: ['SPL', 'PRD', 'A類型', 'PSV', 'ESD閥件', '氣體偵測器連動']
+              },
+              {
+                entry: '2036147343',
+                code: '13-1',
+                text: '確認上述項目於現場的掛牌與標示，是否清楚',
+                method: '目視',
+                stdDefault: '符合',
+                // 特殊選項映射：原 Google 表單此題選項為「正常」與「選項 3」
+                optionMap: {
+                  '符合': '正常',
+                  '不符合': '選項 3',
+                  '不適用或未檢核': '不適用或未檢核'
+                },
+                hint: '原表單此題選項為「正常/選項3」，小工具會自動幫您正確對應轉換'
+              },
+              {
+                entry: '2034580012',
+                code: '13-2',
+                text: '確認上述項目的操作指引是否列於W-RM-004所屬附錄的應變卡中',
+                method: '檢查資料內容',
+                stdDefault: '符合'
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. 應用程式狀態管理 (State & LocalStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'al_ehs_inspector_v1';
+
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let appState = {
+      activeForm: 'F05',
+      meta: {
+        date: getTodayString(),
+        inspector: '',
+        site: '',
+        role: '運轉/專案工程單位主管(Site Supervisor、Shift Leader 、Construction Manager)'
+      },
+      customSites: {
+        F05: [],
+        F04: []
+      },
+      // 每個表單的填答資料: { [entryId]: { value: '符合'|'不符合'|'不適用或未檢核'|'其他'|string, note: string } }
+      answers: {
+        F05: {},
+        F04: {}
+      },
+      remarks: {
+        F05: 'NA',
+        F04: 'NA'
+      },
+      // 廠區專屬範本: { "F05::朋程": { answers: {...}, remark: '...' } }
+      siteTemplates: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            meta: {
+              ...appState.meta,
+              ...(parsed.meta || {}),
+              date: getTodayString() // 每次開啟預設為今日日期
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('讀取儲存設定失敗:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('儲存設定失敗:', e);
+      }
+    }
+
+    // =========================================================================
+    // 3. UI 渲染與互動邏輯
+    // =========================================================================
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    function switchForm(formId) {
+      appState.activeForm = formId;
+      saveState();
+
+      // 更新分頁按鈕外觀
+      ['F05', 'F04'].forEach(id => {
+        const btn = document.getElementById(`tab-${id}`);
+        if (id === formId) {
+          btn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-al-navy shadow-sm';
+        } else {
+          btn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-blue-100 hover:bg-white/10';
+        }
+      });
+
+      // 更新基準按鈕文字
+      const presetLabel = document.getElementById('label-standard-preset');
+      presetLabel.textContent = formId === 'F05' ? '套用 CTS 基準 (V/X)' : '套用 ASU/Floxal 基準';
+
+      renderMetaSection();
+      renderChecklist();
+      updateStats();
+    }
+
+    function renderMetaSection() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      document.getElementById('meta-date').value = appState.meta.date || getTodayString();
+      document.getElementById('meta-inspector').value = appState.meta.inspector || '';
+      document.getElementById('meta-site').value = appState.meta.site || '';
+      document.getElementById('meta-remark').value = appState.remarks[appState.activeForm] ?? 'NA';
+
+      // 渲染常用廠區標籤
+      const combinedSites = Array.from(new Set([
+        ...cfg.defaultSites,
+        ...(appState.customSites[appState.activeForm] || [])
+      ]));
+      const chipsContainer = document.getElementById('site-chips-container');
+      chipsContainer.innerHTML = combinedSites.map(site => {
+        const isSelected = appState.meta.site === site;
+        const hasTpl = Boolean(appState.siteTemplates[`${appState.activeForm}::${site}`]);
+        return `
+          <button type="button" onclick="selectSiteChip('${escapeHtml(site)}')"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium border transition flex items-center gap-1 ${
+              isSelected
+                ? 'bg-al-navy text-white border-al-navy shadow-sm'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+            }">
+            <span>${escapeHtml(site)}</span>
+            ${hasTpl ? '<span class="text-amber-400 text-[10px]" title="已儲存廠區範本">★</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 檢查目前廠區是否有範本
+      checkSiteTemplateAvailability();
+
+      // 渲染執掌選項
+      const roleContainer = document.getElementById('role-options-container');
+      roleContainer.innerHTML = cfg.roles.map(role => {
+        const active = appState.meta.role === role;
+        return `
+          <button type="button" onclick="selectRole('${escapeHtml(role)}')"
+            class="text-left px-3 py-2 rounded-xl border text-xs font-medium transition flex items-start gap-2 ${
+              active
+                ? 'bg-al-light border-al-blue text-al-navy font-semibold shadow-xs'
+                : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+            }">
+            <span class="mt-0.5 w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
+              active ? 'border-al-blue bg-al-blue' : 'border-slate-400 bg-white'
+            }">
+              ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+            </span>
+            <span class="leading-snug">${escapeHtml(role)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleMetaChange() {
+      appState.meta.date = document.getElementById('meta-date').value;
+      appState.meta.inspector = document.getElementById('meta-inspector').value.trim();
+      saveState();
+    }
+
+    function handleSiteInput() {
+      appState.meta.site = document.getElementById('meta-site').value.trim();
+      saveState();
+      checkSiteTemplateAvailability();
+    }
+
+    function selectSiteChip(site) {
+      appState.meta.site = site;
+      document.getElementById('meta-site').value = site;
+      saveState();
+      renderMetaSection();
+    }
+
+    function selectRole(role) {
+      appState.meta.role = role;
+      saveState();
+      renderMetaSection();
+    }
+
+    function handleRemarkInput() {
+      appState.remarks[appState.activeForm] = document.getElementById('meta-remark').value;
+      saveState();
+    }
+
+    function setRemarkValue(val) {
+      appState.remarks[appState.activeForm] = val;
+      document.getElementById('meta-remark').value = val;
+      saveState();
+      showToast(`備註已設為「${val}」`);
+    }
+
+    // 檢查並顯示廠區範本按鈕
+    function checkSiteTemplateAvailability() {
+      const site = (appState.meta.site || '').trim();
+      const key = `${appState.activeForm}::${site}`;
+      const hasTpl = site && Boolean(appState.siteTemplates[key]);
+      const badge = document.getElementById('site-tpl-badge');
+      const btn = document.getElementById('btn-apply-site-tpl');
+      if (hasTpl) {
+        badge.classList.remove('hidden');
+        btn.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        btn.classList.add('hidden');
+      }
+    }
+
+    function saveSiteTemplate() {
+      const site = (appState.meta.site || '').trim();
+      if (!site) {
+        showToast('請先輸入「巡檢區域 (Site)」名稱再儲存範本', '⚠️');
+        document.getElementById('meta-site').focus();
+        return;
+      }
+      // 加入自訂常用廠區
+      if (!FORMS_CONFIG[appState.activeForm].defaultSites.includes(site) &&
+          !appState.customSites[appState.activeForm].includes(site)) {
+        appState.customSites[appState.activeForm].push(site);
+      }
+
+      const key = `${appState.activeForm}::${site}`;
+      appState.siteTemplates[key] = {
+        answers: JSON.parse(JSON.stringify(appState.answers[appState.activeForm])),
+        remark: appState.remarks[appState.activeForm] || 'NA'
+      };
+      saveState();
+      renderMetaSection();
+      showToast(`已將目前設定存為「${site}」專屬範本！`, '⭐');
+    }
+
+    function applySiteTemplate() {
+      const site = (appState.meta.site || '').trim();
+      const key = `${appState.activeForm}::${site}`;
+      const tpl = appState.siteTemplates[key];
+      if (!tpl) {
+        showToast('找不到此廠區的範本', '⚠️');
+        return;
+      }
+      appState.answers[appState.activeForm] = JSON.parse(JSON.stringify(tpl.answers));
+      appState.remarks[appState.activeForm] = tpl.remark;
+      document.getElementById('meta-remark').value = tpl.remark;
+      saveState();
+      renderChecklist();
+      updateStats();
+      showToast(`已套用「${site}」廠區專屬範本！`, '⭐');
+    }
+
+    // =========================================================================
+    // 4. 檢查清單渲染與作答處理
+    // =========================================================================
+    function renderChecklist() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+      const onlyExceptions = document.getElementById('filter-exceptions').checked;
+      const container = document.getElementById('checklist-container');
+
+      let html = '';
+      let visibleCount = 0;
+
+      cfg.sections.forEach(sec => {
+        const filteredItems = sec.items.filter(item => {
+          if (!onlyExceptions) return true;
+          const ans = formAnswers[item.entry];
+          if (item.type === 'text') {
+            return !ans || !ans.value || !ans.value.trim();
+          }
+          // 僅顯示：未填寫、不符合、其他
+          return !ans || !ans.value || ans.value === '不符合' || ans.value === '其他';
+        });
+
+        if (filteredItems.length === 0) return;
+        visibleCount += filteredItems.length;
+
+        html += `
+          <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50/90 px-4 py-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-sm sm:text-base font-bold text-al-navy">${escapeHtml(sec.title)}</h3>
+              ${sec.note ? `<span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${escapeHtml(sec.note)}</span>` : ''}
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${filteredItems.map(item => renderItemCard(item, formAnswers[item.entry])).join('')}
+            </div>
+          </section>
+        `;
+      });
+
+      if (visibleCount === 0 && onlyExceptions) {
+        html = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <div class="text-3xl">🎉</div>
+            <div class="text-base font-bold text-slate-800">目前沒有任何異常或未填寫項目！</div>
+            <p class="text-xs text-slate-500">所有項目皆已填寫為「符合」或「不適用或未檢核」。</p>
+            <button onclick="document.getElementById('filter-exceptions').checked=false; renderChecklist();" class="mt-2 px-4 py-2 rounded-xl bg-al-light text-al-navy text-xs font-semibold">顯示全部檢查項目</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderItemCard(item, ansObj = {}) {
+      const val = ansObj?.value || '';
+      const note = ansObj?.note || '';
+
+      // 檢查方式徽章顏色
+      let methodBadgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+      if (item.method.includes('手動測試')) {
+        methodBadgeClass = 'bg-purple-50 text-purple-700 border-purple-200';
+      } else if (item.method.includes('資料')) {
+        methodBadgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+      }
+
+      // 若為文字題（如 EIS 清單）
+      if (item.type === 'text') {
+        const quickTagsHtml = (item.quickTags || []).map(tag => `
+          <button type="button" onclick="appendTextTag('${item.entry}', '${escapeHtml(tag)}')"
+            class="px-2 py-1 rounded-md bg-slate-100 hover:bg-blue-50 hover:text-al-blue text-slate-700 border border-slate-200 text-[11px] font-medium transition">
+            + ${escapeHtml(tag)}
+          </button>
+        `).join('');
+
+        return `
+          <div id="card-${item.entry}" class="p-4 transition-colors ${!val ? 'bg-amber-50/30' : ''}">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-al-navy text-white text-xs font-bold">${escapeHtml(item.code)}</span>
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-medium ${methodBadgeClass}">${escapeHtml(item.method)}</span>
+              <span class="text-[11px] text-rose-600 font-semibold">* 必填文字題</span>
+            </div>
+            <p class="text-sm font-medium text-slate-800 leading-relaxed mb-2.5">${escapeHtml(item.text)}</p>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${quickTagsHtml}
+            </div>
+            <textarea rows="2" oninput="setTextAnswer('${item.entry}', this.value)"
+              placeholder="請輸入 3~5 項主動型安全重要元件編號或類型（例如：SPL-101, PRD-02, A類型元件...）"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-al-blue focus:ring-2 focus:ring-al-blue/20 outline-none text-sm">${escapeHtml(val)}</textarea>
+          </div>
+        `;
+      }
+
+      // 標準 4 選項題目
+      const options = [
+        { label: '符合', short: '符合', activeClass: 'bg-emerald-600 text-white border-emerald-600 shadow-sm', idleClass: 'bg-white hover:bg-emerald-50 text-slate-700 border-slate-200' },
+        { label: '不符合', short: '不符合', activeClass: 'bg-rose-600 text-white border-rose-600 shadow-sm', idleClass: 'bg-white hover:bg-rose-50 text-slate-700 border-slate-200' },
+        { label: '不適用或未檢核', short: '不適用/未檢', activeClass: 'bg-slate-600 text-white border-slate-600 shadow-sm', idleClass: 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200' },
+        { label: '其他', short: '其他(說明)', activeClass: 'bg-amber-500 text-white border-amber-500 shadow-sm', idleClass: 'bg-white hover:bg-amber-50 text-slate-700 border-slate-200' }
+      ];
+
+      let cardBg = '';
+      if (val === '不符合') cardBg = 'bg-rose-50/40';
+      else if (val === '其他') cardBg = 'bg-amber-50/40';
+
+      const showNoteBox = val === '不符合' || val === '其他';
+
+      return `
+        <div id="card-${item.entry}" class="p-4 transition-colors ${cardBg}">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">${escapeHtml(item.code)}</span>
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-medium ${methodBadgeClass}">${escapeHtml(item.method)}</span>
+            </div>
+            ${!val ? '<span class="text-[11px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">未選擇</span>' : ''}
+          </div>
+
+          <p class="text-sm font-medium text-slate-800 leading-relaxed mb-2">${escapeHtml(item.text)}</p>
+
+          ${item.hint ? `<p class="text-[11px] text-blue-700 bg-blue-50/80 px-2.5 py-1 rounded-lg border border-blue-100 mb-2.5">💡 ${escapeHtml(item.hint)}</p>` : ''}
+
+          <!-- 四個大觸控選項按鈕 -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${options.map(opt => {
+              const isSelected = val === opt.label;
+              return `
+                <button type="button" onclick="setRadioAnswer('${item.entry}', '${opt.label}')"
+                  class="btn-option py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold text-center ${isSelected ? opt.activeClass : opt.idleClass}">
+                  ${opt.short}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 異常 / 其他說明輸入框 -->
+          ${showNoteBox ? `
+            <div class="mt-3 p-3 rounded-xl border ${val === '不符合' ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'}">
+              <label class="block text-xs font-bold mb-1 ${val === '不符合' ? 'text-rose-800' : 'text-amber-800'}">
+                ${val === '不符合' ? '⚠️ 不符合異常狀況說明（將帶入表單「其他」說明欄或彙整至備註）：' : '📝 「其他」補充說明（將直接填入 Google 表單「其他」欄位）：'}
+              </label>
+              <input type="text" value="${escapeHtml(note)}" oninput="setNoteAnswer('${item.entry}', this.value)"
+                placeholder="請簡述現場異常位置與狀況..."
+                class="w-full px-3 py-2 rounded-lg border bg-white text-sm outline-none ${val === '不符合' ? 'border-rose-300 focus:border-rose-500' : 'border-amber-300 focus:border-amber-500'}" />
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // 設定單選題答案
+    function setRadioAnswer(entryId, value) {
+      const formAnswers = appState.answers[appState.activeForm];
+      const prev = formAnswers[entryId] || {};
+      formAnswers[entryId] = {
+        ...prev,
+        value: value
+      };
+      saveState();
+      renderChecklist();
+      updateStats();
+    }
+
+    // 設定異常/其他說明文字
+    function setNoteAnswer(entryId, note) {
+      const formAnswers = appState.answers[appState.activeForm];
+      const prev = formAnswers[entryId] || {};
+      formAnswers[entryId] = {
+        ...prev,
+        note: note
+      };
+      saveState();
+    }
+
+    // 設定文字題答案
+    function setTextAnswer(entryId, text) {
+      const formAnswers = appState.answers[appState.activeForm];
+      formAnswers[entryId] = {
+        value: text
+      };
+      saveState();
+      updateStats();
+    }
+
+    // EIS 快速標籤追加
+    function appendTextTag(entryId, tag) {
+      const formAnswers = appState.answers[appState.activeForm];
+      const current = (formAnswers[entryId]?.value || '').trim();
+      const next = current ? `${current}, ${tag}` : tag;
+      formAnswers[entryId] = { value: next };
+      saveState();
+      renderChecklist();
+      updateStats();
+    }
+
+    // =========================================================================
+    // 5. 一鍵批次預設與統計更新
+    // =========================================================================
+    function batchSetAllPass() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+      cfg.sections.forEach(sec => {
+        sec.items.forEach(item => {
+          if (item.type !== 'text') {
+            formAnswers[item.entry] = {
+              ...(formAnswers[item.entry] || {}),
+              value: '符合'
+            };
+          }
+        });
+      });
+      saveState();
+      renderChecklist();
+      updateStats();
+      showToast('已將全部檢查項目設為「符合」！');
+    }
+
+    function applyStandardRule() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+      cfg.sections.forEach(sec => {
+        sec.items.forEach(item => {
+          if (item.type !== 'text') {
+            const defaultVal = appState.activeForm === 'F05' ? item.ctsDefault : item.stdDefault;
+            formAnswers[item.entry] = {
+              ...(formAnswers[item.entry] || {}),
+              value: defaultVal || '符合'
+            };
+          }
+        });
+      });
+      saveState();
+      renderChecklist();
+      updateStats();
+      if (appState.activeForm === 'F05') {
+        showToast('已套用 CTS 基準（2-5 風向旗、低溫槽區自動設為不適用）', '✨');
+      } else {
+        showToast('已套用 ASU/Floxal 基準（第 5 類洗滌塔自動設為不適用）', '✨');
+      }
+    }
+
+    function resetCurrentForm() {
+      appState.answers[appState.activeForm] = {};
+      appState.remarks[appState.activeForm] = 'NA';
+      document.getElementById('meta-remark').value = 'NA';
+      saveState();
+      renderChecklist();
+      updateStats();
+      showToast('已清除目前表單的所有選項', '🔄');
+    }
+
+    function updateStats() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+
+      let total = 0;
+      let answered = 0;
+      let passCount = 0;
+      let failCount = 0;
+      let naCount = 0;
+      let otherCount = 0;
+
+      cfg.sections.forEach(sec => {
+        sec.items.forEach(item => {
+          total++;
+          const ans = formAnswers[item.entry];
+          const val = ans?.value || '';
+          if (item.type === 'text') {
+            if (val.trim()) answered++;
+          } else if (val) {
+            answered++;
+            if (val === '符合') passCount++;
+            else if (val === '不符合') failCount++;
+            else if (val === '不適用或未檢核') naCount++;
+            else if (val === '其他') otherCount++;
+          }
+        });
+      });
+
+      document.getElementById('stat-progress').textContent = `${answered} / ${total}`;
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+      document.getElementById('stat-bar').style.width = `${pct}%`;
+      document.getElementById('stat-pass').textContent = passCount;
+      document.getElementById('stat-fail').textContent = failCount;
+      document.getElementById('stat-na').textContent = naCount;
+      document.getElementById('stat-other').textContent = otherCount;
+    }
+
+    // 彙整所有異常項目到備註欄
+    function appendExceptionsToRemark() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+      const lines = [];
+
+      cfg.sections.forEach(sec => {
+        sec.items.forEach(item => {
+          const ans = formAnswers[item.entry];
+          if (ans && (ans.value === '不符合' || ans.value === '其他')) {
+            const detail = ans.note ? `：${ans.note}` : '';
+            lines.push(`[${item.code} ${ans.value}] ${item.text.slice(0, 18)}...${detail}`);
+          }
+        });
+      });
+
+      if (lines.length === 0) {
+        showToast('目前沒有標記「不符合」或「其他」的異常項目', 'ℹ️');
+        return;
+      }
+
+      const summary = lines.join('； ');
+      appState.remarks[appState.activeForm] = summary;
+      document.getElementById('meta-remark').value = summary;
+      saveState();
+      showToast(`已將 ${lines.length} 項異常彙整至備註欄！`);
+    }
+
+    // =========================================================================
+    // 6. Google 表單預填連結建構器 (Pre-filled URL Builder)
+    // =========================================================================
+    function buildPrefilledUrl() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+      const params = new URLSearchParams();
+      params.set('usp', 'pp_url');
+
+      // 基本資料
+      if (appState.meta.date) {
+        params.set(`entry.${cfg.metaEntries.date}`, appState.meta.date);
+      }
+      if (appState.meta.site) {
+        params.set(`entry.${cfg.metaEntries.site}`, appState.meta.site);
+      }
+      if (appState.meta.role) {
+        params.set(`entry.${cfg.metaEntries.role}`, appState.meta.role);
+      }
+      if (appState.meta.inspector) {
+        params.set(`entry.${cfg.metaEntries.inspector}`, appState.meta.inspector);
+      }
+
+      // 各檢查項目
+      cfg.sections.forEach(sec => {
+        sec.items.forEach(item => {
+          const ans = formAnswers[item.entry];
+          if (!ans || !ans.value) return;
+
+          if (item.type === 'text') {
+            if (ans.value.trim()) {
+              params.set(`entry.${item.entry}`, ans.value.trim());
+            }
+            return;
+          }
+
+          // 若選擇「其他」，使用 Google 表單 __other_option__ 格式
+          if (ans.value === '其他') {
+            params.set(`entry.${item.entry}`, '__other_option__');
+            if (ans.note && ans.note.trim()) {
+              params.set(`entry.${item.entry}.other_option_response`, ans.note.trim());
+            }
+            return;
+          }
+
+          // 若選擇「不符合」且有填寫說明，原表單建議「如有異常請勾選『其他』欄位，並敘述」
+          // 若無填說明則直接帶入「不符合」（或對應選項）；若有填說明則自動轉入「其他」以保留異常說明文字
+          if (ans.value === '不符合' && ans.note && ans.note.trim()) {
+            params.set(`entry.${item.entry}`, '__other_option__');
+            params.set(`entry.${item.entry}.other_option_response`, `[不符合] ${ans.note.trim()}`);
+            return;
+          }
+
+          // 處理特殊選項映射 (如 F04 13-1 的「符合」->「正常」)
+          let mappedVal = ans.value;
+          if (item.optionMap && item.optionMap[ans.value]) {
+            mappedVal = item.optionMap[ans.value];
+          }
+          params.set(`entry.${item.entry}`, mappedVal);
+        });
+      });
+
+      // 備註
+      const remark = (appState.remarks[appState.activeForm] || '').trim();
+      if (remark) {
+        params.set(`entry.${cfg.metaEntries.remark}`, remark);
+      }
+
+      return `${cfg.baseUrl}?${params.toString()}`;
+    }
+
+    function validateBeforeOpen() {
+      if (!appState.meta.site) {
+        showToast('提醒：尚未填寫「巡檢區域 (Site)」', '⚠️');
+        document.getElementById('meta-site').focus();
+        return false;
+      }
+      if (!appState.meta.inspector) {
+        showToast('提醒：尚未填寫「巡檢人員姓名」', '⚠️');
+        document.getElementById('meta-inspector').focus();
+        return false;
+      }
+      // 自動把新輸入的廠區加入常用標籤
+      const site = appState.meta.site;
+      if (!FORMS_CONFIG[appState.activeForm].defaultSites.includes(site) &&
+          !appState.customSites[appState.activeForm].includes(site)) {
+        appState.customSites[appState.activeForm].push(site);
+        saveState();
+        renderMetaSection();
+      }
+      return true;
+    }
+
+    function openPrefilledForm() {
+      if (!validateBeforeOpen()) return;
+      const url = buildPrefilledUrl();
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast('已開啟預填 Google 表單分頁！', '🚀');
+    }
+
+    function copyTextToClipboard(text) {
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = text;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function copyPrefilledUrl() {
+      const url = buildPrefilledUrl();
+      if (copyTextToClipboard(url)) {
+        showToast('已複製 Google 表單預填連結！', '🔗');
+      } else {
+        showToast('複製失敗，請手動開啟表單', '⚠️');
+      }
+    }
+
+    function copySummaryText() {
+      const cfg = FORMS_CONFIG[appState.activeForm];
+      const formAnswers = appState.answers[appState.activeForm];
+      let pass = 0, fail = 0, na = 0, other = 0;
+      const issues = [];
+      let eisText = '';
+
+      cfg.sections.forEach(sec => {
+        sec.items.forEach(item => {
+          const ans = formAnswers[item.entry];
+          if (!ans || !ans.value) return;
+          if (item.type === 'text') {
+            eisText = ans.value;
+          } else {
+            if (ans.value === '符合') pass++;
+            else if (ans.value === '不符合') {
+              fail++;
+              issues.push(`- [${item.code}] ${item.text.slice(0, 22)}... (${ans.note || '未填說明'})`);
+            } else if (ans.value === '不適用或未檢核') na++;
+            else if (ans.value === '其他') {
+              other++;
+              issues.push(`- [${item.code} 其他] ${ans.note || item.text.slice(0, 22)}`);
+            }
+          }
+        });
+      });
+
+      const lines = [
+        `📋 【Air Liquide 環安衛現場巡檢摘要】`,
+        `• 表單類型：${cfg.code} (${cfg.name})`,
+        `• 巡檢日期：${appState.meta.date}`,
+        `• 巡檢區域：${appState.meta.site || '未填寫'}`,
+        `• 巡檢人員：${appState.meta.inspector || '未填寫'}`,
+        `• 檢查結果：符合 ${pass} 項 / 不符合 ${fail} 項 / 不適用 ${na} 項 / 其他 ${other} 項`,
+        eisText ? `• 抽檢 Active EIS：${eisText}` : '',
+        issues.length > 0 ? `\n⚠️ 異常與補充項目：\n${issues.join('\n')}` : `\n✅ 本次巡檢無異常項目。`,
+        `• 加註/備註：${appState.remarks[appState.activeForm] || 'NA'}`
+      ].filter(Boolean);
+
+      if (copyTextToClipboard(lines.join('\n'))) {
+        showToast('已複製巡檢摘要文字，可直接貼至 Line / 交接日誌！', '📋');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchForm(appState.activeForm);
+    });
+  </script>
+</body>
+</html>
