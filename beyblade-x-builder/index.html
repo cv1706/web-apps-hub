@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BEYBLADE X | 零件組合・最強 3on3 自動配裝・FB 賽事行事曆工具</title>
+    <title>BEYBLADE X | 零件組合・最強 3on3 自動配裝・FB 賽事行事曆工具 v10.1</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -66,9 +66,12 @@
                         <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-wider bg-gradient-to-r from-cyan-400 via-white to-orange-400 bg-clip-text text-transparent">
                             BEYBLADE X
                         </h1>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">T1 競技庫存版 · 自動配裝 · 賽事行事曆</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">v10.1 手動存檔 & JSON 備份版</span>
+                        <span id="save-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                            已儲存 (初始化中...)
+                        </span>
                     </div>
-                    <p class="text-xs text-gray-400">完整零件圖鑑 · 最強 3on3 自動演算 · FB 社團自動捲動抓取</p>
+                    <p class="text-xs text-gray-400">7×7×8 預設庫存 · 手動存檔 & 檔案備份 · 最強 3on3 自動演算 · FB 賽事行事曆</p>
                 </div>
             </div>
 
@@ -83,6 +86,20 @@
                         <span>📅 賽事整理 & 行事曆</span>
                         <span id="nav-event-badge" class="px-1.5 py-0.5 rounded-full text-[10px] bg-orange-500/20 text-orange-300 border border-orange-500/40 font-mono">0</span>
                     </button>
+                </div>
+
+                <!-- 手動儲存與備份還原控制組 -->
+                <div class="flex items-center gap-1.5 bg-gray-900/90 border border-emerald-500/35 rounded-xl p-1">
+                    <button onclick="saveStateToStorage(true)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 text-xs font-extrabold shadow-md shadow-emerald-500/20 transition-all" title="立即將目前勾選零件、3on3 牌組與賽事寫入瀏覽器存檔">
+                        <span>💾 手動儲存設定</span>
+                    </button>
+                    <button onclick="exportJSONBackup()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-gray-700 text-xs font-bold transition-all" title="下載 .json 備份檔到電腦或手機">
+                        <span>📤 匯出備份</span>
+                    </button>
+                    <button onclick="triggerImportBackupFile()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 text-xs font-bold transition-all" title="從先前匯出的 .json 備份檔還原">
+                        <span>📥 匯入還原</span>
+                    </button>
+                    <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" onchange="importJSONBackup(event)">
                 </div>
 
                 <!-- 一鍵自動配置最強 3on3 -->
@@ -100,12 +117,9 @@
                     </button>
                 </div>
 
-                <!-- 匯入/匯出 JSON -->
-                <button onclick="openJsonModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-cyan-400/60 text-xs font-medium text-cyan-300 transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                    </svg>
-                    <span>JSON</span>
+                <!-- 圖鑑 JSON 編輯 -->
+                <button onclick="openJsonModal()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-cyan-400/60 text-xs font-medium text-gray-300 transition-all" title="檢視或編輯底層圖鑑資料庫">
+                    <span>資料庫</span>
                 </button>
             </div>
         </div>
@@ -123,43 +137,43 @@
                 <div class="bg-cyber-card border border-gray-800 rounded-2xl p-4">
                     <div class="text-xs text-gray-400 font-medium">鋼鐵戰刃 (BLADE)</div>
                     <div class="mt-1 flex items-baseline gap-2">
-                        <span id="stat-owned-blades" class="font-display font-extrabold text-2xl text-cyan-400">0</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-blades">0</span> 款收錄</span>
+                        <span id="stat-owned-blades" class="font-display font-extrabold text-2xl text-cyan-400">7</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-blades">26</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-blades" class="bg-cyan-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        <div id="bar-blades" class="bg-cyan-400 h-full transition-all duration-300" style="width: 27%"></div>
                     </div>
                 </div>
 
                 <div class="bg-cyber-card border border-gray-800 rounded-2xl p-4">
                     <div class="text-xs text-gray-400 font-medium">固鎖盤 (RATCHET)</div>
                     <div class="mt-1 flex items-baseline gap-2">
-                        <span id="stat-owned-ratchets" class="font-display font-extrabold text-2xl text-purple-400">0</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-ratchets">0</span> 款收錄</span>
+                        <span id="stat-owned-ratchets" class="font-display font-extrabold text-2xl text-purple-400">7</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-ratchets">16</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-ratchets" class="bg-purple-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        <div id="bar-ratchets" class="bg-purple-400 h-full transition-all duration-300" style="width: 44%"></div>
                     </div>
                 </div>
 
                 <div class="bg-cyber-card border border-gray-800 rounded-2xl p-4">
                     <div class="text-xs text-gray-400 font-medium">軸心 (BIT)</div>
                     <div class="mt-1 flex items-baseline gap-2">
-                        <span id="stat-owned-bits" class="font-display font-extrabold text-2xl text-emerald-400">0</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-bits">0</span> 款收錄</span>
+                        <span id="stat-owned-bits" class="font-display font-extrabold text-2xl text-emerald-400">8</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-bits">21</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-bits" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        <div id="bar-bits" class="bg-emerald-400 h-full transition-all duration-300" style="width: 38%"></div>
                     </div>
                 </div>
 
                 <div class="bg-gradient-to-br from-gray-900 to-cyan-950/35 border border-cyan-500/35 rounded-2xl p-4 glow-cyan">
                     <div class="text-xs text-cyan-300 font-medium">備選總排列組合數</div>
                     <div class="mt-1 flex items-baseline gap-1.5">
-                        <span id="stat-total-combos" class="font-display font-extrabold text-2xl sm:text-3xl text-white">0</span>
+                        <span id="stat-total-combos" class="font-display font-extrabold text-2xl sm:text-3xl text-white">392</span>
                         <span class="text-xs text-cyan-400 font-bold">種搭配</span>
                     </div>
-                    <div id="stat-formula-text" class="mt-1.5 text-[11px] font-mono text-gray-400">0 × 0 × 0</div>
+                    <div id="stat-formula-text" class="mt-1.5 text-[11px] font-mono text-gray-400">7 戰刃 × 7 固鎖盤 × 8 軸心</div>
                 </div>
             </section>
 
@@ -284,23 +298,28 @@
                                 <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
                                 我的零件庫存 (Inventory)
                             </h2>
-                            <p class="text-xs text-gray-400 mt-0.5">已自動置頂顯示你擁有的最新 8 戰刃 / 8 固鎖盤 / 10 軸心</p>
+                            <p class="text-xs text-gray-400 mt-0.5">預設 7 戰刃 / 7 固鎖盤 / 8 軸心（共 392 組），勾選變動自動存檔</p>
                         </div>
-                        <button onclick="resetToDefaultUserInventory()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition-all">
-                            ↺ 重置為最新預設庫存
-                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="saveStateToStorage(true)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/45 text-[11px] font-bold transition-all">
+                                💾 手動儲存
+                            </button>
+                            <button onclick="resetToDefaultUserInventory()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition-all">
+                                ↺ 還原預設庫存 (7×7×8)
+                            </button>
+                        </div>
                     </div>
 
                     <!-- 三大分類頁籤 -->
                     <div class="grid grid-cols-3 gap-1.5 bg-gray-900 p-1 rounded-xl border border-gray-800 mb-3">
                         <button onclick="switchInventoryTab('blades')" id="tab-btn-blades" class="py-2 px-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                            鋼鐵戰刃 (<span id="tab-count-blades">0/0</span>)
+                            鋼鐵戰刃 (<span id="tab-count-blades">7/26</span>)
                         </button>
                         <button onclick="switchInventoryTab('ratchets')" id="tab-btn-ratchets" class="py-2 px-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-gray-200 transition-all border border-transparent">
-                            固鎖盤 (<span id="tab-count-ratchets">0/0</span>)
+                            固鎖盤 (<span id="tab-count-ratchets">7/16</span>)
                         </button>
                         <button onclick="switchInventoryTab('bits')" id="tab-btn-bits" class="py-2 px-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-gray-200 transition-all border border-transparent">
-                            軸心 (<span id="tab-count-bits">0/0</span>)
+                            軸心 (<span id="tab-count-bits">8/21</span>)
                         </button>
                     </div>
 
@@ -327,13 +346,13 @@
                                     全選當前
                                 </button>
                                 <button onclick="batchToggleFilteredInventory(false)" class="px-2.5 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-[11px] font-medium text-gray-400 hover:text-white border border-gray-700">
-                                    清空當前
+                                    全不選
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 零件勾選清單 -->
+                    <!-- 零件勾選清單（已擁有零件自動置頂） -->
                     <div id="inventory-list" class="space-y-1.5 max-h-[680px] overflow-y-auto pr-1">
                         <!-- 由 JS 動態渲染 -->
                     </div>
@@ -343,12 +362,12 @@
                 <section class="lg:col-span-7 bg-cyber-card border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-800">
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold text-white">所有備選組合 & 實戰流派篩選</h2>
-                            <p class="text-xs text-gray-400 mt-0.5">每頁顯示 48 組並標示與上方 3on3 陣容是否零件重疊</p>
+                            <h2 class="text-base sm:text-lg font-bold text-white">備選組合生成器 & 實戰流派篩選</h2>
+                            <p class="text-xs text-gray-400 mt-0.5">每頁顯示 48 組（依實戰推薦強度排序），並標示與上方 3on3 陣容是否重疊</p>
                         </div>
                         <div class="flex items-center gap-2 bg-gray-900 border border-gray-700 px-3 py-1.5 rounded-xl">
                             <span class="text-xs text-gray-400">備選數量：</span>
-                            <span id="filtered-combos-count" class="font-display font-extrabold text-lg text-cyan-400">0</span>
+                            <span id="filtered-combos-count" class="font-display font-extrabold text-lg text-cyan-400">392</span>
                             <span class="text-xs text-gray-400">組</span>
                         </div>
                     </div>
@@ -359,17 +378,17 @@
                             <button onclick="selectArchetype('ALL')" data-arch="ALL" class="arch-btn py-2.5 px-2.5 rounded-xl text-xs font-extrabold border transition-all bg-cyan-500 text-gray-950 border-cyan-400 shadow-lg shadow-cyan-500/20">
                                 全部備選組合
                             </button>
-                            <button onclick="selectArchetype('LOW_ATTACK')" data-arch="LOW_ATTACK" class="arch-btn py-2.5 px-2.5 rounded-xl text-xs font-bold border transition-all bg-gray-900 hover:bg-gray-800 text-red-300 border-gray-700">
-                                ⚡ 低重心速攻
-                            </button>
                             <button onclick="selectArchetype('STAMINA')" data-arch="STAMINA" class="arch-btn py-2.5 px-2.5 rounded-xl text-xs font-bold border transition-all bg-gray-900 hover:bg-gray-800 text-amber-300 border-gray-700">
                                 🌀 持久消耗
                             </button>
+                            <button onclick="selectArchetype('LOW_ATTACK')" data-arch="LOW_ATTACK" class="arch-btn py-2.5 px-2.5 rounded-xl text-xs font-bold border transition-all bg-gray-900 hover:bg-gray-800 text-red-300 border-gray-700">
+                                ⚡ 低重心速攻
+                            </button>
                             <button onclick="selectArchetype('DEFENSE')" data-arch="DEFENSE" class="arch-btn py-2.5 px-2.5 rounded-xl text-xs font-bold border transition-all bg-gray-900 hover:bg-gray-800 text-emerald-300 border-gray-700">
-                                🛡️ 反擊防禦
+                                🛡️ 重裝反擊/控場
                             </button>
                             <button onclick="selectArchetype('BALANCE')" data-arch="BALANCE" class="arch-btn col-span-2 sm:col-span-1 py-2.5 px-2.5 rounded-xl text-xs font-bold border transition-all bg-gray-900 hover:bg-gray-800 text-sky-300 border-gray-700">
-                                ⚖️ 變速控場
+                                ⚖️ 變速全能
                             </button>
                         </div>
 
@@ -464,9 +483,9 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-display text-[11px] font-bold">STEP 1</span>
-                                <h2 class="text-base font-bold text-white">FB 社團全自動捲動收集腳本</h2>
+                                <h2 class="text-base font-bold text-white">FB 社團 6 輪自動捲動收集腳本</h2>
                             </div>
-                            <p class="text-xs text-gray-400 mt-1">解決虛擬捲動只抓到 1 筆問題！自動捲動 6 輪、展開「顯示更多」並即時以 Map 去重收集</p>
+                            <p class="text-xs text-gray-400 mt-1">解決虛擬捲動限制！自動捲動 6 輪、展開「顯示更多」並即時以 Map 去重收集</p>
                         </div>
                         <a href="https://www.facebook.com/groups/142568699573430/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 text-blue-300 border border-blue-500/40 text-xs font-bold shrink-0 transition-all">
                             開啟社團 ↗
@@ -702,7 +721,7 @@
     <div id="json-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-cyber-card border border-gray-700 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between border-b border-gray-800 pb-3">
-                <h3 class="text-base sm:text-lg font-bold text-white">匯入 / 匯出資料庫與庫存 JSON</h3>
+                <h3 class="text-base sm:text-lg font-bold text-white">匯入 / 匯出底層圖鑑資料庫 JSON</h3>
                 <button onclick="closeJsonModal()" class="text-gray-400 hover:text-white p-1">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -710,7 +729,7 @@
                 </button>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">
-                你可以備份目前資料庫，或貼入包含 <code class="text-cyan-400">blades</code>、<code class="text-cyan-400">ratchets</code>、<code class="text-cyan-400">bits</code> 的自訂 JSON 資料庫。
+                你可以檢視完整圖鑑資料，或貼入包含 <code class="text-cyan-400">blades</code>、<code class="text-cyan-400">ratchets</code>、<code class="text-cyan-400">bits</code> 陣列的自訂圖鑑 JSON。
             </p>
             <textarea id="json-textarea" rows="10" spellcheck="false" class="w-full bg-gray-950 border border-gray-700 focus:border-cyan-400 rounded-xl p-3 font-mono text-xs text-emerald-300 focus:outline-none"></textarea>
             <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
@@ -731,398 +750,273 @@
 
     <script>
         // =========================================================================
-        // 1. 完整內嵌原始圖鑑資料庫 (完整收錄 beyblade.phstudy.org 戰刃 / 固鎖盤 / 軸心)
+        // 1. 完整戰鬥陀螺 X (BEYBLADE X) 圖鑑資料庫 (`RAW_SCRAPED_DATA`)
         // =========================================================================
         const RAW_SCRAPED_DATA = {
-            "blades": [
-                {"id":"bl_1","name":"BX-55-06 時鐘幻象","type":"Balance","weight":35},{"id":"bl_2","name":"BX-55-05 三角強襲","type":"Balance","weight":35},{"id":"bl_3","name":"BX-55-04 極狐爆擊 R","type":"Balance","weight":35},{"id":"bl_4","name":"BX-55-03 雄獅獠牙 T","type":"Balance","weight":35},{"id":"bl_5","name":"BX-55-02 荷魯斯粉碎","type":"Balance","weight":35},{"id":"bl_6","name":"BX-55-01 荷魯斯粉碎","type":"Balance","weight":35},{"id":"bl_7","name":"UX-22 消逝路西法","type":"Balance","weight":35},{"id":"bl_8","name":"BXG-64 龍王閃擊 BK 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_9","name":"CX-20-04 惡魔紅鐮 版本 2.0","type":"Balance","weight":35},{"id":"bl_10","name":"CX-20-03 魔導神杖 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_11","name":"CX-20-02 鮫鯊狂鱗","type":"Balance","weight":35},{"id":"bl_12","name":"CX-20-01 鳳凰原力 WH 金屬塗層:紅","type":"Balance","weight":35},{"id":"bl_13","name":"BX-54 凱旋極神","type":"Balance","weight":35},{"id":"bl_14","name":"BXG-65 戰神伏特 S 槍灰版","type":"Balance","weight":35},{"id":"bl_15","name":"BXG-71-02 野牛豪勇 金屬塗層:白","type":"Balance","weight":35},{"id":"bl_16","name":"BXG-71-01 野牛豪勇 DMM 抽獎 A 獎","type":"Balance","weight":35},{"id":"bl_17","name":"BXC-21 基德狩獵 K 金屬塗層:白","type":"Balance","weight":35},{"id":"bl_18","name":"BX-53-03 騎士重盾 版本 2.0","type":"Balance","weight":35},{"id":"bl_19","name":"BX-53-02 魔導幻箭 版本 2.0","type":"Balance","weight":35},{"id":"bl_20","name":"BX-53-01 空力天馬 金屬塗層:藍/青","type":"Balance","weight":35},{"id":"bl_21","name":"BX-52 輝耀龍騎士","type":"Balance","weight":35},{"id":"bl_22","name":"BXC-20 時鐘幻象 金屬塗層:闇黑 命運的倒帶士版","type":"Balance","weight":35},{"id":"bl_23","name":"CX-19-03 鱷魚裂甲 TQ","type":"Balance","weight":35},{"id":"bl_24","name":"CX-19-02 鱷魚裂甲 TQ","type":"Balance","weight":35},{"id":"bl_25","name":"CX-19-01 鱷魚裂甲 TQ","type":"Balance","weight":35},{"id":"bl_26","name":"BXG-70 迪卡狂怒 FT","type":"Balance","weight":35},{"id":"bl_27","name":"BXG-63 榮耀武神 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_28","name":"BXG-57-03 新世紀福音戰士九尾 T 金屬塗層:紅 2 號機版","type":"Balance","weight":35},{"id":"bl_29","name":"BXG-57-02 新世紀福音戰士勇氣 A 金屬塗層:紫 初號機版","type":"Balance","weight":35},{"id":"bl_30","name":"BXG-57-01 新世紀福音戰士至尊 B 金屬塗層:橘 零號機版","type":"Balance","weight":35},{"id":"bl_31","name":"UX-21-03 飛龍凌空","type":"Balance","weight":35},{"id":"bl_32","name":"UX-21-02 霜輝銀狼 金屬塗層:紫","type":"Balance","weight":35},{"id":"bl_33","name":"UX-21-01 惡魔冥界","type":"Balance","weight":35},{"id":"bl_34","name":"BXG-49 蒼龍神劍 版本 2.0","type":"Balance","weight":35},{"id":"bl_35","name":"BX-50-06 魔犬獵魂 B","type":"Balance","weight":35},{"id":"bl_36","name":"BX-50-05 銀狼烈焰 D","type":"Balance","weight":35},{"id":"bl_37","name":"BX-50-04 幽靈元魂","type":"Balance","weight":35},{"id":"bl_38","name":"BX-50-03 衝擊龍神","type":"Balance","weight":35},{"id":"bl_39","name":"BX-50-02 天國日輪","type":"Balance","weight":35},{"id":"bl_40","name":"BX-50-01 天國日輪","type":"Balance","weight":35},{"id":"bl_41","name":"BXG-47 暴風天馬","type":"Balance","weight":35},{"id":"bl_42","name":"UX-20 榮耀武神 金屬塗層:白","type":"Balance","weight":35},{"id":"bl_43","name":"BXG-81 雄鹿戰角 B 金屬塗層:橘","type":"Balance","weight":35},{"id":"bl_44","name":"BXG-80 海怪扭擺 S 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_45","name":"BXG-79 黃蜂要塞 R 金屬塗層:黃","type":"Balance","weight":35},{"id":"bl_46","name":"BXH-23-01 龍神勇氣 G 金屬塗層:水藍","type":"Balance","weight":35},{"id":"bl_47","name":"CX-18-03 腕龍鞭打 OW","type":"Balance","weight":35},{"id":"bl_48","name":"CX-18-02 腕龍鞭打 OW","type":"Balance","weight":35},{"id":"bl_49","name":"CX-18-01 腕龍鞭打 OW","type":"Balance","weight":35},{"id":"bl_50","name":"BXH-22 邪神狂怒 FE 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_51","name":"BXH-25-03 蒼龍突擊 金屬塗層:黃銅","type":"Balance","weight":35},{"id":"bl_52","name":"BXH-25-02 蒼龍突擊 金屬塗層:白銀","type":"Balance","weight":35},{"id":"bl_53","name":"BXH-25-01 蒼龍突擊 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_54","name":"BXG-51 蒼龍勇氣 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_55","name":"BXG-54 武士星劍 金屬塗層:武士藍 足球日本代表版","type":"Balance","weight":35},{"id":"bl_56","name":"BX-49 蒼龍突擊","type":"Balance","weight":35},{"id":"bl_57","name":"CX-17-06 赫燃天鳳","type":"Balance","weight":35},{"id":"bl_58","name":"CX-17-05 暴龍霸擊","type":"Balance","weight":35},{"id":"bl_59","name":"CX-17-04 惡魔重錘","type":"Balance","weight":35},{"id":"bl_60","name":"CX-17-03 武士星劍","type":"Balance","weight":35},{"id":"bl_61","name":"CX-17-02 獨角極變 PO","type":"Balance","weight":35},{"id":"bl_62","name":"CX-17-01 獨角極變 PO","type":"Balance","weight":35},{"id":"bl_63","name":"BXG-61 天蠍長矛 金屬塗層:品紅","type":"Balance","weight":35},{"id":"bl_64","name":"UX-19 彈丸獅鷲","type":"Balance","weight":35},{"id":"bl_65","name":"BXC-19 龍王閃擊 BK 金屬塗層:黃","type":"Balance","weight":35},{"id":"bl_66","name":"BXG-21 暴風巨神","type":"Balance","weight":35},{"id":"bl_67","name":"CX-16 龍王閃擊 BK 異色版","type":"Balance","weight":35},{"id":"bl_68","name":"CX-15 邪神狂怒 FE","type":"Balance","weight":35},{"id":"bl_69","name":"CX-14 騎士堡壘 GV","type":"Balance","weight":35},{"id":"bl_70","name":"CX-13 龍王閃擊 BK","type":"Balance","weight":35},{"id":"bl_71","name":"BXA-04-02 綠惡魔","type":"Balance","weight":35},{"id":"bl_72","name":"BXA-04-01 終極蜘蛛人","type":"Balance","weight":35},{"id":"bl_73","name":"BXA-03-02 紅浩克","type":"Balance","weight":35},{"id":"bl_74","name":"BXA-03-01 美國隊長","type":"Balance","weight":35},{"id":"bl_75","name":"BXA-06-02 風暴兵","type":"Balance","weight":35},{"id":"bl_76","name":"BXA-06-01 丘巴卡","type":"Balance","weight":35},{"id":"bl_77","name":"BXA-05-02 葛里維斯將軍","type":"Balance","weight":35},{"id":"bl_78","name":"BXA-05-01 歐比王肯諾比","type":"Balance","weight":35},{"id":"bl_79","name":"BXG-53 蒼穹龍騎士 金屬塗層:白 日本職業足球聯盟版","type":"Balance","weight":35},{"id":"bl_80","name":"BXG-52 蒼龍神劍 金屬塗層:闇黑 日本職業足球聯盟版","type":"Balance","weight":35},{"id":"bl_81","name":"BXG-56 巨鯨怒濤 金屬塗層:藍 釣魚魂 Wonder 版","type":"Balance","weight":35},{"id":"bl_82","name":"BXG-24 空力天馬 火紅版","type":"Balance","weight":35},{"id":"bl_83","name":"BX-48-05 蒼龍爆刃 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_84","name":"BX-48-04 惡魔紅鐮 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_85","name":"BX-48-03 猛瑪長牙 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_86","name":"BX-48-02 鮫鯊鋒鰭 金屬塗層:水藍","type":"Balance","weight":35},{"id":"bl_87","name":"BX-48-01 蒼穹龍騎士 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_88","name":"BXC-18 蒼龍神劍 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_89","name":"CX-12 鳳凰閃焰 Z 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_90","name":"BXG-55 鮫鯊鋒鰭 金屬塗層:闇黑 釣魚魂 Wonder 版","type":"Balance","weight":35},{"id":"bl_91","name":"UX-18-06 皓戰猛虎","type":"Balance","weight":35},{"id":"bl_92","name":"UX-18-05 蒼龍利刃","type":"Balance","weight":35},{"id":"bl_93","name":"UX-18-04 焰神勇氣 C","type":"Balance","weight":35},{"id":"bl_94","name":"UX-18-03 天馬九尾 M","type":"Balance","weight":35},{"id":"bl_95","name":"UX-18-02 古屍詛咒","type":"Balance","weight":35},{"id":"bl_96","name":"UX-18-01 古屍詛咒","type":"Balance","weight":35},{"id":"bl_97","name":"BXG-22 龍騎士 S","type":"Balance","weight":35},{"id":"bl_98","name":"UX-17 隕星龍騎士 金屬塗層:白","type":"Balance","weight":35},{"id":"bl_99","name":"BXC-15 大蛇簇擁","type":"Balance","weight":35},{"id":"bl_100","name":"BXG-38 雄獅獠牙 T 火紅版","type":"Balance","weight":35},{"id":"bl_101","name":"CX-11-03 鮫鯊撕裂","type":"Balance","weight":35},{"id":"bl_102","name":"CX-11-02 魔像奇岩 金屬塗層:碧綠","type":"Balance","weight":35},{"id":"bl_103","name":"CX-11-01 帝王威能 H 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_104","name":"CX-10 銀狼狩獵 F","type":"Balance","weight":35},{"id":"bl_105","name":"BXG-39-02 飛龍凌空 金屬塗層:紫","type":"Balance","weight":35},{"id":"bl_106","name":"BXG-39-01 飛龍凌空 DMM 抽獎 A 獎","type":"Balance","weight":35},{"id":"bl_107","name":"BX-46-02 戰羊阻截","type":"Balance","weight":35},{"id":"bl_108","name":"BX-46-01 蒼穹龍神 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_109","name":"UX-16-03 時鐘幻象","type":"Balance","weight":35},{"id":"bl_110","name":"UX-16-02 時鐘幻象","type":"Balance","weight":35},{"id":"bl_111","name":"UX-16-01 時鐘幻象","type":"Balance","weight":35},{"id":"bl_112","name":"CX-09 焰神滅世 D","type":"Balance","weight":35},{"id":"bl_113","name":"BXG-43 魔導至尊 R 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_114","name":"UX-15-03 惡魔勇氣 J","type":"Balance","weight":35},{"id":"bl_115","name":"UX-15-02 暴龍咆哮","type":"Balance","weight":35},{"id":"bl_116","name":"UX-15-01 鮫鯊狂鱗","type":"Balance","weight":35},{"id":"bl_117","name":"BX-45 武士魂斬","type":"Balance","weight":35},{"id":"bl_118","name":"BXG-45 天馬爆擊 A 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_119","name":"BXG-42 騎士圓甲 金屬塗層:夜藍","type":"Balance","weight":35},{"id":"bl_120","name":"BXH-14 戰神伏特 S 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_121","name":"CX-08-06 蒼穹龍騎士","type":"Balance","weight":35},{"id":"bl_122","name":"CX-08-05 玄冥戰甲","type":"Balance","weight":35},{"id":"bl_123","name":"CX-08-04 蒼龍爆刃","type":"Balance","weight":35},{"id":"bl_124","name":"CX-08-03 魔犬幽冥 W","type":"Balance","weight":35},{"id":"bl_125","name":"CX-08-02 巨鯨烈焰 M","type":"Balance","weight":35},{"id":"bl_126","name":"CX-08-01 魔犬烈焰 W","type":"Balance","weight":35},{"id":"bl_127","name":"BXG-20 巨岩雄獅","type":"Balance","weight":35},{"id":"bl_128","name":"CX-07 天馬爆擊 A 金屬塗層:碧綠","type":"Balance","weight":35},{"id":"bl_129","name":"BX-44 三角強襲","type":"Balance","weight":35},{"id":"bl_130","name":"BXC-13 蒼龍至尊 S 金屬塗層:水藍","type":"Balance","weight":35},{"id":"bl_131","name":"CX-06-03 極狐九尾 J","type":"Balance","weight":35},{"id":"bl_132","name":"CX-06-02 極狐九尾 J","type":"Balance","weight":35},{"id":"bl_133","name":"CX-06-01 極狐九尾 J","type":"Balance","weight":35},{"id":"bl_134","name":"BXH-16-03 蒼龍勇氣 S 金屬塗層:黃銅","type":"Balance","weight":35},{"id":"bl_135","name":"BXH-16-02 蒼龍勇氣 S 金屬塗層:白銀","type":"Balance","weight":35},{"id":"bl_136","name":"BXH-16-01 蒼龍勇氣 S 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_137","name":"BXC-11 武士鋼鐵 金屬塗層:白","type":"Balance","weight":35},{"id":"bl_138","name":"BXC-12 武士星劍 金屬塗層:橘","type":"Balance","weight":35},{"id":"bl_139","name":"BXG-41-01 棘龍","type":"Balance","weight":35},{"id":"bl_140","name":"BXG-41-02 翼龍","type":"Balance","weight":35},{"id":"bl_141","name":"BXG-40-02 滄龍","type":"Balance","weight":35},{"id":"bl_142","name":"BXG-40-01 暴龍","type":"Balance","weight":35},{"id":"bl_143","name":"BXG-37-02 天王星","type":"Balance","weight":35},{"id":"bl_144","name":"BXG-37-01 金剛王","type":"Balance","weight":35},{"id":"bl_145","name":"BXG-36-02 密卡登","type":"Balance","weight":35},{"id":"bl_146","name":"BXG-36-01 柯博文","type":"Balance","weight":35},{"id":"bl_147","name":"BXG-34-02 星區長吉迪恩","type":"Balance","weight":35},{"id":"bl_148","name":"BXG-34-01 曼達洛人","type":"Balance","weight":35},{"id":"bl_149","name":"BXG-33-02 達斯維達","type":"Balance","weight":35},{"id":"bl_150","name":"BXG-33-01 路克天行者","type":"Balance","weight":35},{"id":"bl_151","name":"BXG-30-02 猛毒","type":"Balance","weight":35},{"id":"bl_152","name":"BXG-30-01 蜘蛛人","type":"Balance","weight":35},{"id":"bl_153","name":"BXG-29-02 薩諾斯","type":"Balance","weight":35},{"id":"bl_154","name":"BXG-29-01 鋼鐵人","type":"Balance","weight":35},{"id":"bl_155","name":"CX-05-06 巨鯨怒濤","type":"Balance","weight":35},{"id":"bl_156","name":"CX-05-05 鳳凰尾翼","type":"Balance","weight":35},{"id":"bl_157","name":"CX-05-04 雄獅巔峰","type":"Balance","weight":35},{"id":"bl_158","name":"CX-05-03 惡魔至尊 T","type":"Balance","weight":35},{"id":"bl_159","name":"CX-05-02 戰犀獵魂 C","type":"Balance","weight":35},{"id":"bl_160","name":"CX-05-01 惡魔獵魂 T","type":"Balance","weight":35},{"id":"bl_161","name":"UX-14 天蠍長矛","type":"Balance","weight":35},{"id":"bl_162","name":"BXH-15 英仙幽冥 B 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_163","name":"BXG-13 神力聖劍","type":"Balance","weight":35},{"id":"bl_164","name":"CX-04-02 英仙幽冥 B 特別版","type":"Balance","weight":35},{"id":"bl_165","name":"CX-04-01 蒼龍勇氣 S 特別版","type":"Balance","weight":35},{"id":"bl_166","name":"CX-03 英仙幽冥 B","type":"Balance","weight":35},{"id":"bl_167","name":"CX-02 魔導至尊 R","type":"Balance","weight":35},{"id":"bl_168","name":"CX-01 蒼龍勇氣 S","type":"Balance","weight":35},{"id":"bl_169","name":"BXG-12-04 蒼龍神劍 閃耀貼紙版","type":"Balance","weight":35},{"id":"bl_170","name":"BXG-12-03 天翼戰神","type":"Balance","weight":35},{"id":"bl_171","name":"BXG-12-02 暴風天馬","type":"Balance","weight":35},{"id":"bl_172","name":"BXG-12-01 龍騎士 S","type":"Balance","weight":35},{"id":"bl_173","name":"BXG-35 鳳凰飛翼 金屬塗層:闇黑 木谷龍也版","type":"Balance","weight":35},{"id":"bl_174","name":"BXC-08 鳳凰翔羽 金屬塗層:橘","type":"Balance","weight":35},{"id":"bl_175","name":"BX-39-03 護城龍神","type":"Balance","weight":35},{"id":"bl_176","name":"BX-39-02 護城龍神","type":"Balance","weight":35},{"id":"bl_177","name":"BX-39-01 護城龍神","type":"Balance","weight":35},{"id":"bl_178","name":"UX-13 魔像奇岩","type":"Balance","weight":35},{"id":"bl_179","name":"BXC-07 鱷魚粉碎 金屬塗層:綠","type":"Balance","weight":35},{"id":"bl_180","name":"UX-12-06 飛龍旋翼","type":"Balance","weight":35},{"id":"bl_181","name":"UX-12-05 鳳凰翔羽","type":"Balance","weight":35},{"id":"bl_182","name":"UX-12-04 雄獅獵爪","type":"Balance","weight":35},{"id":"bl_183","name":"UX-12-03 忍者闇影","type":"Balance","weight":35},{"id":"bl_184","name":"UX-12-02 幽靈元魂","type":"Balance","weight":35},{"id":"bl_185","name":"UX-12-01 幽靈元魂","type":"Balance","weight":35},{"id":"bl_186","name":"BXG-11 堅甲戰龜 S","type":"Balance","weight":35},{"id":"bl_187","name":"UX-11 衝擊龍神","type":"Balance","weight":35},{"id":"bl_188","name":"BXG-32 猛瑪長牙 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_189","name":"BXG-31-03 蒼龍爆刃 金屬塗層:紫","type":"Balance","weight":35},{"id":"bl_190","name":"BXG-31-02 蒼龍爆刃 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_191","name":"BXG-31-01 蒼龍爆刃 金屬塗層:青","type":"Balance","weight":35},{"id":"bl_192","name":"BXG-19 惡魔重錘 金屬塗層:紅 FC 巴塞隆納版","type":"Balance","weight":35},{"id":"bl_193","name":"BXG-18 蒼龍爆刃 金屬塗層:藍 FC 巴塞隆納版","type":"Balance","weight":35},{"id":"bl_194","name":"BXG-23 蒼穹龍神 透明版","type":"Balance","weight":35},{"id":"bl_195","name":"BXG-25-02 蒼龍爆刃 金屬塗層:珍珠白","type":"Balance","weight":35},{"id":"bl_196","name":"BXG-25-03 蒼龍利刃 金屬塗層:珍珠白","type":"Balance","weight":35},{"id":"bl_197","name":"BXG-25-01 蒼龍神劍 金屬塗層:珍珠白","type":"Balance","weight":35},{"id":"bl_198","name":"BXG-16 忍者刺刀 金屬塗層:水藍","type":"Balance","weight":35},{"id":"bl_199","name":"UX-10-04 惡魔重錘 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_200","name":"UX-10-02 暴龍霸擊 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_201","name":"UX-10-03 翼龍神翼","type":"Balance","weight":35},{"id":"bl_202","name":"UX-10-01 騎士圓甲","type":"Balance","weight":35},{"id":"bl_203","name":"UX-09 武士星劍","type":"Balance","weight":35},{"id":"bl_204","name":"BX-38 赫燃天鳳","type":"Balance","weight":35},{"id":"bl_205","name":"BX-37 悍熊猛爪","type":"Balance","weight":35},{"id":"bl_206","name":"UX-08 霜輝銀狼","type":"Balance","weight":35},{"id":"bl_207","name":"BXC-05 鳳凰飛翼 金屬塗層:夜藍","type":"Balance","weight":35},{"id":"bl_208","name":"BX-36-03 巨鯨怒濤","type":"Balance","weight":35},{"id":"bl_209","name":"BX-36-02 巨鯨怒濤","type":"Balance","weight":35},{"id":"bl_210","name":"BX-36-01 巨鯨怒濤","type":"Balance","weight":35},{"id":"bl_211","name":"BXG-07-01 雷霆天龍 連擊型","type":"Balance","weight":35},{"id":"bl_212","name":"BXG-07-00 雷霆天龍 上升攻擊型","type":"Balance","weight":35},{"id":"bl_213","name":"BXG-09 蒼穹龍騎士 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_214","name":"UX-07-03 魔獸護甲","type":"Balance","weight":35},{"id":"bl_215","name":"UX-07-02 飛龍旋翼","type":"Balance","weight":35},{"id":"bl_216","name":"UX-07-01 鳳凰尾翼 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_217","name":"UX-06 雄獅巔峰","type":"Balance","weight":35},{"id":"bl_218","name":"BXG-15 烈焰飛鳳 S 闇黑版","type":"Balance","weight":35},{"id":"bl_219","name":"BXG-14 蒼龍利刃 金屬塗層:闇黑 巨人隊版","type":"Balance","weight":35},{"id":"bl_220","name":"BXH-10 空力天馬 金屬塗層:藍/綠","type":"Balance","weight":35},{"id":"bl_221","name":"BX-35-06 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_222","name":"BX-35-05 鳳凰飛翼","type":"Balance","weight":35},{"id":"bl_223","name":"BX-35-04 魔導神杖","type":"Balance","weight":35},{"id":"bl_224","name":"BX-35-03 幻獸刺心","type":"Balance","weight":35},{"id":"bl_225","name":"BX-35-02 玄冥戰甲","type":"Balance","weight":35},{"id":"bl_226","name":"BX-35-01 玄冥戰甲","type":"Balance","weight":35},{"id":"bl_227","name":"BX-34 蒼穹龍騎士","type":"Balance","weight":35},{"id":"bl_228","name":"BX-33 皓戰猛虎","type":"Balance","weight":35},{"id":"bl_229","name":"BXC-04 蒼龍神劍 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_230","name":"BXH-09 魔導神杖 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_231","name":"UX-05-03 忍者闇影","type":"Balance","weight":35},{"id":"bl_232","name":"UX-05-02 忍者闇影","type":"Balance","weight":35},{"id":"bl_233","name":"UX-05-01 忍者闇影","type":"Balance","weight":35},{"id":"bl_234","name":"BXG-08 惡魔鎖鏈 金屬塗層:闇黑","type":"Balance","weight":35},{"id":"bl_235","name":"BX-31-06 戰犀重角","type":"Balance","weight":35},{"id":"bl_236","name":"BX-31-05 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_237","name":"BX-31-04 蒼龍利刃","type":"Balance","weight":35},{"id":"bl_238","name":"BX-31-03 惡魔鎖鏈","type":"Balance","weight":35},{"id":"bl_239","name":"BX-31-02 暴龍霸擊","type":"Balance","weight":35},{"id":"bl_240","name":"BX-31-01 暴龍霸擊","type":"Balance","weight":35},{"id":"bl_241","name":"BXG-04 銀牙烈虎","type":"Balance","weight":35},{"id":"bl_242","name":"BXC-03 蒼龍爆刃 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_243","name":"BXG-06 鮫鯊鋒鰭 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_244","name":"UX-04-02 魔導神杖 特別版","type":"Balance","weight":35},{"id":"bl_245","name":"UX-04-01 蒼龍爆刃 特別版","type":"Balance","weight":35},{"id":"bl_246","name":"UX-03 魔導神杖","type":"Balance","weight":35},{"id":"bl_247","name":"UX-02 惡魔重錘","type":"Balance","weight":35},{"id":"bl_248","name":"BXH-00-03 蒼龍爆刃 鍍銅版","type":"Balance","weight":35},{"id":"bl_249","name":"BXH-00-02 蒼龍爆刃 鍍銀版","type":"Balance","weight":35},{"id":"bl_250","name":"BXH-00-01 蒼龍爆刃 鍍金版","type":"Balance","weight":35},{"id":"bl_251","name":"UX-01 蒼龍爆刃","type":"Balance","weight":35},{"id":"bl_252","name":"BX-27-03 魔獸護甲","type":"Balance","weight":35},{"id":"bl_253","name":"BX-27-02 魔獸護甲","type":"Balance","weight":35},{"id":"bl_254","name":"BX-27-01 魔獸護甲","type":"Balance","weight":35},{"id":"bl_255","name":"BXG-05 雄獅獵爪 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_256","name":"BXA-01 蒼龍神劍 壽司郎聯名版","type":"Balance","weight":35},{"id":"bl_257","name":"BX-26 幻獸刺心","type":"Balance","weight":35},{"id":"bl_258","name":"BXC-02 惡魔紅鐮 特別合體陀螺","type":"Balance","weight":35},{"id":"bl_259","name":"BX-24-06 魔導幻箭","type":"Balance","weight":35},{"id":"bl_260","name":"BX-24-05 雄獅獵爪","type":"Balance","weight":35},{"id":"bl_261","name":"BX-24-04 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_262","name":"BX-24-03 騎士長槍","type":"Balance","weight":35},{"id":"bl_263","name":"BX-24-02 飛龍旋翼","type":"Balance","weight":35},{"id":"bl_264","name":"BX-24-01 飛龍旋翼","type":"Balance","weight":35},{"id":"bl_265","name":"BX-23 鳳凰飛翼 金屬塗層:火紅","type":"Balance","weight":35},{"id":"bl_266","name":"BXC-01 鳳凰翔羽","type":"Balance","weight":35},{"id":"bl_267","name":"BXC-00-03 蒼龍神劍 金屬塗層:黃銅","type":"Balance","weight":35},{"id":"bl_268","name":"BXC-00-02 蒼龍神劍 金屬塗層:白銀","type":"Balance","weight":35},{"id":"bl_269","name":"BXC-00-01 蒼龍神劍 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_270","name":"BX-22 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_271","name":"BX-21-03 魔導幻箭","type":"Balance","weight":35},{"id":"bl_272","name":"BX-21-02 騎士長槍","type":"Balance","weight":35},{"id":"bl_273","name":"BX-21-01 惡魔鎖鏈","type":"Balance","weight":35},{"id":"bl_274","name":"BX-20-03 騎士重盾","type":"Balance","weight":35},{"id":"bl_275","name":"BX-20-02 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_276","name":"BX-20-01 蒼龍利刃","type":"Balance","weight":35},{"id":"bl_277","name":"BX-19 戰犀重角","type":"Balance","weight":35},{"id":"bl_278","name":"BX-17-02 魔導幻箭 水藍版","type":"Balance","weight":35},{"id":"bl_279","name":"BX-17-01 蒼龍神劍 火紅版","type":"Balance","weight":35},{"id":"bl_280","name":"BX-16-03 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_281","name":"BX-16-02 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_282","name":"BX-16-01 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_283","name":"BX-15 雄獅獵爪","type":"Balance","weight":35},{"id":"bl_284","name":"BX-14-06 魔導幻箭","type":"Balance","weight":35},{"id":"bl_285","name":"BX-14-05 騎士重盾","type":"Balance","weight":35},{"id":"bl_286","name":"BX-14-04 惡魔紅鐮","type":"Balance","weight":35},{"id":"bl_287","name":"BX-14-03 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_288","name":"BX-14-02 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_289","name":"BX-14-01 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_290","name":"BX-13 騎士長槍","type":"Balance","weight":35},{"id":"bl_291","name":"BXG-03 惡魔紅鐮 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_292","name":"BXH-02 騎士重盾 金屬塗層:燦金","type":"Balance","weight":35},{"id":"bl_293","name":"BXH-01 蒼穹龍神 金屬塗層:藍","type":"Balance","weight":35},{"id":"bl_294","name":"BX-08-03 魔導幻箭","type":"Balance","weight":35},{"id":"bl_295","name":"BX-08-02 騎士重盾","type":"Balance","weight":35},{"id":"bl_296","name":"BX-08-01 惡魔紅鐮","type":"Balance","weight":35},{"id":"bl_297","name":"BX-07 蒼龍神劍 特別版","type":"Balance","weight":35},{"id":"bl_298","name":"BXG-01 烈焰飛鳳 S","type":"Balance","weight":35},{"id":"bl_299","name":"BX-06 騎士重盾","type":"Balance","weight":35},{"id":"bl_300","name":"BX-05 魔導幻箭","type":"Balance","weight":35},{"id":"bl_301","name":"BX-04 騎士重盾","type":"Balance","weight":35},{"id":"bl_302","name":"BX-03 魔導幻箭","type":"Balance","weight":35},{"id":"bl_303","name":"BX-02 惡魔紅鐮","type":"Balance","weight":35},{"id":"bl_304","name":"BX-01 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_305","name":"G4905 巨岩雄獅","type":"Balance","weight":35},{"id":"bl_306","name":"G3607-02 NFC 至尊 R","type":"Balance","weight":35},{"id":"bl_307","name":"G3607-01 AFC 勇氣 S","type":"Balance","weight":35},{"id":"bl_308","name":"G3063-02 末日博士","type":"Balance","weight":35},{"id":"bl_309","name":"G3063-01 驚奇先生","type":"Balance","weight":35},{"id":"bl_310","name":"G3797-02 大黃蜂","type":"Balance","weight":35},{"id":"bl_311","name":"G3797-01 柯博文","type":"Balance","weight":35},{"id":"bl_312","name":"G3745-02 Rampart Aegis","type":"Balance","weight":35},{"id":"bl_313","name":"G3745-01 Cutter Shinobi","type":"Balance","weight":35},{"id":"bl_314","name":"G4570 美洲豹擒擊","type":"Balance","weight":35},{"id":"bl_315","name":"G4569 獨眼怒視","type":"Balance","weight":35},{"id":"bl_316","name":"G2752 獨角極變 PO","type":"Balance","weight":35},{"id":"bl_317","name":"G4566 腕龍鞭打 OW","type":"Balance","weight":35},{"id":"bl_318","name":"G4565 鱷魚裂甲 TQ","type":"Balance","weight":35},{"id":"bl_319","name":"G4564 惡魔冥界","type":"Balance","weight":35},{"id":"bl_320","name":"G2745 凱旋極神","type":"Balance","weight":35},{"id":"bl_321","name":"G3084-06 海怪扭擺 S","type":"Balance","weight":35},{"id":"bl_322","name":"G3084-05 黃蜂要塞 R","type":"Balance","weight":35},{"id":"bl_323","name":"G3084-04 霜輝銀狼","type":"Balance","weight":35},{"id":"bl_324","name":"G3084-03 雄獅巔峰","type":"Balance","weight":35},{"id":"bl_325","name":"G3084-02 鮫鯊撕裂","type":"Balance","weight":35},{"id":"bl_326","name":"G3084-01 皓戰猛虎","type":"Balance","weight":35},{"id":"bl_327","name":"G2951-02 鳳凰飛翼","type":"Balance","weight":35},{"id":"bl_328","name":"G2951-01 蒼穹龍騎士","type":"Balance","weight":35},{"id":"bl_329","name":"G4567 荷魯斯粉碎","type":"Balance","weight":35},{"id":"bl_330","name":"G4562 邪神狂怒 FE","type":"Balance","weight":35},{"id":"bl_331","name":"G4561 彈丸獅鷲","type":"Balance","weight":35},{"id":"bl_332","name":"G2737 時鐘幻象","type":"Balance","weight":35},{"id":"bl_333","name":"G2736 蒼穹龍神","type":"Balance","weight":35},{"id":"bl_334","name":"G4568 榮耀武神","type":"Balance","weight":35},{"id":"bl_335","name":"G2750 颶風恩利爾 IS","type":"Balance","weight":35},{"id":"bl_336","name":"G2763-02 蒼龍利刃","type":"Balance","weight":35},{"id":"bl_337","name":"G2763-01 三角強襲","type":"Balance","weight":35},{"id":"bl_338","name":"G2762-02 皓戰猛虎","type":"Balance","weight":35},{"id":"bl_339","name":"G2762-01 大蛇簇擁","type":"Balance","weight":35},{"id":"bl_340","name":"G2759-02 雄獅巔峰","type":"Balance","weight":35},{"id":"bl_341","name":"G2759-01 巨蟹鉗擊","type":"Balance","weight":35},{"id":"bl_342","name":"G2758-02 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_343","name":"G2758-01 天蠍長矛","type":"Balance","weight":35},{"id":"bl_344","name":"G3491 隕星龍騎士","type":"Balance","weight":35},{"id":"bl_345","name":"G3064-02 浩克","type":"Balance","weight":35},{"id":"bl_346","name":"G3064-01 蜘蛛人","type":"Balance","weight":35},{"id":"bl_347","name":"G2742 蒼龍突擊","type":"Balance","weight":35},{"id":"bl_348","name":"G2350 天馬爆擊 A","type":"Balance","weight":35},{"id":"bl_349","name":"G4572 龍王閃擊 BK","type":"Balance","weight":35},{"id":"bl_350","name":"G4571 天國日輪","type":"Balance","weight":35},{"id":"bl_351","name":"G3497 野牛豪勇","type":"Balance","weight":35},{"id":"bl_352","name":"G1940-02 Rampart Aegis","type":"Balance","weight":35},{"id":"bl_353","name":"G1940-01 Cutter Shinobi","type":"Balance","weight":35},{"id":"bl_354","name":"G4563 騎士堡壘 GV","type":"Balance","weight":35},{"id":"bl_355","name":"G2735 悍熊猛爪","type":"Balance","weight":35},{"id":"bl_356","name":"G2734 古屍詛咒","type":"Balance","weight":35},{"id":"bl_357","name":"G2733 蝙蝠疾風","type":"Balance","weight":35},{"id":"bl_358","name":"G3061-02 雪地兵","type":"Balance","weight":35},{"id":"bl_359","name":"G3061-01 格羅古","type":"Balance","weight":35},{"id":"bl_360","name":"G3083 鱷魚粉碎","type":"Balance","weight":35},{"id":"bl_361","name":"G3028-03 帝王威能 H","type":"Balance","weight":35},{"id":"bl_362","name":"G3028-02 鮫鯊撕裂","type":"Balance","weight":35},{"id":"bl_363","name":"G3028-01 魔像奇岩","type":"Balance","weight":35},{"id":"bl_364","name":"G3392 三角稜脊","type":"Balance","weight":35},{"id":"bl_365","name":"G2755-02 幽靈元魂","type":"Balance","weight":35},{"id":"bl_366","name":"G2755-01 維京劈斬","type":"Balance","weight":35},{"id":"bl_367","name":"G2754-02 玄冥戰甲","type":"Balance","weight":35},{"id":"bl_368","name":"G2754-01 武士魂斬","type":"Balance","weight":35},{"id":"bl_369","name":"G2748 雄獅獠牙 T","type":"Balance","weight":35},{"id":"bl_370","name":"G2747 魔犬烈焰 W","type":"Balance","weight":35},{"id":"bl_371","name":"G2746 戰犀獵魂 C","type":"Balance","weight":35},{"id":"bl_372","name":"G2740 鳳凰翔羽","type":"Balance","weight":35},{"id":"bl_373","name":"G2739 鳳凰尾翼","type":"Balance","weight":35},{"id":"bl_374","name":"G2738 梅杜莎震擊","type":"Balance","weight":35},{"id":"bl_375","name":"G2732 護城龍神","type":"Balance","weight":35},{"id":"bl_376","name":"G2731 鮫鯊狂鱗","type":"Balance","weight":35},{"id":"bl_377","name":"G3393-03 魔獸護甲","type":"Balance","weight":35},{"id":"bl_378","name":"G3393-02 幻獸刺心","type":"Balance","weight":35},{"id":"bl_379","name":"G3393-01 鳳凰尾翼","type":"Balance","weight":35},{"id":"bl_380","name":"G2218 堅甲戰龜 S","type":"Balance","weight":35},{"id":"bl_381","name":"G3195-01 騎士圓甲","type":"Balance","weight":35},{"id":"bl_382","name":"G1695-02 風暴兵","type":"Balance","weight":35},{"id":"bl_383","name":"G1695-01 丘巴卡","type":"Balance","weight":35},{"id":"bl_384","name":"G1692-02 震盪波","type":"Balance","weight":35},{"id":"bl_385","name":"G1692-01 大黃蜂","type":"Balance","weight":35},{"id":"bl_386","name":"G1691-02 綠惡魔","type":"Balance","weight":35},{"id":"bl_387","name":"G1691-01 終極蜘蛛人","type":"Balance","weight":35},{"id":"bl_388","name":"G1755 魔導幻箭","type":"Balance","weight":35},{"id":"bl_389","name":"G1684 雄鹿戰角 B","type":"Balance","weight":35},{"id":"bl_390","name":"G1683 海怪扭擺 S","type":"Balance","weight":35},{"id":"bl_391","name":"G1682 黃蜂要塞 R","type":"Balance","weight":35},{"id":"bl_392","name":"G1681 極狐九尾 J","type":"Balance","weight":35},{"id":"bl_393","name":"G1676 魔像奇岩","type":"Balance","weight":35},{"id":"bl_394","name":"G1675 護城龍神","type":"Balance","weight":35},{"id":"bl_395","name":"G1671 騎士長槍","type":"Balance","weight":35},{"id":"bl_396","name":"G1844-04 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_397","name":"G1844-03 天翼戰神","type":"Balance","weight":35},{"id":"bl_398","name":"G1844-02 暴風天馬","type":"Balance","weight":35},{"id":"bl_399","name":"G1844-01 龍騎士 S","type":"Balance","weight":35},{"id":"bl_400","name":"G1688-02 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_401","name":"G1688-01 戰羊阻截","type":"Balance","weight":35},{"id":"bl_402","name":"G1687-02 惡魔鎖鏈","type":"Balance","weight":35},{"id":"bl_403","name":"G1687-01 幽靈元魂","type":"Balance","weight":35},{"id":"bl_404","name":"G1899-02 翼龍","type":"Balance","weight":35},{"id":"bl_405","name":"G1899-01 棘龍","type":"Balance","weight":35},{"id":"bl_406","name":"G1898-02 滄龍","type":"Balance","weight":35},{"id":"bl_407","name":"G1898-01 暴龍","type":"Balance","weight":35},{"id":"bl_408","name":"G1862 武士星劍","type":"Balance","weight":35},{"id":"bl_409","name":"G1690-02 紅浩克","type":"Balance","weight":35},{"id":"bl_410","name":"G1690-01 美國隊長","type":"Balance","weight":35},{"id":"bl_411","name":"G1674 霜輝銀狼","type":"Balance","weight":35},{"id":"bl_412","name":"G1673 赫燃天鳳","type":"Balance","weight":35},{"id":"bl_413","name":"G1686-02 鮫鯊撕裂","type":"Balance","weight":35},{"id":"bl_414","name":"G1686-01 皓戰猛虎","type":"Balance","weight":35},{"id":"bl_415","name":"G1685-02 雄獅巔峰","type":"Balance","weight":35},{"id":"bl_416","name":"G1685-01 魔獸護甲","type":"Balance","weight":35},{"id":"bl_417","name":"G1680 英仙幽冥 B","type":"Balance","weight":35},{"id":"bl_418","name":"G1679 魔導至尊 R","type":"Balance","weight":35},{"id":"bl_419","name":"G1678 惡魔獵魂 T","type":"Balance","weight":35},{"id":"bl_420","name":"G1677 蒼龍勇氣 S","type":"Balance","weight":35},{"id":"bl_421","name":"G1843 銀牙烈虎","type":"Balance","weight":35},{"id":"bl_422","name":"G1694-02 葛里維斯將軍","type":"Balance","weight":35},{"id":"bl_423","name":"G1694-01 歐比王肯諾比","type":"Balance","weight":35},{"id":"bl_424","name":"G1670 蒼龍利刃","type":"Balance","weight":35},{"id":"bl_425","name":"G1669 巨鯨怒濤","type":"Balance","weight":35},{"id":"bl_426","name":"G0842-02 衝擊龍神","type":"Balance","weight":35},{"id":"bl_427","name":"G0842-01 飛龍凌空","type":"Balance","weight":35},{"id":"bl_428","name":"G3611 蒼龍爆刃","type":"Balance","weight":35},{"id":"bl_429","name":"G1756 鳳凰飛翼","type":"Balance","weight":35},{"id":"bl_430","name":"G1539 忍者闇影","type":"Balance","weight":35},{"id":"bl_431","name":"G1533 玄冥戰甲","type":"Balance","weight":35},{"id":"bl_432","name":"G1491 蒼穹龍騎士","type":"Balance","weight":35},{"id":"bl_433","name":"G1752 惡魔重錘","type":"Balance","weight":35},{"id":"bl_434","name":"G1751 蒼龍爆刃","type":"Balance","weight":35},{"id":"bl_435","name":"G1538 魔導神杖","type":"Balance","weight":35},{"id":"bl_436","name":"G1534 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_437","name":"G1531 魔導幻箭","type":"Balance","weight":35},{"id":"bl_438","name":"G1530 魔獸護甲","type":"Balance","weight":35},{"id":"bl_439","name":"G1543-02 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_440","name":"G1543-01 飛龍旋翼","type":"Balance","weight":35},{"id":"bl_441","name":"G1542-02 忍者刺刀","type":"Balance","weight":35},{"id":"bl_442","name":"G1542-01 暴龍霸擊","type":"Balance","weight":35},{"id":"bl_443","name":"G1537 魔導神杖","type":"Balance","weight":35},{"id":"bl_444","name":"G1536 蒼龍爆刃","type":"Balance","weight":35},{"id":"bl_445","name":"G1754 金剛怒吼","type":"Balance","weight":35},{"id":"bl_446","name":"G0282-02 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_447","name":"G0282-01 飛龍旋翼","type":"Balance","weight":35},{"id":"bl_448","name":"G0199-02 幻獸刺心","type":"Balance","weight":35},{"id":"bl_449","name":"G0199-01 鱷魚粉碎","type":"Balance","weight":35},{"id":"bl_450","name":"G0198-02 騎士重盾","type":"Balance","weight":35},{"id":"bl_451","name":"G0198-01 金剛怒吼","type":"Balance","weight":35},{"id":"bl_452","name":"F9589-02 星區長吉迪恩","type":"Balance","weight":35},{"id":"bl_453","name":"F9589-01 曼達洛人","type":"Balance","weight":35},{"id":"bl_454","name":"G0286 悍熊猛爪","type":"Balance","weight":35},{"id":"bl_455","name":"G0285 惡魔紅鐮","type":"Balance","weight":35},{"id":"bl_456","name":"G0284 暴龍咆哮","type":"Balance","weight":35},{"id":"bl_457","name":"G0283 幻獸刺心","type":"Balance","weight":35},{"id":"bl_458","name":"G0352-02 天王星","type":"Balance","weight":35},{"id":"bl_459","name":"G0352-01 金剛王","type":"Balance","weight":35},{"id":"bl_460","name":"G0353-02 密卡登","type":"Balance","weight":35},{"id":"bl_461","name":"G0353-01 柯博文","type":"Balance","weight":35},{"id":"bl_462","name":"G0193 雄獅獵爪","type":"Balance","weight":35},{"id":"bl_463","name":"G0184 騎士長槍","type":"Balance","weight":35},{"id":"bl_464","name":"G0290-02 達斯維達","type":"Balance","weight":35},{"id":"bl_465","name":"G0290-01 路克天行者","type":"Balance","weight":35},{"id":"bl_466","name":"G0288-02 猛毒","type":"Balance","weight":35},{"id":"bl_467","name":"G0288-01 蜘蛛人","type":"Balance","weight":35},{"id":"bl_468","name":"G0287-02 薩諾斯","type":"Balance","weight":35},{"id":"bl_469","name":"G0287-01 鋼鐵人","type":"Balance","weight":35},{"id":"bl_470","name":"G1842 烈焰飛鳳 S","type":"Balance","weight":35},{"id":"bl_471","name":"F9585 烈焰飛鳳 S","type":"Balance","weight":35},{"id":"bl_472","name":"F9584 烈焰飛鳳 S","type":"Balance","weight":35},{"id":"bl_473","name":"G0197-02 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_474","name":"G0197-01 王蛇鞭尾","type":"Balance","weight":35},{"id":"bl_475","name":"G0196-02 魔導幻箭","type":"Balance","weight":35},{"id":"bl_476","name":"G0196-01 惡魔鎖鏈","type":"Balance","weight":35},{"id":"bl_477","name":"G0195 翼龍神翼","type":"Balance","weight":35},{"id":"bl_478","name":"G0194 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_479","name":"G0192 戰犀重角","type":"Balance","weight":35},{"id":"bl_480","name":"G0190-02 鮫鯊鋒鰭","type":"Balance","weight":35},{"id":"bl_481","name":"G0190-01 忍者刺刀","type":"Balance","weight":35},{"id":"bl_482","name":"G0188 武士鋼鐵","type":"Balance","weight":35},{"id":"bl_483","name":"F9588-02 猛瑪長牙","type":"Balance","weight":35},{"id":"bl_484","name":"F9588-01 蒼龍利刃","type":"Balance","weight":35},{"id":"bl_485","name":"F9583 惡魔紅鐮","type":"Balance","weight":35},{"id":"bl_486","name":"F9582 魔導幻箭","type":"Balance","weight":35},{"id":"bl_487","name":"F9581 騎士重盾","type":"Balance","weight":35},{"id":"bl_488","name":"F9580 蒼龍神劍","type":"Balance","weight":35},{"id":"bl_489","name":"F9324 鳳凰飛翼","type":"Balance","weight":35}
+            blades: [
+                { id: "b_wizard_rod", name: "魔導神杖", rawName: "魔導神杖 (UX-03 黃 / BX-35 綠)", type: "Stamina", weight: 35.6, score: 99, variants: ["UX-03", "BX-35-04", "UX-10"] },
+                { id: "b_phoenix_wing", name: "鳳凰飛翼", rawName: "鳳凰飛翼 (BX-23 紅塗裝 / BX-35 藍)", type: "Attack", weight: 38.8, score: 98, variants: ["BX-23", "BX-35-05", "BX-00"] },
+                { id: "b_roar_tyranno", name: "暴龍咆哮", rawName: "暴龍咆哮 (UX-15-02 / 隨機包)", type: "Attack", weight: 37.2, score: 95, variants: ["UX-15-02", "BX-36"] },
+                { id: "b_tyranno_beat", name: "翼龍神翼", rawName: "翼龍神翼 / 暴龍霸擊 (UX-10-03 / BX-31)", type: "Attack", weight: 36.8, score: 94, variants: ["UX-10-03", "BX-31-01", "BX-31-02"] },
+                { id: "b_knight_mail", name: "騎士堡壘 GV", rawName: "騎士堡壘 GV (CX 客製防禦系列 / UX-10)", type: "Defense", weight: 36.5, score: 93, variants: ["CX-騎士堡壘", "UX-10-01"] },
+                { id: "b_hells_reaper_b", name: "魔犬獵魂 B", rawName: "魔犬獵魂 B (BX-50-06 / CX-05)", type: "Balance", weight: 35.2, score: 90, variants: ["BX-50-06", "CX-05"] },
+                { id: "b_knight_lance", name: "騎士長槍", rawName: "騎士長槍 (BX-13 / BX-24)", type: "Defense", weight: 33.1, score: 85, variants: ["BX-13", "BX-24-04"] },
+                { id: "b_hells_reaper_t", name: "魔犬獵魂 T", rawName: "魔犬獵魂 T (CX-05-01 迴轉輔助輪)", type: "Balance", weight: 35.5, score: 91, variants: ["CX-05-01"] },
+                { id: "b_cobalt_dragoon", name: "蒼穹龍騎士", rawName: "蒼穹龍騎士 (BX-34 左迴旋)", type: "Attack", weight: 37.8, score: 97, variants: ["BX-34"] },
+                { id: "b_silver_wolf", name: "霜輝銀狼", rawName: "霜輝銀狼 (UX-08 自由旋轉外環)", type: "Stamina", weight: 36.7, score: 97, variants: ["UX-08"] },
+                { id: "b_aero_pegasus", name: "天馬飛翼", rawName: "天馬飛翼 (UX-00 限定金屬藍綠)", type: "Attack", weight: 38.2, score: 98, variants: ["UX-00"] },
+                { id: "b_whale_wave", name: "白鯨波濤", rawName: "白鯨波濤 (BX-36-01)", type: "Balance", weight: 38.1, score: 94, variants: ["BX-36-01"] },
+                { id: "b_dran_buster", name: "蒼龍烈斬", rawName: "蒼龍烈斬 (UX-01 一擊偏重心)", type: "Attack", weight: 36.6, score: 93, variants: ["UX-01", "UX-04"] },
+                { id: "b_dran_dagger", name: "蒼龍利刃", rawName: "蒼龍利刃 (BX-20 六連擊)", type: "Attack", weight: 35.0, score: 89, variants: ["BX-20"] },
+                { id: "b_dran_sword", name: "蒼龍神劍", rawName: "蒼龍神劍 (BX-01 / BX-07)", type: "Attack", weight: 34.8, score: 87, variants: ["BX-01", "BX-07"] },
+                { id: "b_hells_hammer", name: "惡魔重錘", rawName: "惡魔重錘 (UX-02 下壓重擊)", type: "Balance", weight: 33.4, score: 86, variants: ["UX-02"] },
+                { id: "b_hells_scythe", name: "地獄魔鐮", rawName: "地獄魔鐮 (BX-02 / BX-14)", type: "Balance", weight: 33.0, score: 88, variants: ["BX-02", "BX-14-02"] },
+                { id: "b_hells_chain", name: "地獄鎖鏈", rawName: "地獄鎖鏈 (BX-21 連擊防禦)", type: "Balance", weight: 33.3, score: 87, variants: ["BX-21"] },
+                { id: "b_shark_edge", name: "巨鯊利齒", rawName: "巨鯊利齒 (BX-14-01 上挑奇襲)", type: "Attack", weight: 34.5, score: 90, variants: ["BX-14-01", "BX-20"] },
+                { id: "b_unicorn_sting", name: "獨角獸刺擊", rawName: "獨角獸刺擊 (BX-26 雙重結構)", type: "Balance", weight: 33.6, score: 88, variants: ["BX-26"] },
+                { id: "b_samurai_saber", name: "武士軍刀", rawName: "武士軍刀 (UX-09 展開式副刃)", type: "Attack", weight: 36.4, score: 92, variants: ["UX-09"] },
+                { id: "b_crimson_garuda", name: "赤紅迦樓羅", rawName: "赤紅迦樓羅 (BX-38)", type: "Balance", weight: 35.1, score: 88, variants: ["BX-38"] },
+                { id: "b_leon_crest", name: "雄獅冠冕", rawName: "雄獅冠冕 (BX-33 厚重防禦壁)", type: "Defense", weight: 34.9, score: 87, variants: ["BX-33"] },
+                { id: "b_knight_shield", name: "騎士神盾", rawName: "騎士神盾 (BX-04 / BX-20)", type: "Defense", weight: 32.5, score: 82, variants: ["BX-04", "BX-20"] },
+                { id: "b_wizard_arrow", name: "魔導神箭", rawName: "魔導神箭 (BX-03 / BX-05)", type: "Stamina", weight: 31.8, score: 81, variants: ["BX-03", "BX-05"] },
+                { id: "b_viper_tail", name: "毒蛇神尾", rawName: "毒蛇神尾 (BX-16 下壓連擊)", type: "Stamina", weight: 32.8, score: 83, variants: ["BX-16"] }
             ],
-            "ratchets": [
-                {"id":"r_1","name":"BX-55-06 4-55","height":55,"weight":6.3},{"id":"r_2","name":"BX-55-05 4-60","height":60,"weight":6.3},{"id":"r_3","name":"BX-55-04 6-70","height":70,"weight":6.3},{"id":"r_4","name":"BX-55-03 9-65","height":65,"weight":6.3},{"id":"r_5","name":"BX-55-02 1-60","height":60,"weight":6.3},{"id":"r_6","name":"BX-55-01 3-85","height":85,"weight":6.3},{"id":"r_7","name":"BXG-64 1-50","height":50,"weight":6.3},{"id":"r_8","name":"CX-20-03 8-80","height":80,"weight":6.3},{"id":"r_9","name":"CX-20-02 1-70","height":70,"weight":6.3},{"id":"r_10","name":"CX-20-01 M-65","height":65,"weight":6.3},{"id":"r_11","name":"BX-54 0-70","height":70,"weight":6.3},{"id":"r_12","name":"BXG-65 4-70","height":70,"weight":6.3},{"id":"r_13","name":"BXC-21 4-70","height":70,"weight":6.3},{"id":"r_14","name":"BX-53-03 3-80","height":80,"weight":6.3},{"id":"r_15","name":"BX-53-02 4-80","height":80,"weight":6.3},{"id":"r_16","name":"BX-53-01 3-70","height":70,"weight":6.3},{"id":"r_17","name":"BX-52 6-60","height":60,"weight":6.3},{"id":"r_18","name":"BXC-20 4-55","height":55,"weight":6.3},{"id":"r_19","name":"CX-19-03 5-50","height":50,"weight":6.3},{"id":"r_22","name":"BXG-70 3-60","height":60,"weight":6.3},{"id":"r_23","name":"BXG-57-03 2-70","height":70,"weight":6.3},{"id":"r_25","name":"BXG-57-01 0-70","height":70,"weight":6.3},{"id":"r_27","name":"UX-21-02 9-70","height":70,"weight":6.3},{"id":"r_29","name":"BX-50-06 0-80","height":80,"weight":6.3},{"id":"r_31","name":"BX-50-04 M-85","height":85,"weight":6.3},{"id":"r_32","name":"BX-50-03 7-55","height":55,"weight":6.3},{"id":"r_36","name":"BXG-81 2-60","height":60,"weight":6.3},{"id":"r_38","name":"BXG-79 7-60","height":60,"weight":6.3},{"id":"r_40","name":"CX-18-03 5-70","height":70,"weight":6.3},{"id":"r_44","name":"BXH-25-03 4-50","height":50,"weight":6.3},{"id":"r_48","name":"BXG-54 5-60","height":60,"weight":6.3},{"id":"r_49","name":"BX-49 4-50","height":50,"weight":6.3},{"id":"r_50","name":"CX-17-06 7-80","height":80,"weight":6.3},{"id":"r_54","name":"CX-17-02 1-80","height":80,"weight":6.3},{"id":"r_61","name":"CX-14 8-70","height":70,"weight":6.3},{"id":"r_63","name":"BXA-04-02 9-80","height":80,"weight":6.3},{"id":"r_71","name":"BXG-53 9-60","height":60,"weight":6.3},{"id":"r_75","name":"BX-48-05 2-80","height":80,"weight":6.3},{"id":"r_80","name":"CX-12 9-80","height":80,"weight":6.3},{"id":"r_94","name":"CX-10 0-60","height":60,"weight":6.3},{"id":"r_97","name":"BX-46-02 7-70","height":70,"weight":6.3},{"id":"r_102","name":"CX-09 5-70","height":70,"weight":6.3},{"id":"r_106","name":"UX-15-01 4-50","height":50,"weight":6.3},{"id":"r_112","name":"CX-08-04 5-80","height":80,"weight":6.3},{"id":"r_116","name":"BXG-20 6-80","height":80,"weight":6.3},{"id":"r_143","name":"CX-05-06 7-60","height":60,"weight":6.3},{"id":"r_144","name":"CX-05-05 4-70","height":70,"weight":6.3},{"id":"r_145","name":"CX-05-04 9-80","height":80,"weight":6.3},{"id":"r_146","name":"CX-05-03 3-85","height":85,"weight":6.3},{"id":"r_147","name":"CX-05-02 4-55","height":55,"weight":6.3},{"id":"r_148","name":"CX-05-01 4-70","height":70,"weight":6.3},{"id":"r_161","name":"BXG-35 9-60","height":60,"weight":6.3},{"id":"r_173","name":"UX-11 9-60","height":60,"weight":6.3},{"id":"r_194","name":"BX-37 5-60","height":60,"weight":6.3},{"id":"r_233","name":"UX-03 5-70","height":70,"weight":6.3},{"id":"r_234","name":"UX-02 3-70","height":70,"weight":6.3},{"id":"r_238","name":"UX-01 1-60","height":60,"weight":6.3},{"id":"r_252","name":"BX-23 9-60","height":60,"weight":6.3},{"id":"r_290","name":"BX-01 3-60","height":60,"weight":6.3}
+            ratchets: [
+                { id: "r_9_60", code: "9-60", name: "9-60", rawName: "9-60 (BX-23 / 頂級九刃防爆低重心)", height: 60, weight: 6.2, score: 99, variants: ["BX-23", "BX-35"] },
+                { id: "r_4_50", code: "4-50", name: "4-50", rawName: "4-50 (超低重心搶攻下盤專用)", height: 50, weight: 5.8, score: 95, variants: ["UX-15", "CX-05"] },
+                { id: "r_5_70", code: "5-70", name: "5-70", rawName: "5-70 (UX-03 魔導神杖原裝厚重穩盤)", height: 70, weight: 6.7, score: 93, variants: ["UX-03", "BX-33"] },
+                { id: "r_0_80", code: "0-80", name: "0-80", rawName: "0-80 (BX-50 無外露尖角極致圓滑防爆)", height: 80, weight: 6.9, score: 91, variants: ["BX-50-06", "CX-02"] },
+                { id: "r_9_80", code: "9-80", name: "9-80", rawName: "9-80 (九刃高重心防爆下壓盤)", height: 80, weight: 6.6, score: 88, variants: ["BX-36", "UX-10"] },
+                { id: "r_3_80", code: "3-80", name: "3-80", rawName: "3-80 (三刃高重心重擊盤)", height: 80, weight: 6.4, score: 84, variants: ["BX-02", "BX-08"] },
+                { id: "r_4_80", code: "4-80", name: "4-80", rawName: "4-80 (四刃高重心平衡盤)", height: 80, weight: 6.3, score: 82, variants: ["BX-03", "BX-13"] },
+                { id: "r_3_60", code: "3-60", name: "3-60", rawName: "3-60 (BX-01 經典三刃低重心)", height: 60, weight: 6.3, score: 96, variants: ["BX-01", "BX-14"] },
+                { id: "r_5_60", code: "5-60", name: "5-60", rawName: "5-60 (BX-21 五刃厚實低重心)", height: 60, weight: 6.6, score: 97, variants: ["BX-21", "BX-26"] },
+                { id: "r_1_60", code: "1-60", name: "1-60", rawName: "1-60 (UX-01 偏重心強化一擊爆發)", height: 60, weight: 6.0, score: 94, variants: ["UX-01", "UX-10"] },
+                { id: "r_7_60", code: "7-60", name: "7-60", rawName: "7-60 (七刃超重低重心穩定盤)", height: 60, weight: 7.0, score: 96, variants: ["BX-35", "UX-10"] },
+                { id: "r_3_70", code: "3-70", name: "3-70", rawName: "3-70 (UX-02 三刃中高重心)", height: 70, weight: 6.4, score: 90, variants: ["UX-02", "UX-08"] },
+                { id: "r_4_70", code: "4-70", name: "4-70", rawName: "4-70 (CX-05 四刃中高重心)", height: 70, weight: 6.4, score: 86, variants: ["CX-05-01", "BX-31"] },
+                { id: "r_7_70", code: "7-70", name: "7-70", rawName: "7-70 (UX-10 七刃重裝中高盤)", height: 70, weight: 7.1, score: 92, variants: ["UX-10"] },
+                { id: "r_8_70", code: "8-70", name: "8-70", rawName: "8-70 (CX 八刃均衡防禦盤)", height: 70, weight: 6.7, score: 88, variants: ["CX-騎士堡壘"] },
+                { id: "r_2_60", code: "2-60", name: "2-60", rawName: "2-60 (BX-34 雙刃低重心)", height: 60, weight: 6.1, score: 85, variants: ["BX-34"] }
             ],
-            "bits": [
-                {"id":"b_1","name":"BXH-27-03 GB","type":"Balance","weight":2.1},{"id":"b_2","name":"BXH-27-02 W","type":"Balance","weight":2.1},{"id":"b_3","name":"BXH-27-01 U","type":"Balance","weight":2.1},{"id":"b_4","name":"BX-55-06 MO","type":"Balance","weight":2.1},{"id":"b_5","name":"BX-55-05 DS","type":"Balance","weight":2.1},{"id":"b_6","name":"BX-55-04 A","type":"Balance","weight":2.1},{"id":"b_7","name":"BX-55-03 HT","type":"Balance","weight":2.1},{"id":"b_8","name":"BX-55-02 BS","type":"Balance","weight":2.1},{"id":"b_10","name":"UX-22 WW","type":"Balance","weight":2.1},{"id":"b_11","name":"BXG-64 I","type":"Balance","weight":2.1},{"id":"b_12","name":"BXH-29-03 DB","type":"Balance","weight":2.1},{"id":"b_13","name":"BXH-29-02 T","type":"Balance","weight":2.1},{"id":"b_14","name":"BXH-29-01 GF","type":"Balance","weight":2.1},{"id":"b_15","name":"CX-20-07 LO","type":"Balance","weight":2.1},{"id":"b_16","name":"CX-20-06 K","type":"Balance","weight":2.1},{"id":"b_17","name":"CX-20-05 UF","type":"Balance","weight":2.1},{"id":"b_18","name":"CX-20-03 HN","type":"Balance","weight":2.1},{"id":"b_19","name":"CX-20-02 LR","type":"Balance","weight":2.1},{"id":"b_20","name":"CX-20-01 MT","type":"Balance","weight":2.1},{"id":"b_21","name":"BX-54 LP","type":"Balance","weight":2.1},{"id":"b_22","name":"BXG-65 V","type":"Balance","weight":2.1},{"id":"b_25","name":"BXC-21 TK","type":"Balance","weight":2.1},{"id":"b_26","name":"BX-53-03 N","type":"Balance","weight":2.1},{"id":"b_27","name":"BX-53-02 B","type":"Balance","weight":2.1},{"id":"b_29","name":"BX-52 LC","type":"Balance","weight":2.1},{"id":"b_30","name":"BXC-20 S","type":"Balance","weight":2.1},{"id":"b_31","name":"CX-19-03 GN","type":"Balance","weight":2.1},{"id":"b_35","name":"BXG-63 LF","type":"Balance","weight":2.1},{"id":"b_38","name":"BXG-57-01 E","type":"Balance","weight":2.1},{"id":"b_40","name":"UX-21-02 R","type":"Balance","weight":2.1},{"id":"b_41","name":"UX-21-01 Z","type":"Balance","weight":2.1},{"id":"b_42","name":"BXG-49 F","type":"Balance","weight":2.1},{"id":"b_43","name":"BX-50-06 WB","type":"Balance","weight":2.1},{"id":"b_44","name":"BX-50-05 L","type":"Balance","weight":2.1},{"id":"b_46","name":"BX-50-03 FB","type":"Balance","weight":2.1},{"id":"b_47","name":"BX-50-02 TP","type":"Balance","weight":2.1},{"id":"b_49","name":"BXG-47 RA","type":"Balance","weight":2.1},{"id":"b_51","name":"BXG-81 D","type":"Balance","weight":2.1},{"id":"b_52","name":"BXG-80 O","type":"Balance","weight":2.1},{"id":"b_55","name":"CX-18-03 Nr","type":"Balance","weight":2.1},{"id":"b_58","name":"BXH-22 Y","type":"Balance","weight":2.1},{"id":"b_59","name":"BXH-25-03 FF","type":"Balance","weight":2.1},{"id":"b_63","name":"BXG-54 K","type":"Balance","weight":2.1},{"id":"b_65","name":"CX-17-06 GU","type":"Balance","weight":2.1},{"id":"b_69","name":"CX-17-02 GR","type":"Balance","weight":2.1},{"id":"b_72","name":"UX-19 H","type":"Balance","weight":2.1},{"id":"b_74","name":"BXG-21 M","type":"Balance","weight":2.1},{"id":"b_77","name":"CX-14 UN","type":"Balance","weight":2.1},{"id":"b_86","name":"BXA-05-01 P","type":"Balance","weight":2.1},{"id":"b_91","name":"BX-48-05 Q","type":"Balance","weight":2.1},{"id":"b_100","name":"BXG-55 GP","type":"Balance","weight":2.1},{"id":"b_102","name":"UX-18-05 G","type":"Balance","weight":2.1},{"id":"b_105","name":"UX-18-02 C","type":"Balance","weight":2.1},{"id":"b_108","name":"UX-17 J","type":"Balance","weight":2.1},{"id":"b_118","name":"CX-11-01 Op","type":"Balance","weight":2.1},{"id":"b_133","name":"BXG-45 Tr","type":"Balance","weight":2.1},{"id":"b_138","name":"CX-08-04 MN","type":"Balance","weight":2.1},{"id":"b_175","name":"CX-05-01 K","type":"Balance","weight":2.1},{"id":"b_267","name":"UX-03 DB","type":"Balance","weight":2.1},{"id":"b_268","name":"UX-02 H","type":"Balance","weight":2.1},
-                {"id":"b_286","name":"BX-23 GF","type":"Balance","weight":2.1},{"id":"b_324","name":"BX-01 F","type":"Balance","weight":2.1}
+            bits: [
+                { id: "bit_b", code: "B", name: "B", rawName: "B (Ball 球形 · 持久神軸)", label: "球形持久軸", type: "Stamina", weight: 2.0, score: 99, variants: ["BX-03", "BX-14", "UX-08"] },
+                { id: "bit_wb", code: "WB", name: "WB", rawName: "WB (Wide Ball 寬球形 · 高穩定外周持久)", label: "寬球形持久軸", type: "Stamina", weight: 2.3, score: 94, variants: ["BX-50-06", "CX 系列"] },
+                { id: "bit_f", code: "F", name: "F", rawName: "F (Flat 平頭 · 標準高速攻擊)", label: "平頭攻擊軸", type: "Attack", weight: 2.2, score: 93, variants: ["BX-01", "BX-07"] },
+                { id: "bit_lf", code: "LF", name: "LF", rawName: "LF (Low Flat 低平頭 · 極限低重心速攻)", label: "低平頭速攻軸", type: "Attack", weight: 2.1, score: 95, variants: ["BX-14-01", "UX-15"] },
+                { id: "bit_gf", code: "GF", name: "GF", rawName: "GF (Gear Flat 齒輪平頭 · 極限暴衝)", label: "齒輪平頭軸", type: "Attack", weight: 2.3, score: 90, variants: ["BX-23", "UX-09"] },
+                { id: "bit_ds", code: "DS", name: "DS", rawName: "DS (Dot / Disc Spike 點狀穩定軸)", label: "點狀持久防禦軸", type: "Defense", weight: 2.2, score: 89, variants: ["BX-33", "UX 系列"] },
+                { id: "bit_lc", code: "LC", name: "LC", rawName: "LC (Low Cycloid / Level Control 低控場平衡軸)", label: "低重心控場軸", type: "Balance", weight: 2.2, score: 90, variants: ["CX 系列", "UX-09"] },
+                { id: "bit_n", code: "N", name: "N", rawName: "N (Needle 針形 · 定點反擊防禦)", label: "針形防禦軸", type: "Defense", weight: 2.0, score: 85, variants: ["BX-04", "BX-24"] },
+                { id: "bit_r", code: "R", name: "R", rawName: "R (Rush 突擊 · 10齒高續航連擊)", label: "突擊連擊軸", type: "Attack", weight: 2.1, score: 98, variants: ["BX-20", "UX-10"] },
+                { id: "bit_h", code: "H", name: "H", rawName: "H (Hexa 六角 · 極致防爆彈飛)", label: "六角反擊軸", type: "Defense", weight: 2.5, score: 97, variants: ["UX-02", "BX-35-05"] },
+                { id: "bit_p", code: "P", name: "P", rawName: "P (Point 點狀平衡 · 攻守雙模式)", label: "點狀全能平衡軸", type: "Balance", weight: 2.2, score: 95, variants: ["BX-21", "UX-10"] },
+                { id: "bit_e", code: "E", name: "E", rawName: "E (Elevate 升高圓盤 · 左迴旋吸旋神軸)", label: "升高圓盤平衡軸", type: "Balance", weight: 2.6, score: 97, variants: ["BX-36-01"] },
+                { id: "bit_o", code: "O", name: "O", rawName: "O (Orb 圓珠 · 順滑低摩擦持久)", label: "圓珠持久軸", type: "Stamina", weight: 2.0, score: 96, variants: ["BX-24", "UX-04"] },
+                { id: "bit_db", code: "DB", name: "DB", rawName: "DB (Disc Ball 圓盤球 · 外周慣性持久)", label: "圓盤球持久軸", type: "Stamina", weight: 2.7, score: 93, variants: ["UX-03"] },
+                { id: "bit_k", code: "K", name: "K", rawName: "K (Kick 踢擊 · 護裙防傾平衡攻擊)", label: "踢擊護環平衡軸", type: "Balance", weight: 2.3, score: 92, variants: ["CX-05-01"] },
+                { id: "bit_t", code: "T", name: "T", rawName: "T (Taper 錐形 · 經典平衡)", label: "錐形平衡軸", type: "Balance", weight: 2.2, score: 91, variants: ["BX-02", "BX-07"] },
+                { id: "bit_hn", code: "HN", name: "HN", rawName: "HN (High Needle 高針形 · 下壓防禦)", label: "高針形防禦軸", type: "Defense", weight: 2.1, score: 87, variants: ["BX-13", "BX-20"] },
+                { id: "bit_un", code: "UN", name: "UN", rawName: "UN (Under Needle 極低針形 · 搶下盤防禦)", label: "極低針形防禦軸", type: "Defense", weight: 2.1, score: 92, variants: ["CX-騎士堡壘"] },
+                { id: "bit_c", code: "C", name: "C", rawName: "C (Cyclone 旋風 · 星形抓地攻擊)", label: "旋風攻擊軸", type: "Attack", weight: 2.2, score: 89, variants: ["BX-34"] },
+                { id: "bit_fb", code: "FB", name: "FB", rawName: "FB (Free Ball 自由旋轉球 · 尾盤神軸)", label: "自由旋轉球軸", type: "Stamina", weight: 2.1, score: 97, variants: ["UX-08"] },
+                { id: "bit_lr", code: "LR", name: "LR", rawName: "LR (Low Rush 低突擊 · 極低連擊)", label: "低突擊攻擊軸", type: "Attack", weight: 2.0, score: 98, variants: ["UX-11"] }
             ]
         };
 
         // =========================================================================
-        // 2. 軸心完整縮寫對照表 & 實戰競技評分表
+        // 2. 使用者預設擁有零件庫存 (`USER_OWNED_PRESET`：精準 7 × 7 × 8 = 392 種組合)
         // =========================================================================
-        const BIT_DICTIONARY = {
-            "F":  { label: "Flat 平頭", type: "Attack", weight: 2.2, score: 92 },
-            "LF": { label: "Low Flat 低平頭", type: "Attack", weight: 2.1, score: 94 },
-            "R":  { label: "Rush 突擊", type: "Attack", weight: 2.1, score: 98 },
-            "LR": { label: "Low Rush 低突擊", type: "Attack", weight: 2.0, score: 99 },
-            "GF": { label: "Gear Flat 齒輪平頭", type: "Attack", weight: 2.3, score: 85 },
-            "A":  { label: "Accel 加速", type: "Attack", weight: 2.4, score: 83 },
-            "RA": { label: "Rubber Accel 橡膠加速", type: "Attack", weight: 2.6, score: 80 },
-            "FF": { label: "Flat Free 自由平頭", type: "Attack", weight: 2.3, score: 84 },
-            "UF": { label: "Under Flat 低平頭", type: "Attack", weight: 2.0, score: 91 },
-            "V":  { label: "Vortex 漩渦", type: "Attack", weight: 2.2, score: 81 },
-            "J":  { label: "Jaggy 鋸齒", type: "Attack", weight: 2.2, score: 78 },
-            "Q":  { label: "Quake 震動", type: "Attack", weight: 2.3, score: 72 },
-            "I":  { label: "Impact 衝擊", type: "Attack", weight: 2.4, score: 84 },
-            "GR": { label: "Gear Rush 齒輪突擊", type: "Attack", weight: 2.2, score: 88 },
-            "LC": { label: "Low Cyclone 低旋風", type: "Attack", weight: 2.1, score: 87 },
-
-            "B":  { label: "Ball 球形", type: "Stamina", weight: 2.0, score: 99 },
-            "O":  { label: "Orb 圓珠", type: "Stamina", weight: 2.0, score: 94 },
-            "FB": { label: "Free Ball 自由球", type: "Stamina", weight: 2.2, score: 95 },
-            "LO": { label: "Low Orb 低圓珠", type: "Stamina", weight: 2.0, score: 96 },
-            "DB": { label: "Disc Ball 圓盤球", type: "Stamina", weight: 2.6, score: 83 },
-            "E":  { label: "Elevate 升高", type: "Stamina", weight: 2.5, score: 96 },
-            "L":  { label: "Level 水平", type: "Stamina", weight: 2.4, score: 92 },
-            "GB": { label: "Gear Ball 齒輪球", type: "Stamina", weight: 2.1, score: 80 },
-            "G":  { label: "Glide 滑行", type: "Stamina", weight: 2.3, score: 88 },
-            "MO": { label: "Metal Orb 金屬圓珠", type: "Stamina", weight: 2.8, score: 86 },
-            "WB": { label: "Wide Ball 寬球形", type: "Stamina", weight: 2.2, score: 91 },
-            "Y":  { label: "Yielding 持久", type: "Stamina", weight: 2.1, score: 79 },
-            "WW": { label: "Wide Wedge 寬楔形", type: "Stamina", weight: 2.2, score: 84 },
-
-            "H":  { label: "Hexa 六角", type: "Defense", weight: 2.5, score: 97 },
-            "N":  { label: "Needle 針形", type: "Defense", weight: 2.0, score: 78 },
-            "HN": { label: "High Needle 高針", type: "Defense", weight: 2.1, score: 82 },
-            "UN": { label: "Under Needle 低針", type: "Defense", weight: 1.9, score: 88 },
-            "GN": { label: "Gear Needle 齒輪針", type: "Defense", weight: 2.1, score: 83 },
-            "BS": { label: "Bound Spike 彈跳尖", type: "Defense", weight: 2.3, score: 80 },
-            "W":  { label: "Wedge 楔形", type: "Defense", weight: 2.1, score: 85 },
-            "D":  { label: "Dot 點狀", type: "Defense", weight: 2.0, score: 81 },
-            "S":  { label: "Spike 尖刺", type: "Defense", weight: 2.0, score: 75 },
-            "DS": { label: "Disc Spike 圓盤尖刺", type: "Defense", weight: 2.5, score: 83 },
-
-            "P":  { label: "Point 點狀平頭", type: "Balance", weight: 2.2, score: 95 },
-            "T":  { label: "Taper 錐形", type: "Balance", weight: 2.1, score: 91 },
-            "HT": { label: "High Taper 高錐形", type: "Balance", weight: 2.2, score: 86 },
-            "U":  { label: "Unite 聯合", type: "Balance", weight: 2.2, score: 89 },
-            "K":  { label: "Kick 踢擊", type: "Balance", weight: 2.2, score: 89 },
-            "TP": { label: "Trans Point 變速點", type: "Balance", weight: 2.4, score: 85 },
-            "GP": { label: "Gear Point 齒輪點", type: "Balance", weight: 2.2, score: 84 },
-            "Z":  { label: "Zap 電擊", type: "Balance", weight: 2.3, score: 84 },
-            "C":  { label: "Cyclone 旋風", type: "Balance", weight: 2.1, score: 83 },
-            "M":  { label: "Metal 金屬", type: "Balance", weight: 2.8, score: 82 },
-            "MN": { label: "Metal Needle 金屬針", type: "Balance", weight: 2.8, score: 81 },
-            "GU": { label: "Gear Unite 齒輪合一", type: "Balance", weight: 2.2, score: 83 },
-            "LP": { label: "Low Point 低尖點", type: "Balance", weight: 2.1, score: 87 },
-            "MT": { label: "Metal Taper 金屬錐形", type: "Balance", weight: 2.8, score: 84 },
-            "Nr": { label: "Needle Rush 針尖突擊", type: "Balance", weight: 2.1, score: 85 },
-            "Op": { label: "Operate 操控", type: "Balance", weight: 2.3, score: 80 },
-            "TK": { label: "Turbo Kick 渦輪踢擊", type: "Balance", weight: 2.3, score: 83 },
-            "Tr": { label: "Trans 變形", type: "Balance", weight: 2.3, score: 82 }
-        };
-
-        // 使用者最新裝備表預設庫存（8 戰刃 / 8 固鎖盤 / 10 軸心）
         const USER_OWNED_PRESET = {
-            blades: ["鳳凰飛翼", "魔導神杖", "暴龍咆哮", "翼龍神翼", "騎士堡壘 GV", "騎士長槍", "魔犬獵魂 B", "魔犬獵魂 T"],
-            ratchets: ["9-60", "4-50", "4-70", "5-70", "0-80", "3-80", "4-80", "9-80"],
-            bits: ["F", "GF", "DS", "B", "WB", "DB", "LC", "N", "LF", "K"]
+            blades: [
+                "騎士堡壘 GV",
+                "魔犬獵魂 B",
+                "翼龍神翼",
+                "暴龍咆哮",
+                "騎士長槍",
+                "魔導神杖",
+                "鳳凰飛翼"
+            ],
+            ratchets: [
+                "0-80",
+                "9-80",
+                "3-80",
+                "4-80",
+                "4-50",
+                "5-70",
+                "9-60"
+            ],
+            bits: [
+                "WB",
+                "B",
+                "LC",
+                "N",
+                "LF",
+                "DS",
+                "F",
+                "GF"
+            ]
         };
 
-        function getBladeMeta(cleanName, fallbackWeight) {
-            if (/魔導神杖/.test(cleanName)) return { type: "Stamina", weight: 35.6, score: 99 };
-            if (/鳳凰飛翼/.test(cleanName)) return { type: "Attack", weight: 38.9, score: 99 };
-            if (/暴龍霸擊/.test(cleanName)) return { type: "Attack", weight: 37.2, score: 96 };
-            if (/暴龍咆哮/.test(cleanName)) return { type: "Attack", weight: 36.8, score: 95 };
-            if (/霜輝銀狼/.test(cleanName)) return { type: "Stamina", weight: 36.9, score: 97 };
-            if (/蒼穹龍騎士/.test(cleanName)) return { type: "Attack", weight: 38.1, score: 96 };
-            if (/騎士堡壘/.test(cleanName)) return { type: "Defense", weight: 36.6, score: 95 };
-            if (/翼龍神翼/.test(cleanName)) return { type: "Attack", weight: 36.4, score: 92 };
-            if (/魔像奇岩/.test(cleanName)) return { type: "Defense", weight: 36.5, score: 92 };
-            if (/鮫鯊鋒鰭/.test(cleanName)) return { type: "Attack", weight: 34.8, score: 90 };
-            if (/蒼龍爆刃/.test(cleanName)) return { type: "Attack", weight: 34.6, score: 89 };
-            if (/魔犬獵魂/.test(cleanName)) return { type: "Balance", weight: 35.4, score: 87 };
-            if (/騎士長槍/.test(cleanName)) return { type: "Defense", weight: 34.2, score: 82 };
-
-            if (/蒼龍|鳳凰|鯊|暴龍|翼龍|天馬|龍王|龍神|衝擊|突擊|爆擊|破壞|重擊|聖劍|武士|蜘蛛|鋼鐵人|柯博文|達斯維達|天蠍|三角/.test(cleanName)) {
-                return { type: "Attack", weight: 36.0, score: 84 };
-            }
-            if (/騎士|盾|重鎧|玄冥|戰龜|護城|魔獸|魔像|戰犀|雄鹿|戰羊|猛瑪|浩克/.test(cleanName)) {
-                return { type: "Defense", weight: 35.6, score: 83 };
-            }
-            if (/魔導|銀狼|幽靈|時鐘|幻箭|天國|日輪|路西法|海怪/.test(cleanName)) {
-                return { type: "Stamina", weight: 35.2, score: 84 };
-            }
-            return { type: "Balance", weight: fallbackWeight || 35.0, score: 80 };
-        }
-
-        function getRatchetScore(code, height) {
-            const topMap = {
-                "9-60": 99, "3-60": 97, "5-60": 97, "1-60": 96,
-                "4-50": 96, "1-50": 95, "4-55": 92, "9-65": 91,
-                "0-70": 92, "5-70": 94, "3-70": 90, "9-70": 91,
-                "0-80": 89, "9-80": 87, "4-70": 84, "3-80": 81, "4-80": 80
+        // =========================================================================
+        // 3. 資料庫建構引擎 (`buildDatabasesFromRaw`)
+        // =========================================================================
+        function buildDatabasesFromRaw(rawObj) {
+            const dedup = {
+                blades: (rawObj.blades || []).map(b => ({
+                    ...b,
+                    cleanName: b.name,
+                    name: b.name
+                })),
+                ratchets: (rawObj.ratchets || []).map(r => ({
+                    ...r,
+                    code: r.code || r.name,
+                    name: r.code || r.name
+                })),
+                bits: (rawObj.bits || []).map(bit => ({
+                    ...bit,
+                    code: bit.code || bit.name,
+                    name: bit.code || bit.name
+                }))
             };
-            if (topMap[code]) return topMap[code];
-            if (height <= 60) return 88;
-            if (height <= 70) return 83;
-            return 78;
+
+            const raw = {
+                blades: (rawObj.blades || []).map(b => ({
+                    ...b,
+                    cleanName: b.name,
+                    name: b.rawName || b.name
+                })),
+                ratchets: (rawObj.ratchets || []).map(r => ({
+                    ...r,
+                    code: r.code || r.name,
+                    name: r.rawName || r.name
+                })),
+                bits: (rawObj.bits || []).map(bit => ({
+                    ...bit,
+                    code: bit.code || bit.name,
+                    name: bit.rawName || bit.name
+                }))
+            };
+
+            return { dedup, raw };
         }
 
         // =========================================================================
-        // 3. 四大實戰流派策略配置定義
+        // 4. 實戰流派設定 (`ARCHETYPE_CONFIG`)
         // =========================================================================
         const ARCHETYPE_CONFIG = {
-            LOW_ATTACK: {
-                title: "⚡ 低重心速攻流 (Low-Center Speed Attack)",
-                desc: "配裝核心：選用 50 / 55 / 60 低高度固鎖盤壓低重心，搭配 F / LF / R / LR / GF / A / LC 等高機動攻擊軸心，從下方直接切入並鏟飛對手的固鎖盤卡榫。",
-                launch: "方向技巧：發射器「前傾 15°~25°（朝向 12 點鐘盤心下壓）」＋ 95%~100% 全力強拉，順時針落地會往左側（9 點鐘）切入畫弧，防止暴衝自爆並精準切中對手下盤。",
-                style: "bg-red-950/30 border-red-500/40 text-red-200",
-                bits: new Set(["F", "LF", "R", "LR", "GF", "A", "RA", "FF", "UF", "V", "J", "LC"])
-            },
             STAMINA: {
-                title: "🌀 持久消耗流 (Outward Stamina Spin)",
-                desc: "配裝核心：搭配 9-60 / 5-60 / 3-60 / 5-70 / 0-70 / 0-80 等圓潤防爆固鎖盤與 B / O / FB / LO / DB / WB / E / L 持久軸心，最大化外周轉動慣量與尾速。",
-                launch: "方向技巧：發射器保持「0° 水平（平行盤面）」＋ 75%~85% 穩健力道，讓軸尖垂直落入盤心甜蜜點，避開開局碰撞以旋轉時間（Spin Finish）穩拿 1 分。",
-                style: "bg-amber-950/30 border-amber-500/40 text-amber-200",
-                ratchets: new Set(["9-60", "5-60", "3-60", "9-65", "0-70", "5-70", "6-60", "7-60", "0-80", "9-80"]),
-                bits: new Set(["B", "O", "FB", "LO", "DB", "E", "L", "GB", "WB", "WW"])
+                title: "🌀 持久消耗流（Spin Finish 尾速王者）",
+                desc: "以高外周慣性戰刃（如魔導神杖）搭配低摩擦球形軸心（B、WB、O、FB）與圓滑防爆固鎖盤（9-60、5-70），穩守盤心耗盡對手轉速。",
+                launch: "推薦發射：0° 水平（平行盤面）｜力道 75%~85%，避免開局滿力暴衝自爆。",
+                style: "bg-amber-950/35 border-amber-500/40 text-amber-200",
+                bits: new Set(["B", "WB", "O", "DB", "FB"])
+            },
+            LOW_ATTACK: {
+                title: "⚡ 低重心速攻流（Over / Xtreme Finish 破陣）",
+                desc: "以重裝高破壞力戰刃（如鳳凰飛翼、暴龍咆哮、翼龍神翼）搭配超低重心盤（4-50、3-60）與平頭攻擊軸（F、LF、GF、R），從下盤切入撞飛對手。",
+                launch: "推薦發射：前傾 15°~25°（朝 12 點鐘盤心下壓，落地往左 9 點鐘畫弧切入）｜力道 95%~100%。",
+                style: "bg-red-950/35 border-red-500/40 text-red-200",
+                bits: new Set(["F", "LF", "GF", "R", "LR", "C"])
             },
             DEFENSE: {
-                title: "🛡️ 反擊防禦流 (Counter Defense / Tank)",
-                desc: "配裝核心：利用高穩定固鎖盤搭配 H（六角）/ N / HN / UN / GN / BS / W / D / S / DS 等防禦軸心，吸收對手重擊並利用金屬質量反作用力彈飛對手。",
-                launch: "方向技巧：發射器「微往右側傾 10°~15°（朝向 3 點鐘右傾）」＋ 80%~90% 力道，落地先往己方半場退一步躲開對手第一波猛攻，等對手撞空後再回中心壓制。",
-                style: "bg-emerald-950/30 border-emerald-500/40 text-emerald-200",
-                bits: new Set(["H", "N", "HN", "UN", "GN", "BS", "W", "D", "S", "DS"])
+                title: "🛡️ 重裝反擊與下壓防禦流（Counter / Press）",
+                desc: "利用重裝護甲戰刃（如騎士堡壘 GV、騎士長槍）搭配中高重心盤（5-70、0-80、9-80）與定點針狀/六角軸（N、DS、H、UN），吸收衝擊並下壓摩擦消耗對手。",
+                launch: "推薦發射：微向右側傾 10°~15°（往 3 點鐘傾，落地先退半步避開正面猛攻再回中心壓制）｜力道 80%~90%。",
+                style: "bg-emerald-950/35 border-emerald-500/40 text-emerald-200",
+                bits: new Set(["N", "DS", "H", "HN", "UN", "WB"])
             },
             BALANCE: {
-                title: "⚖️ 變速控場流 (Variable Control Balance)",
-                desc: "配裝核心：選用 K（踢擊）/ P / T / HT / U / TP / GP / Z / C 等雙段接觸面平衡軸心，兼具前期外側高速軌道衝刺與後期中央穩定回轉的雙重特性。",
-                launch: "方向技巧：打持久型時「前傾 15°~20°（朝 12 點鐘下壓）」主動切入進攻；打速攻型時「0° 水平或微往右 3 點鐘傾 10°」避戰穩守。",
-                style: "bg-sky-950/30 border-sky-500/40 text-sky-200",
-                bits: new Set(["P", "T", "HT", "U", "K", "TP", "GP", "Z", "C"])
+                title: "⚖️ 變速全能控場流（Balance Control）",
+                desc: "兼具中心盤旋續航與傾斜加速衝刺能力的雙模式軸心（LC、P、T、K、E），可依對手類型靈活切換進攻或控場節奏。",
+                launch: "推薦發射：前傾 10°~15° 搶攻軌道，或 0° 水平穩守中央｜力道 85%~95%。",
+                style: "bg-sky-950/35 border-sky-500/40 text-sky-200",
+                bits: new Set(["LC", "P", "T", "K", "E"])
             }
         };
 
         // =========================================================================
-        // 4. 明確時鐘方位「發射角度、方向與力道技巧」分析引擎
+        // 5. 逐組智慧發射角度、方向與力道技巧分析引擎 (`getLaunchTechnique`)
         // =========================================================================
         function getLaunchTechnique(blade, ratchet, bit) {
             const bitCode = bit.code || bit.name;
-            const rCode = ratchet.code || ratchet.name;
             const h = ratchet.height;
-            const bName = blade.name;
 
-            if (ARCHETYPE_CONFIG.LOW_ATTACK.bits.has(bitCode)) {
-                if (h <= 60) {
+            // 1. 極限低重心速攻軸 (LF / F / GF / R / LR / C)
+            if (["LF", "F", "GF", "R", "LR", "C"].includes(bitCode)) {
+                if (bitCode === "GF") {
+                    return {
+                        angle: "前傾 20°~25°（朝 12 點鐘盤心下壓 → 落地往左 9 點鐘畫大弧）",
+                        power: "95%~100% 全力強拉（前 5 秒決勝負）",
+                        tip: "GF 全齒輪咬合極限軌道速度極快，務必大幅前傾抑止開局直線衝進口袋，利用前兩圈高速切入一擊擊飛對手。",
+                        badgeColor: "bg-red-950/35 border-red-500/40 text-red-200"
+                    };
+                }
+                if (h <= 55) {
                     return {
                         angle: "前傾 15°~25°（朝 12 點鐘盤心下壓 → 落地往左 9 點鐘切入畫弧）",
-                        power: "95% ~ 100% 全力強拉",
-                        tip: `手腕下壓讓戰刃正面朝向盤心、軸尖朝向自己！前傾可抑止 ${bitCode} 軸開局失控進口袋，落地後順時針畫出高速內弧，直接從下盤鏟飛對手。`,
-                        badgeColor: "text-red-300 border-red-500/35 bg-red-950/30"
-                    };
-                } else {
-                    return {
-                        angle: "前傾 20°~30°（朝 12 點鐘下壓）或微往左 9 點鐘傾 15°",
-                        power: "90% ~ 100% 爆發力道",
-                        tip: `${rCode}（高度 ${h}）配 ${bitCode} 軸重心偏高，務必前傾切入外圈軌道，利用高速下壓重擊壓制對手，避免水平直線對撞。`,
-                        badgeColor: "text-orange-300 border-orange-500/35 bg-orange-950/30"
-                    };
-                }
-            }
-
-            if (ARCHETYPE_CONFIG.STAMINA.bits.has(bitCode)) {
-                if (bitCode === "WB" || bitCode === "DB") {
-                    return {
-                        angle: "微側傾 10°~15°（往右 3 點鐘傾 → 落地先退避開正面衝撞）",
-                        power: "80% ~ 90% 穩健拉射",
-                        tip: `發射器前後保持水平、微向右側（3 點鐘）傾斜！順時針陀螺落地會先退向己方半場躲過速攻第一波鋒芒，隨後滑回盤心靠 ${bitCode} 寬底穩定度與${h >= 70 ? "高重心下壓" : "外周慣量"}耗盡對手。`,
-                        badgeColor: "text-amber-300 border-amber-500/35 bg-amber-950/30"
-                    };
-                }
-                if (h >= 70) {
-                    return {
-                        angle: "微側傾 8°~12°（往右 3 點鐘傾避戰）",
-                        power: "75% ~ 85% 控速拉射",
-                        tip: `${rCode}（高度 ${h}）配 ${bitCode} 軸抗爆裂較弱，切忌 100% 滿力直衝；往右 3 點鐘微傾避開開局碰撞，穩居盤心以尾速取勝。`,
-                        badgeColor: "text-amber-300 border-amber-500/35 bg-amber-950/30"
+                        power: "95%~100% 全力拉射",
+                        tip: `超低高度 ${ratchet.code} 搭配 ${bitCode} 軸貼地極低，前傾發射在內圈畫弧蓄力後，可直接鑽進對手固鎖盤下方將其鏟飛或打爆。`,
+                        badgeColor: "bg-red-950/35 border-red-500/40 text-red-200"
                     };
                 }
                 return {
-                    angle: "0° 水平發射（平行盤面 → 軸尖垂直落入盤心甜蜜點）",
-                    power: "75% ~ 85% 穩定中力道",
-                    tip: `手腕鎖定不偏斜，讓 ${bName} 垂直落入碗底中央減少摩擦；力道勿超過 85%，避免 ${bitCode} 軸誤觸齒輪軌道暴衝自爆。`,
-                    badgeColor: "text-amber-300 border-amber-500/35 bg-amber-950/30"
+                    angle: "前傾 12°~20°（或微往左 9 點鐘傾 10° 直線搶攻）",
+                    power: "90%~100% 高力道衝刺",
+                    tip: "利用斜向落點控制首波衝刺軌跡，避免空轉耗盡體力，鎖定對手剛落入盤心的瞬間進行重擊。",
+                    badgeColor: "bg-red-950/35 border-red-500/40 text-red-200"
                 };
             }
 
-            if (ARCHETYPE_CONFIG.DEFENSE.bits.has(bitCode)) {
+            // 2. 持久消耗軸 (B / WB / O / DB / FB)
+            if (["B", "WB", "O", "DB", "FB"].includes(bitCode)) {
+                if (bitCode === "WB" || h >= 75) {
+                    return {
+                        angle: "微向右側傾 10°~15°（往 3 點鐘傾 → 落地先退半步避戰）或 0° 水平",
+                        power: "80%~88% 穩健中高力道",
+                        tip: `${bitCode} 寬球面與 ${ratchet.code} 高度具備極佳抗傾倒與下壓能力；對上猛攻手可微往右傾躲開首波撞擊，再回中心摩擦消耗對手。`,
+                        badgeColor: "bg-amber-950/35 border-amber-500/40 text-amber-200"
+                    };
+                }
                 return {
-                    angle: "微側傾 8°~15°（往右 3 點鐘傾 → 先卸力再定居盤心）",
-                    power: "80% ~ 90% 紮實拉射",
-                    tip: `發射器微向右側（3 點鐘）傾斜，讓順時針陀螺落地先退半步卸除對手開局衝擊，再立正於盤心承受撞擊並利用 ${bName} 護甲反彈對手。`,
-                    badgeColor: "text-emerald-300 border-emerald-500/35 bg-emerald-950/30"
+                    angle: "0° 水平發射（發射器完全平行盤面，垂直落入盤心甜蜜點）",
+                    power: "75%~85% 精準穩健力道（切忌滿力暴衝）",
+                    tip: "手腕鎖定不偏斜，減少落地初期側向摩擦損耗，讓軸尖第一時間定點自轉，靠外周重量與低摩擦尾速完勝對手。",
+                    badgeColor: "bg-amber-950/35 border-amber-500/40 text-amber-200"
                 };
             }
 
-            if (bitCode === "K") {
+            // 3. 防禦反擊軸 (N / DS / H / HN / UN)
+            if (["N", "DS", "H", "HN", "UN"].includes(bitCode)) {
                 return {
-                    angle: "打持久：前傾 15°~20°（朝 12 點鐘下壓）／ 打速攻：往右 3 點鐘微傾 10°",
-                    power: "85% ~ 95% 靈活控力",
-                    tip: `K（踢擊）軸帶有外圍護裙：前傾發射時護裙觸地可高速加速追擊；往右微傾或水平發射時則由中央圓柱支撐，可依對手類型切換攻守。`,
-                    badgeColor: "text-sky-300 border-sky-500/35 bg-sky-950/30"
+                    angle: "微向右側傾 10°~15°（往 3 點鐘傾避開正面衝撞）或 0° 水平定點",
+                    power: "80%~90% 穩固抓地力道",
+                    tip: `利用 ${bitCode} 軸尖定點抓地力與 ${blade.cleanName || blade.name} 的厚重護甲卸除衝擊，逼迫對手撞擊後失衡彈飛進口袋。`,
+                    badgeColor: "bg-emerald-950/35 border-emerald-500/40 text-emerald-200"
                 };
             }
 
+            // 4. 變速控場平衡軸 (LC / P / T / K / E)
             return {
-                angle: "打持久：前傾 15°（朝 12 點鐘下壓）／ 打速攻：0° 水平定點",
-                power: "85% ~ 95% 中高力道",
-                tip: `雙段變速平衡配置：對陣持久型時前傾下壓切入軌道強攻；對陣低重心速攻型時改採水平或微右傾發射搶占盤心反擊。`,
-                badgeColor: "text-sky-300 border-sky-500/35 bg-sky-950/30"
+                angle: "前傾 12°~18°（主動進攻軌道）或 0° 水平（守中持久模式）",
+                power: "85%~95% 靈活控場力道",
+                tip: `對手是持久型時採用前傾 15° 積極切入軌道搶攻；對手是暴衝型時改用 0° 水平或微往右傾 10° 穩守盤心反制。`,
+                badgeColor: "bg-sky-950/35 border-sky-500/40 text-sky-200"
             };
         }
 
         // =========================================================================
-        // 5. 自動清洗去重引擎 (`buildDatabasesFromRaw`)
+        // 6. 應用程式狀態管理、模式UI同步、存檔與備份還原
         // =========================================================================
-        function buildDatabasesFromRaw(raw) {
-            const dedupBladesMap = new Map();
-            const rawBladesList = [];
-
-            raw.blades.forEach(item => {
-                const prefixMatch = item.name.match(/^([A-Z0-9]+(?:-\d+)*)\s+(.+)$/);
-                const setCode = prefixMatch ? prefixMatch[1] : "";
-                const restName = prefixMatch ? prefixMatch[2].trim() : item.name.trim();
-
-                const cleanName = restName
-                    .replace(/\s+金屬塗層:[^\s]+.*$/g, "")
-                    .replace(/\s+版本\s*\d+(\.\d+)?$/g, "")
-                    .replace(/\s+(槍灰版|異色版|特別版|火紅版|水藍版|闇黑版|透明版|鍍銅版|鍍銀版|鍍金版)$/g, "")
-                    .replace(/\s+(DMM\s*抽獎\s*A\s*獎|命運的倒帶士版|足球日本代表版|日本職業足球聯盟版|釣魚魂\s*Wonder\s*版|木谷龍也版|FC\s*巴塞隆納版|巨人隊版|壽司郎聯名版|特別合體陀螺|閃耀貼紙版|連擊型|上升攻擊型|初號機版|2\s*號機版|零號機版)$/g, "")
-                    .trim();
-
-                const meta = getBladeMeta(cleanName, item.weight);
-
-                rawBladesList.push({
-                    id: item.id,
-                    name: item.name,
-                    cleanName: cleanName,
-                    variants: setCode ? [setCode] : [],
-                    type: meta.type,
-                    weight: meta.weight,
-                    score: meta.score
-                });
-
-                if (!dedupBladesMap.has(cleanName)) {
-                    dedupBladesMap.set(cleanName, {
-                        id: `dedup_bl_${dedupBladesMap.size + 1}`,
-                        name: cleanName,
-                        variants: setCode ? [setCode] : [],
-                        type: meta.type,
-                        weight: meta.weight,
-                        score: meta.score
-                    });
-                } else if (setCode) {
-                    const existing = dedupBladesMap.get(cleanName);
-                    if (!existing.variants.includes(setCode)) existing.variants.push(setCode);
-                }
-            });
-
-            const dedupRatchetsMap = new Map();
-            const rawRatchetsList = [];
-
-            raw.ratchets.forEach(item => {
-                const match = item.name.match(/^([A-Z0-9]+(?:-\d+)*)\s+([0-9M]+-\d{2})$/i);
-                const setCode = match ? match[1] : "";
-                const code = match ? match[2].toUpperCase() : item.name.split(" ").pop();
-
-                const heightMatch = code.match(/-(\d{2})$/);
-                const parsedHeight = heightMatch ? parseInt(heightMatch[1], 10) : (item.height || 60);
-                const estWeight = parsedHeight >= 80 ? 6.8 : (parsedHeight >= 70 ? 6.5 : 6.2);
-                const rScore = getRatchetScore(code, parsedHeight);
-
-                rawRatchetsList.push({
-                    id: item.id,
-                    name: item.name,
-                    code: code,
-                    height: parsedHeight,
-                    weight: estWeight,
-                    score: rScore,
-                    variants: setCode ? [setCode] : []
-                });
-
-                if (!dedupRatchetsMap.has(code)) {
-                    dedupRatchetsMap.set(code, {
-                        id: `dedup_r_${code.replace("-", "_")}`,
-                        name: code,
-                        code: code,
-                        height: parsedHeight,
-                        weight: estWeight,
-                        score: rScore,
-                        variants: setCode ? [setCode] : []
-                    });
-                } else if (setCode) {
-                    const existing = dedupRatchetsMap.get(code);
-                    if (!existing.variants.includes(setCode)) existing.variants.push(setCode);
-                }
-            });
-
-            const dedupRatchetsList = Array.from(dedupRatchetsMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-
-            const dedupBitsMap = new Map();
-            const rawBitsList = [];
-
-            raw.bits.forEach(item => {
-                const match = item.name.match(/^([A-Z0-9]+(?:-\d+)*)\s+([A-Za-z]+)$/);
-                const setCode = match ? match[1] : "";
-                const code = match ? match[2] : item.name.split(" ").pop();
-
-                const dictInfo = BIT_DICTIONARY[code] || { label: code, type: "Balance", weight: 2.1, score: 80 };
-
-                rawBitsList.push({
-                    id: item.id,
-                    name: item.name,
-                    code: code,
-                    label: dictInfo.label,
-                    type: dictInfo.type,
-                    weight: dictInfo.weight,
-                    score: dictInfo.score,
-                    variants: setCode ? [setCode] : []
-                });
-
-                if (!dedupBitsMap.has(code)) {
-                    dedupBitsMap.set(code, {
-                        id: `dedup_bit_${code}`,
-                        name: code,
-                        code: code,
-                        label: dictInfo.label,
-                        type: dictInfo.type,
-                        weight: dictInfo.weight,
-                        score: dictInfo.score,
-                        variants: setCode ? [setCode] : []
-                    });
-                } else if (setCode) {
-                    const existing = dedupBitsMap.get(code);
-                    if (!existing.variants.includes(setCode)) existing.variants.push(setCode);
-                }
-            });
-
-            const dedupBitsList = Array.from(dedupBitsMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-
-            return {
-                dedup: {
-                    blades: Array.from(dedupBladesMap.values()),
-                    ratchets: dedupRatchetsList,
-                    bits: dedupBitsList
-                },
-                raw: {
-                    blades: rawBladesList,
-                    ratchets: rawRatchetsList,
-                    bits: rawBitsList
-                }
-            };
-        }
-
-        // =========================================================================
-        // 6. 應用程式狀態管理與初始化
-        // =========================================================================
+        const UNIFIED_STORAGE_KEY = "beyblade_x_v10_1_data";
         const STORAGE_KEYS = {
-            CUSTOM_RAW: "beyx_custom_raw_v6",
-            MODE: "beyx_mode_v6",
-            INV_DEDUP: "beyx_inv_dedup_v6",
-            INV_RAW: "beyx_inv_raw_v6",
-            DECK_DEDUP: "beyx_deck_dedup_v6",
-            DECK_RAW: "beyx_deck_raw_v6",
-            EVENTS: "beyx_events_v6"
+            CUSTOM_RAW: "beyx_custom_raw_v10_1",
+            MODE: "beyx_mode_v10_1",
+            INV_DEDUP: "beyx_inv_dedup_v10_1",
+            INV_RAW: "beyx_inv_raw_v10_1",
+            DECK_DEDUP: "beyx_deck_dedup_v10_1",
+            DECK_RAW: "beyx_deck_raw_v10_1",
+            EVENTS: "beyx_events_v10_1"
         };
 
         let activeRawData = RAW_SCRAPED_DATA;
@@ -1139,11 +1033,185 @@
             events: [],
             filteredCombos: [],
             currentPage: 1,
-            pageSize: 48
+            pageSize: 48,
+            lastSavedAt: ""
         };
 
         function getActiveDB() {
             return DATABASES[state.mode];
+        }
+
+        function formatNowTimestamp() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        function updateSaveStatusBadge(ts) {
+            const badge = document.getElementById("save-status-badge");
+            if (!badge) return;
+            const displayTime = ts || formatNowTimestamp();
+            state.lastSavedAt = displayTime;
+            badge.textContent = `已儲存 (${displayTime})`;
+        }
+
+        function updateModeButtonsUI() {
+            const btnDedup = document.getElementById("btn-mode-dedup");
+            const btnRaw = document.getElementById("btn-mode-raw");
+            if (!btnDedup || !btnRaw) return;
+
+            if (state.mode === "dedup") {
+                btnDedup.className = "px-2.5 py-1.5 rounded-lg font-bold bg-cyan-500 text-gray-950 transition-all";
+                btnRaw.className = "px-2.5 py-1.5 rounded-lg font-medium text-gray-400 hover:text-white transition-all";
+            } else {
+                btnRaw.className = "px-2.5 py-1.5 rounded-lg font-bold bg-cyan-500 text-gray-950 transition-all";
+                btnDedup.className = "px-2.5 py-1.5 rounded-lg font-medium text-gray-400 hover:text-white transition-all";
+            }
+        }
+
+        function saveStateToStorage(notify = true) {
+            try {
+                const nowStr = formatNowTimestamp();
+                state.lastSavedAt = nowStr;
+
+                saveInventory();
+                saveDeck();
+                saveEvents();
+                localStorage.setItem(STORAGE_KEYS.MODE, state.mode);
+
+                const unifiedPayload = {
+                    version: "v10.1",
+                    savedAt: nowStr,
+                    mode: state.mode,
+                    invDedup: JSON.parse(localStorage.getItem(STORAGE_KEYS.INV_DEDUP) || "null"),
+                    invRaw: JSON.parse(localStorage.getItem(STORAGE_KEYS.INV_RAW) || "null"),
+                    deckDedup: JSON.parse(localStorage.getItem(STORAGE_KEYS.DECK_DEDUP) || "null"),
+                    deckRaw: JSON.parse(localStorage.getItem(STORAGE_KEYS.DECK_RAW) || "null"),
+                    events: state.events
+                };
+                localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(unifiedPayload));
+
+                updateSaveStatusBadge(nowStr);
+                if (notify) {
+                    showToast(`💾 已手動儲存所有零件勾選、3on3 牌組與賽事（${nowStr}）`, "success");
+                }
+            } catch (e) {
+                if (notify) showToast("儲存時發生錯誤，請改用「📤 匯出備份」下載檔案保存", "warning");
+            }
+        }
+
+        function exportJSONBackup() {
+            try {
+                saveStateToStorage(false);
+                const d = new Date();
+                const pad = n => String(n).padStart(2, "0");
+                const dateStamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+
+                const dbDedup = DATABASES.dedup;
+                const invDedupObj = JSON.parse(localStorage.getItem(STORAGE_KEYS.INV_DEDUP) || "null") || buildDefaultInventoryForMode("dedup");
+                const deckDedupArr = JSON.parse(localStorage.getItem(STORAGE_KEYS.DECK_DEDUP) || "null") || state.deck;
+
+                const backupData = {
+                    app: "BEYBLADE_X_BUILDER",
+                    version: "v10.1",
+                    exportedAt: formatNowTimestamp(),
+                    mode: state.mode,
+                    ownedPartNames: {
+                        blades: invDedupObj.blades.map(id => dbDedup.blades.find(b => b.id === id)?.name).filter(Boolean),
+                        ratchets: invDedupObj.ratchets.map(id => dbDedup.ratchets.find(r => r.id === id)?.code).filter(Boolean),
+                        bits: invDedupObj.bits.map(id => dbDedup.bits.find(bit => bit.id === id)?.code).filter(Boolean)
+                    },
+                    storageSnapshot: {
+                        invDedup: invDedupObj,
+                        invRaw: JSON.parse(localStorage.getItem(STORAGE_KEYS.INV_RAW) || "null"),
+                        deckDedup: deckDedupArr,
+                        deckRaw: JSON.parse(localStorage.getItem(STORAGE_KEYS.DECK_RAW) || "null"),
+                        events: state.events
+                    }
+                };
+
+                const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `beyblade_x_backup_${dateStamp}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(`📤 已下載備份檔 beyblade_x_backup_${dateStamp}.json`, "success");
+            } catch (e) {
+                showToast("匯出備份檔失敗，請稍後再試", "warning");
+            }
+        }
+
+        function triggerImportBackupFile() {
+            const input = document.getElementById("backup-file-input");
+            if (input) {
+                input.value = "";
+                input.click();
+            }
+        }
+
+        function importJSONBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || (!parsed.storageSnapshot && !parsed.ownedPartNames)) {
+                        throw new Error("無效的備份檔結構");
+                    }
+
+                    if (parsed.storageSnapshot) {
+                        const snap = parsed.storageSnapshot;
+                        if (snap.invDedup) localStorage.setItem(STORAGE_KEYS.INV_DEDUP, JSON.stringify(snap.invDedup));
+                        if (snap.invRaw) localStorage.setItem(STORAGE_KEYS.INV_RAW, JSON.stringify(snap.invRaw));
+                        if (snap.deckDedup) localStorage.setItem(STORAGE_KEYS.DECK_DEDUP, JSON.stringify(snap.deckDedup));
+                        if (snap.deckRaw) localStorage.setItem(STORAGE_KEYS.DECK_RAW, JSON.stringify(snap.deckRaw));
+                        if (Array.isArray(snap.events)) {
+                            state.events = snap.events;
+                            saveEvents();
+                        }
+                    } else if (parsed.ownedPartNames) {
+                        ["dedup", "raw"].forEach(m => {
+                            const db = DATABASES[m];
+                            const inv = { blades: [], ratchets: [], bits: [] };
+                            (parsed.ownedPartNames.blades || []).forEach(n => {
+                                const match = db.blades.find(b => (b.cleanName || b.name) === n);
+                                if (match && !inv.blades.includes(match.id)) inv.blades.push(match.id);
+                            });
+                            (parsed.ownedPartNames.ratchets || []).forEach(c => {
+                                const match = db.ratchets.find(r => (r.code || r.name) === c);
+                                if (match && !inv.ratchets.includes(match.id)) inv.ratchets.push(match.id);
+                            });
+                            (parsed.ownedPartNames.bits || []).forEach(c => {
+                                const match = db.bits.find(bit => (bit.code || bit.name) === c);
+                                if (match && !inv.bits.includes(match.id)) inv.bits.push(match.id);
+                            });
+                            localStorage.setItem(m === "dedup" ? STORAGE_KEYS.INV_DEDUP : STORAGE_KEYS.INV_RAW, JSON.stringify(inv));
+                        });
+                    }
+
+                    if (parsed.mode === "dedup" || parsed.mode === "raw") {
+                        state.mode = parsed.mode;
+                        localStorage.setItem(STORAGE_KEYS.MODE, parsed.mode);
+                    }
+
+                    updateModeButtonsUI();
+                    loadModeData();
+                    refreshAllUI();
+                    renderEventsList();
+                    saveStateToStorage(false);
+                    showToast("📥 已成功從備份檔還原全部零件庫存、3on3 牌組與賽事！", "success");
+                } catch (err) {
+                    showToast("匯入失敗：請確認選擇的是正確的 beyblade_x_backup JSON 檔", "warning");
+                }
+            };
+            reader.readAsText(file);
         }
 
         function initApp() {
@@ -1154,6 +1222,31 @@
                     if (parsed.blades && parsed.ratchets && parsed.bits) {
                         activeRawData = parsed;
                         DATABASES = buildDatabasesFromRaw(activeRawData);
+                    }
+                }
+            } catch (e) {}
+
+            let restoredSavedAt = "";
+            try {
+                const unifiedRaw = localStorage.getItem(UNIFIED_STORAGE_KEY);
+                if (unifiedRaw) {
+                    const uData = JSON.parse(unifiedRaw);
+                    if (uData.savedAt) restoredSavedAt = uData.savedAt;
+                    if (uData.mode === "dedup" || uData.mode === "raw") state.mode = uData.mode;
+                    if (uData.invDedup && !localStorage.getItem(STORAGE_KEYS.INV_DEDUP)) {
+                        localStorage.setItem(STORAGE_KEYS.INV_DEDUP, JSON.stringify(uData.invDedup));
+                    }
+                    if (uData.invRaw && !localStorage.getItem(STORAGE_KEYS.INV_RAW)) {
+                        localStorage.setItem(STORAGE_KEYS.INV_RAW, JSON.stringify(uData.invRaw));
+                    }
+                    if (uData.deckDedup && !localStorage.getItem(STORAGE_KEYS.DECK_DEDUP)) {
+                        localStorage.setItem(STORAGE_KEYS.DECK_DEDUP, JSON.stringify(uData.deckDedup));
+                    }
+                    if (uData.deckRaw && !localStorage.getItem(STORAGE_KEYS.DECK_RAW)) {
+                        localStorage.setItem(STORAGE_KEYS.DECK_RAW, JSON.stringify(uData.deckRaw));
+                    }
+                    if (Array.isArray(uData.events) && !localStorage.getItem(STORAGE_KEYS.EVENTS)) {
+                        localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(uData.events));
                     }
                 }
             } catch (e) {}
@@ -1175,19 +1268,11 @@
             loadModeData();
             refreshAllUI();
             renderEventsList();
-        }
 
-        function updateModeButtonsUI() {
-            const btnDedup = document.getElementById("btn-mode-dedup");
-            const btnRaw = document.getElementById("btn-mode-raw");
-            if (!btnDedup || !btnRaw) return;
-
-            if (state.mode === "dedup") {
-                btnDedup.className = "px-2.5 py-1.5 rounded-lg font-bold bg-cyan-500 text-gray-950 transition-all";
-                btnRaw.className = "px-2.5 py-1.5 rounded-lg font-medium text-gray-400 hover:text-white transition-all";
+            if (restoredSavedAt) {
+                updateSaveStatusBadge(restoredSavedAt);
             } else {
-                btnRaw.className = "px-2.5 py-1.5 rounded-lg font-bold bg-cyan-500 text-gray-950 transition-all";
-                btnDedup.className = "px-2.5 py-1.5 rounded-lg font-medium text-gray-400 hover:text-white transition-all";
+                saveStateToStorage(false);
             }
         }
 
@@ -1277,11 +1362,13 @@
         function saveInventory() {
             const invKey = state.mode === "dedup" ? STORAGE_KEYS.INV_DEDUP : STORAGE_KEYS.INV_RAW;
             localStorage.setItem(invKey, JSON.stringify(state.inventory));
+            updateSaveStatusBadge();
         }
 
         function saveDeck() {
             const deckKey = state.mode === "dedup" ? STORAGE_KEYS.DECK_DEDUP : STORAGE_KEYS.DECK_RAW;
             localStorage.setItem(deckKey, JSON.stringify(state.deck));
+            updateSaveStatusBadge();
         }
 
         function resetToDefaultUserInventory() {
@@ -1289,7 +1376,8 @@
             saveInventory();
             autoBuildBestDeck(false);
             refreshAllUI();
-            showToast("已還原為最新裝備表預設庫存與最強 3on3 牌組！", "success");
+            saveStateToStorage(false);
+            showToast("已還原為最新 7×7×8 預設庫存與最強 3on3 牌組！", "success");
         }
 
         function refreshAllUI() {
@@ -1489,8 +1577,8 @@
             const h = ratchet.height;
 
             if (bType === bitType) score += 18;
-            if (bitType === "Attack" && h <= 60) score += 24;
-            if (bitType === "Stamina" && (ratchet.code === "9-60" || ratchet.code === "5-60" || ratchet.code === "3-60" || ratchet.code === "5-70" || ratchet.code === "0-80")) score += 22;
+            if (bitType === "Attack" && h <= 60) score += 26;
+            if (bitType === "Stamina" && (ratchet.code === "9-60" || ratchet.code === "5-60" || ratchet.code === "3-60" || ratchet.code === "5-70" || ratchet.code === "0-80")) score += 24;
             if (bitType === "Defense" && (bType === "Defense" || bType === "Stamina")) score += 16;
 
             return Math.round(score);
@@ -1519,8 +1607,8 @@
                         let role = "BALANCE";
                         if (ARCHETYPE_CONFIG.STAMINA.bits.has(bitCode) && /魔導神杖|霜輝銀狼/.test(bClean)) role = "STAMINA";
                         else if (ARCHETYPE_CONFIG.LOW_ATTACK.bits.has(bitCode) && r.height <= 60) role = "LOW_ATTACK";
+                        else if (ARCHETYPE_CONFIG.DEFENSE.bits.has(bitCode) || b.type === "Defense" || (bitCode === "WB" && r.height >= 70)) role = "DEFENSE";
                         else if (ARCHETYPE_CONFIG.STAMINA.bits.has(bitCode) && r.height <= 65) role = "STAMINA";
-                        else if (ARCHETYPE_CONFIG.DEFENSE.bits.has(bitCode) || b.type === "Defense") role = "DEFENSE";
 
                         allCandidates.push({
                             blade: b,
@@ -1990,7 +2078,7 @@
         }
 
         // =========================================================================
-        // 11. JSON 匯入/匯出彈窗與 Toast 通知工具
+        // 11. 底層圖鑑 JSON 彈窗與 Toast 通知工具
         // =========================================================================
         function openJsonModal() {
             document.getElementById("json-textarea").value = JSON.stringify(activeRawData, null, 2);
@@ -2024,7 +2112,8 @@
                 loadModeData();
                 refreshAllUI();
                 closeJsonModal();
-                showToast("已成功套用自訂 JSON 資料庫！", "success");
+                saveStateToStorage(false);
+                showToast("已成功套用自訂圖鑑資料庫！", "success");
             } catch (e) {
                 showToast("JSON 格式不正確，請確認包含 blades、ratchets 與 bits 陣列", "warning");
             }
@@ -2037,6 +2126,7 @@
             loadModeData();
             refreshAllUI();
             closeJsonModal();
+            saveStateToStorage(false);
             showToast("已恢復內建完整圖鑑資料庫", "info");
         }
 
@@ -2074,7 +2164,7 @@
             textarea.select();
             try {
                 document.execCommand("copy");
-                showToast("已複製最新版 FB 全自動捲動收集腳本！請至社團 F12 Console 貼上執行", "success");
+                showToast("已複製最新版 FB 6 輪自動捲動收集腳本！請至社團 F12 Console 貼上執行", "success");
             } catch (e) {
                 showToast("複製失敗，請手動選取複製", "warning");
             }
@@ -2263,6 +2353,7 @@
 
         function saveEvents() {
             localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(state.events));
+            updateSaveStatusBadge();
         }
 
         function getBestSingleAceCombo() {
@@ -2338,7 +2429,7 @@
                 gridEl.innerHTML = `
                     <div class="bg-gray-900/60 border border-dashed border-gray-700 rounded-2xl p-10 text-center space-y-2">
                         <p class="text-sm font-bold text-gray-200">目前尚無符合條件的賽事紀錄</p>
-                        <p class="text-xs text-gray-400">你可以點擊上方「✨ 填入北中南範例公告測試」體驗自動整理，或從 FB 社團執行自動捲動腳本貼入解析！</p>
+                        <p class="text-xs text-gray-400">你可以點擊上方「✨ 填入北中南範例公告測試」體驗自動整理，或從 FB 社團執行 6 輪自動捲動腳本貼入解析！</p>
                     </div>
                 `;
                 return;
