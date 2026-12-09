@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>工業運轉參數智能檢驗工具 - Industrial Operation Log Inspector</title>
-  <!-- ================= 核心相依函式庫內嵌封裝 (ECharts v5.5.0 & PapaParse v5.4.1) ================= -->
+  <!-- ================= 核心離線函式庫內嵌封裝 (ECharts v5.5.0 & PapaParse v5.4.1) ================= -->
   <script>
     /* ECharts v5.5.0 Standalone Embedded */
 
@@ -444,13 +444,19 @@ License: MIT
     }
 
     .group-nav-chip.active {
-      border-color: rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.72);
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      font-weight: 600;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.22);
     }
 
     .group-nav-chip.dimmed {
-      opacity: 0.4;
+      background: rgba(100, 116, 139, 0.12);
+      border-color: rgba(100, 116, 139, 0.28);
+      color: #64748b;
+      opacity: 0.55;
+      box-shadow: none;
       text-decoration: line-through;
     }
 
@@ -502,9 +508,11 @@ License: MIT
       font-family: var(--font-mono);
       padding: 3px 10px;
       border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: rgba(56, 189, 248, 0.12);
-      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.68);
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      font-weight: 600;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.22);
       cursor: pointer;
       user-select: none;
       display: inline-flex;
@@ -514,28 +522,33 @@ License: MIT
     }
 
     .param-chip:hover {
-      border-color: var(--primary);
-      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.32);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
 
     .param-chip.disabled {
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(100, 116, 139, 0.12);
       color: #64748b;
-      border-color: rgba(255, 255, 255, 0.1);
+      border-color: rgba(100, 116, 139, 0.28);
+      font-weight: 400;
+      box-shadow: none;
       text-decoration: line-through;
-      opacity: 0.6;
+      opacity: 0.55;
     }
 
     .param-chip-indicator {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--primary);
+      background: #38bdf8;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.85);
       display: inline-block;
     }
 
     .param-chip.disabled .param-chip-indicator {
       background: #475569;
+      box-shadow: none;
     }
 
     .chart-container {
@@ -546,28 +559,63 @@ License: MIT
     }
 
     /* Side Alert & Inspector Panel */
+    .inspector-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1190;
+    }
+
+    .inspector-backdrop.visible {
+      display: block;
+    }
+
     .inspector-panel {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 16px;
+      padding: 12px;
       position: sticky;
       top: calc(var(--header-bar-height, 65px) + 12px);
       max-height: calc(100vh - var(--header-bar-height, 65px) - 24px);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 8px;
       min-width: 0;
       width: 340px;
       box-sizing: border-box;
+    }
+
+    .inspector-panel.expanded {
+      position: fixed !important;
+      top: 16px !important;
+      right: 16px !important;
+      bottom: 16px !important;
+      width: min(860px, calc(100vw - 32px)) !important;
+      max-height: none !important;
+      z-index: 1200 !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .inspector-panel.expanded .alert-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      align-content: start;
+      gap: 10px;
     }
 
     .inspector-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       border-bottom: 1px solid var(--border-color);
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
 
     .inspector-title {
@@ -628,17 +676,17 @@ License: MIT
     }
 
     .alert-summary-bar {
-      margin: 8px 0 6px;
-      padding: 6px 10px;
+      margin: 0;
+      padding: 5px 8px;
       background: rgba(15, 23, 42, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 6px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.35;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: all 0.2s ease;
       word-break: break-all;
     }
@@ -668,12 +716,13 @@ License: MIT
 
     .alert-list {
       overflow-y: auto;
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 220px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       padding-right: 4px;
-      max-height: 520px;
+      max-height: none;
     }
 
     .alert-item {
@@ -1037,13 +1086,15 @@ License: MIT
     </main>
 
     <!-- Right Side Anomaly Drawer -->
-    <aside class="inspector-panel">
+    <div class="inspector-backdrop" id="inspectorBackdrop" onclick="toggleInspectorExpand(false)"></div>
+    <aside class="inspector-panel" id="inspectorPanel">
       <div class="inspector-header">
         <div class="inspector-title">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           偏差與警示事件清單
         </div>
-        <div style="display: flex; align-items: center; gap: 5px;">
+        <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+          <button class="toggle-all-btn" id="btnToggleInspectorExpand" onclick="toggleInspectorExpand()" style="font-size: 0.7rem; padding: 2px 7px; color: #e0f2fe; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5);" title="展開或還原異常參數清單檢視空間">展開</button>
           <button class="toggle-all-btn" onclick="openAlertSummaryModal()" style="font-size: 0.7rem; padding: 2px 7px; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);" title="開啟測點警報聚合統計分析總表">統計總表</button>
           <button class="toggle-all-btn" onclick="clearAnomalyMarkers()" style="font-size: 0.7rem; padding: 2px 7px; color: #94a3b8;" title="清除圖形上的異常標記與垂直對齊線">清除標記</button>
           <span class="badge zero" id="alertBadge">0 正常</span>
@@ -1057,15 +1108,12 @@ License: MIT
         <button class="filter-chip" id="chipAlertSpike" onclick="filterAlerts('SPIKE', this)">突波斜率 (0)</button>
       </div>
 
-      <!-- Sync Visible Charts and Summary Modal Entry Toolbar -->
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 2px 0;">
+      <!-- Sync Visible Charts Toolbar -->
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px;">
         <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; color: #cbd5e1; cursor: pointer; user-select: none;" title="勾選時，僅呈現當前可見看板與開啟曲線之測點警報">
           <input type="checkbox" id="syncVisibleChartsToggle" onchange="toggleSyncVisibleCharts(this.checked)" checked style="accent-color: #38bdf8; cursor: pointer;">
           <span>僅顯示圖面可見測點警報</span>
         </label>
-        <button class="toggle-all-btn" onclick="openAlertSummaryModal()" style="font-size: 0.68rem; padding: 1px 6px; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);" title="一鍵產生全測點警報分類與次數統計總表">
-          統計總表
-        </button>
       </div>
 
       <!-- Anomaly Status & Truncation Summary Bar (Option C + D) -->
@@ -2827,7 +2875,11 @@ License: MIT
         type: 'legendToggleSelect',
         name: seriesName
       });
-      chipEl.classList.toggle('disabled');
+      // Sync chip state from ECharts legend selection (legendselectchanged also updates it, avoid double-toggle)
+      const opt = chart.getOption();
+      const selectedMap = (opt && opt.legend && opt.legend[0] && opt.legend[0].selected) || {};
+      const isDisabled = selectedMap[seriesName] === false;
+      chipEl.classList.toggle('disabled', isDisabled);
       if (isSyncVisibleChartsActive) {
         updateFilterChipCounts();
         renderAlertList();
@@ -2921,6 +2973,9 @@ License: MIT
       document.querySelectorAll(".alert-item").forEach(el => el.classList.remove("active-alert-focus"));
       if (itemDom) {
         itemDom.classList.add("active-alert-focus");
+      }
+      if (document.getElementById("inspectorPanel")?.classList.contains("expanded")) {
+        toggleInspectorExpand(false);
       }
 
       // 3. Mark the exact anomaly position on charts & synchronize timeZoom
@@ -4110,6 +4165,32 @@ License: MIT
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
+
+    // Inspector Panel Expand / Collapse Toggle
+    function toggleInspectorExpand(forceState) {
+      const panel = document.getElementById("inspectorPanel");
+      const backdrop = document.getElementById("inspectorBackdrop");
+      const btn = document.getElementById("btnToggleInspectorExpand");
+      if (!panel) return;
+      const shouldExpand = typeof forceState === "boolean"
+        ? forceState
+        : !panel.classList.contains("expanded");
+      panel.classList.toggle("expanded", shouldExpand);
+      if (backdrop) backdrop.classList.toggle("visible", shouldExpand);
+      if (btn) {
+        btn.innerText = shouldExpand ? "還原" : "展開";
+        btn.title = shouldExpand ? "還原右側異常清單面板大小 (Esc)" : "展開異常參數清單以檢視完整內容";
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const panel = document.getElementById("inspectorPanel");
+        if (panel && panel.classList.contains("expanded")) {
+          toggleInspectorExpand(false);
+        }
+      }
+    });
 
   </script>
 </body>
