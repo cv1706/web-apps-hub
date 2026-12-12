@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年度月計劃表與工時分析戰情室 — 工程師操作指南</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (WAR ROOM BLUEPRINT)
+           =========================================== */
+        :root {
+            --stage-bg: #050811;
+            --slide-bg: #0B1120;
+            --panel-bg: #0F172A;
+            --panel-elevated: #162033;
+            --border: #1E293B;
+            --border-strong: #334155;
+            --cyan: #38BDF8;
+            --emerald: #10B981;
+            --amber: #F59E0B;
+            --rose: #F43F5E;
+            --purple: #C084FC;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+            --font-display: 'Syne', 'Noto Sans TC', sans-serif;
+            --font-body: 'Noto Sans TC', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Noto Sans TC', monospace;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           =========================================== */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+            font-family: var(--font-body);
+            color: var(--text-main);
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #0B1120);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #0B1120);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+            .deck-controls,
+            .edit-hotzone,
+            .edit-toggle {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           WAR ROOM BLUEPRINT SHARED SLIDE CHROME
+           =========================================== */
+        .slide-blueprint {
+            background:
+                radial-gradient(circle at 84% 18%, rgba(56, 189, 248, 0.13) 0%, transparent 45%),
+                radial-gradient(circle at 16% 86%, rgba(16, 185, 129, 0.09) 0%, transparent 42%),
+                linear-gradient(to right, rgba(56, 189, 248, 0.038) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.038) 1px, transparent 1px),
+                var(--slide-bg);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px, 100% 100%;
+            padding: 64px 88px 84px 88px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .bp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 17px;
+            color: var(--cyan);
+            letter-spacing: 0.04em;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bp-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.08);
+            border-radius: 6px;
+            color: var(--emerald);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .bp-pulse {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 12px var(--emerald);
+        }
+
+        .bp-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 17px;
+            color: var(--text-muted);
+        }
+
+        .bp-page {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        /* ===========================================
+           ANIMATIONS (VISIBLE-DRIVEN STAGGER)
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s var(--ease-out-expo),
+                        transform 0.6s var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide.visible .d1 { transition-delay: 0.06s; }
+        .slide.visible .d2 { transition-delay: 0.14s; }
+        .slide.visible .d3 { transition-delay: 0.22s; }
+        .slide.visible .d4 { transition-delay: 0.30s; }
+        .slide.visible .d5 { transition-delay: 0.38s; }
+        .slide.visible .d6 { transition-delay: 0.46s; }
+
+        /* ===========================================
+           SECTION HEADINGS & COMMON CARDS
+           =========================================== */
+        .sec-head {
+            margin: 18px 0 24px 0;
+        }
+
+        .sec-kicker {
+            font-family: var(--font-mono);
+            font-size: 17px;
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .sec-title {
+            font-size: 50px;
+            font-weight: 900;
+            line-height: 1.2;
+            color: var(--text-main);
+        }
+
+        .sec-title .hi { color: var(--cyan); }
+        .sec-title .em { color: var(--emerald); }
+        .sec-title .am { color: var(--amber); }
+
+        .bp-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 28px;
+        }
+
+        .bp-card-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .code-pill {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        .code-pill.green {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: var(--emerald);
+        }
+
+        .code-pill.amber {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.35);
+            color: var(--amber);
+        }
+
+        .code-pill.rose {
+            background: rgba(244, 63, 94, 0.12);
+            border-color: rgba(244, 63, 94, 0.35);
+            color: var(--rose);
+        }
+
+        /* ===========================================
+           SLIDE 1: COVER / HERO
+           =========================================== */
+        .bp-body-cover {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 72px;
+            align-items: center;
+        }
+
+        .bp-eyebrow {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            color: var(--cyan);
+            letter-spacing: 0.12em;
+            margin-bottom: 20px;
+        }
+
+        .bp-title {
+            font-weight: 900;
+            font-size: 80px;
+            line-height: 1.15;
+            margin: 0 0 26px 0;
+        }
+
+        .bp-title .hi { color: var(--cyan); }
+
+        .bp-sub {
+            font-size: 27px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin: 0 0 40px 0;
+        }
+
+        .bp-actions {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .bp-chip {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            padding: 13px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--panel-bg);
+            color: var(--text-main);
+        }
+
+        .bp-chip.primary {
+            border-color: var(--cyan);
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .bp-console {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 34px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .bp-console-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        .bp-kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .bp-kpi {
+            background: #0B1120;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .bp-kpi-label {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .bp-kpi-val {
+            font-family: var(--font-display);
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--cyan);
+        }
+
+        .bp-kpi-val.green { color: var(--emerald); }
+        .bp-kpi-val.amber { color: var(--amber); }
+
+        .bp-bar-row { display: flex; flex-direction: column; gap: 12px; }
+        .bp-bar-label { display: flex; justify-content: space-between; font-size: 17px; color: var(--text-muted); }
+        .bp-bar-track { height: 10px; background: #1E293B; border-radius: 999px; overflow: hidden; }
+        .bp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
+
+        /* ===========================================
+           SLIDE 2: ARCHITECTURE & MENU
+           =========================================== */
+        .arch-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 36px;
+            align-items: stretch;
+        }
+
+        .sheet-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .sheet-node {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-strong);
+            border-left: 5px solid var(--cyan);
+            border-radius: 10px;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .sheet-node.s1 { border-left-color: var(--emerald); }
+        .sheet-node.s2 { border-left-color: var(--amber); }
+        .sheet-node.s3 { border-left-color: var(--purple); }
+
+        .sheet-name {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .sheet-role {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 18px;
+        }
+
+        .menu-table th {
+            text-align: left;
+            padding: 12px 14px;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: var(--cyan);
+            border-bottom: 1px solid var(--border-strong);
+            background: rgba(11, 17, 32, 0.7);
+        }
+
+        .menu-table td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .menu-table td.fn {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: var(--emerald);
+        }
+
+        .menu-table td.desc {
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        /* ===========================================
+           SLIDE 3: DAILY ENTRY SOP
+           =========================================== */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+            margin-bottom: 24px;
+        }
+
+        .step-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step-num {
+            font-family: var(--font-display);
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--cyan);
+            line-height: 1;
+        }
+
+        .step-heading {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .step-text {
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        .daily-bottom {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 28px;
+            flex: 1;
+        }
+
+        .site-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .site-box {
+            background: #0B1120;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .site-code {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--purple);
+            margin-bottom: 6px;
+        }
+
+        .site-cols {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .rule-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            font-size: 19px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .rule-list li strong {
+            color: var(--text-main);
+        }
+
+        /* ===========================================
+           SLIDE 4: 5 CATEGORIES & WEIGHTING FIX
+           =========================================== */
+        .cat-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 19px;
+            margin-bottom: 24px;
+        }
+
+        .cat-table th {
+            background: #0B1120;
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-size: 16px;
+            text-align: left;
+            padding: 16px 18px;
+            border-bottom: 2px solid var(--border-strong);
+        }
+
+        .cat-table td {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            background: rgba(15, 23, 42, 0.72);
+        }
+
+        .cat-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .cb-a1 { background: rgba(244, 63, 94, 0.18); color: #FDA4AF; }
+        .cb-a2 { background: rgba(56, 189, 248, 0.18); color: #7DD3FC; }
+        .cb-b  { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; }
+        .cb-c  { background: rgba(245, 158, 11, 0.18); color: #FDE047; }
+        .cb-d  { background: rgba(192, 132, 252, 0.18); color: #D8B4FE; }
+
+        .formula-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            flex: 1;
+        }
+
+        .mono-expr {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            color: var(--emerald);
+            background: #0B1120;
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        /* ===========================================
+           SLIDE 5: WAR ROOM & EXPORT
+           =========================================== */
+        .warroom-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 32px;
+        }
+
+        .kpi-preview-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-mini {
+            background: #0B1120;
+            border: 1px solid var(--border-strong);
+            border-top: 4px solid var(--cyan);
+            border-radius: 8px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+
+        .kpi-mini.k2 { border-top-color: #0284C7; }
+        .kpi-mini.k3 { border-top-color: var(--emerald); }
+        .kpi-mini.k4 { border-top-color: var(--rose); }
+        .kpi-mini.k5 { border-top-color: var(--amber); }
+
+        .kpi-mini-t { font-size: 14px; color: var(--text-muted); margin-bottom: 6px; }
+        .kpi-mini-c { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+        .feature-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .feat-item {
+            background: #0B1120;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 22px;
+        }
+
+        .feat-item h4 {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 8px;
+        }
+
+        .feat-item p {
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        /* ===========================================
+           SLIDE 6: AUDIT & Q4 CHECK
+           =========================================== */
+        .audit-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .terminal-box {
+            background: #060A14;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 22px;
+            font-family: var(--font-mono);
+            font-size: 17px;
+            line-height: 1.65;
+            color: #CBD5E1;
+            margin-top: 16px;
+        }
+
+        .terminal-box .ok { color: var(--emerald); font-weight: 700; }
+        .terminal-box .warn { color: var(--amber); font-weight: 700; }
+        .terminal-box .err { color: var(--rose); font-weight: 700; }
+        .terminal-box .dim { color: var(--text-dim); }
+
+        /* ===========================================
+           SLIDE 7: YEAR SWITCH & ENGINEER CHECKLIST
+           =========================================== */
+        .year-flow {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 26px;
+        }
+
+        .year-step {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-strong);
+            border-top: 4px solid var(--amber);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .year-step-tag {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: var(--amber);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .year-step h3 {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .year-step p {
+            font-size: 18px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        .cadence-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .cadence-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 28px;
+        }
+
+        .cadence-freq {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--emerald);
+            margin-bottom: 10px;
+        }
+
+        .cadence-card h3 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        /* ===========================================
+           DECK NAVIGATION CONTROLS (OUTSIDE STAGE)
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 18px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid #334155;
+            border-radius: 999px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .nav-btn {
+            background: #1E293B;
+            color: #F8FAFC;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #0284C7;
+            border-color: #38BDF8;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .nav-dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #475569;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .nav-dot.active {
+            background: #38BDF8;
+            transform: scale(1.3);
+        }
+
+        .nav-counter {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: #94A3B8;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        /* ===========================================
+           INLINE EDITING AFFORDANCE (JS HOVER 400MS)
+           =========================================== */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, background 0.2s;
+            z-index: 10001;
+            background: rgba(15, 23, 42, 0.92);
+            color: #F8FAFC;
+            border: 1px solid #38BDF8;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-toggle.active {
+            background: #0284C7;
+            border-color: #7DD3FC;
+        }
+
+        .editing-active [contenteditable="true"] {
+            outline: 1px dashed rgba(56, 189, 248, 0.55);
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="edit-hotzone" title="編輯模式 (E)"></div>
+    <button class="edit-toggle" id="editToggle" title="切換文字編輯模式 (E) / Ctrl+S 下載">編輯模式 (E)</button>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ===================================================
+                 SLIDE 01: COVER & SYSTEM OVERVIEW
+                 =================================================== -->
+            <section class="slide slide-blueprint active visible">
+                <header class="bp-header reveal d1">
+                    <span>CTS // AIR LIQUIDE · MONTHLY PLAN WAR ROOM</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>SSOT 認證 · v2.8.0-WarRoomMax</span>
+                </header>
+
+                <div class="bp-body-cover">
+                    <div>
+                        <div class="bp-eyebrow reveal d1">ENGINEER OPERATION HANDBOOK</div>
+                        <h1 class="bp-title reveal d2">年度月計劃表與<br><span class="hi">工時分析戰情室</span></h1>
+                        <p class="bp-sub reveal d3">
+                            專為現場與專案工程師打造的一頁式操作指南。掌握每日工時快填、即時戰情室判讀、法定工時防呆稽核與跨年度展算。
+                        </p>
+                        <div class="bp-actions reveal d4">
+                            <span class="bp-chip primary">每日工時快填 (0 ms)</span>
+                            <span class="bp-chip">即時戰情室 (1250×850)</span>
+                            <span class="bp-chip">跨年度展算 (2026+)</span>
+                        </div>
+                    </div>
+
+                    <aside class="bp-console reveal d3">
+                        <div class="bp-console-head">
+                            <span>WAR_ROOM_TELEMETRY // 2026+</span>
+                            <span>4 SHEETS SYNCED</span>
+                        </div>
+                        <div class="bp-kpi-grid">
+                            <div class="bp-kpi">
+                                <div class="bp-kpi-label">預載日曆明細</div>
+                                <div class="bp-kpi-val">365/366d</div>
+                            </div>
+                            <div class="bp-kpi">
+                                <div class="bp-kpi-label">切換日期延遲</div>
+                                <div class="bp-kpi-val green">0 ms</div>
+                            </div>
+                            <div class="bp-kpi">
+                                <div class="bp-kpi-label">一級工時分類</div>
+                                <div class="bp-kpi-val">A1 · A2 · B · C · D</div>
+                            </div>
+                            <div class="bp-kpi">
+                                <div class="bp-kpi-label">Pareto 排序</div>
+                                <div class="bp-kpi-val amber">80 / 20</div>
+                            </div>
+                        </div>
+                        <div class="bp-bar-row">
+                            <div class="bp-bar-label">
+                                <span>工時平衡防呆檢核 (實填 vs 法定應出勤)</span>
+                                <span>100% 平衡</span>
+                            </div>
+                            <div class="bp-bar-track">
+                                <div class="bp-bar-fill" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>Google Sheets 選單入口：【月計劃工時管理】 · 鍵盤方向鍵 / 空白鍵換頁</span>
+                    <span class="bp-page">01 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 02: SYSTEM ARCHITECTURE & CUSTOM MENU
+                 =================================================== -->
+            <section class="slide slide-blueprint">
+                <header class="bp-header reveal d1">
+                    <span>02 // ARCHITECTURE &amp; ENTRYPOINT</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>onOpen() 自動掛載選單</span>
+                </header>
+
+                <div class="sec-head reveal d2">
+                    <div class="sec-kicker">SINGLE SOURCE OF TRUTH</div>
+                    <h2 class="sec-title">四大工作表資料流與 <span class="hi">【月計劃工時管理】</span> 選單</h2>
+                </div>
+
+                <div class="arch-layout">
+                    <div class="sheet-stack reveal d3">
+                        <div class="sheet-node s3">
+                            <div>
+                                <div class="sheet-name">03_年度排程明細_Schedule</div>
+                                <div class="sheet-role">原始日曆事實表（B3:AH368）。每日填報寫入 D~G、I~V、X~AE 與 AH 假日註記，為全系統唯一資料源。</div>
+                            </div>
+                            <span class="code-pill">INPUT</span>
+                        </div>
+                        <div class="sheet-node s1">
+                            <div>
+                                <div class="sheet-name">01_每月工時彙總_MonthlySummary</div>
+                                <div class="sheet-role">1 至 12 月動態彙總引擎（C 欄法定應出勤、D~AD 欄各分類時數、AE 欄實際總填報）。</div>
+                            </div>
+                            <span class="code-pill green">AGG</span>
+                        </div>
+                        <div class="sheet-node s2">
+                            <div>
+                                <div class="sheet-name">02_工時分類主檔_Pareto</div>
+                                <div class="sheet-role">二級工項由大到小排序，自動產出 Pareto 80/20 資源投入排行榜。</div>
+                            </div>
+                            <span class="code-pill amber">PARETO</span>
+                        </div>
+                        <div class="sheet-node">
+                            <div>
+                                <div class="sheet-name">00_年度戰情室_Dashboard</div>
+                                <div class="sheet-role">高階商業 BI 儀表板（5 大 KPI 卡片、表一年度占比、表二月度矩陣、內建圖表與 PDF 匯出標的）。</div>
+                            </div>
+                            <span class="code-pill">OUTPUT</span>
+                        </div>
+                    </div>
+
+                    <div class="bp-card reveal d4">
+                        <div class="bp-card-title">
+                            <span>Google Sheets 自訂選單功能對照</span>
+                            <span class="code-pill">9 項指令</span>
+                        </div>
+                        <table class="menu-table">
+                            <thead>
+                                <tr>
+                                    <th>選單項目</th>
+                                    <th>Apps Script 函式</th>
+                                    <th>執行時機</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>每日工時快速填報 (獨立視窗)</td>
+                                    <td class="fn">showDailyEntryDialog()</td>
+                                    <td class="desc">每日下班前填報</td>
+                                </tr>
+                                <tr>
+                                    <td>打開即時戰情室 (彈出大視窗)</td>
+                                    <td class="fn">showWarRoomDialog()</td>
+                                    <td class="desc">週會 / 月會檢視</td>
+                                </tr>
+                                <tr>
+                                    <td>匯出戰情室 PDF 報表</td>
+                                    <td class="fn">exportDashboardSheetAsPdf()</td>
+                                    <td class="desc">A4 橫向無格線報告</td>
+                                </tr>
+                                <tr>
+                                    <td>執行戰情室頁面極致美化</td>
+                                    <td class="fn">setupCompleteGoogleSheetsSystem()</td>
+                                    <td class="desc">初始化或重設排版</td>
+                                </tr>
+                                <tr>
+                                    <td>一鍵生成/刷新試算表內建圖表</td>
+                                    <td class="fn">generateDashboardCharts()</td>
+                                    <td class="desc">重繪 Dashboard 圖表</td>
+                                </tr>
+                                <tr>
+                                    <td>執行工時平衡與防呆稽核</td>
+                                    <td class="fn">auditWorkHoursIntegrity()</td>
+                                    <td class="desc">月底關帳前檢核</td>
+                                </tr>
+                                <tr>
+                                    <td>切換新年度 (封存並展算)</td>
+                                    <td class="fn">switchMonthlyPlanYear()</td>
+                                    <td class="desc">跨年切換 2027/2028+</td>
+                                </tr>
+                                <tr>
+                                    <td>檢查 Q4 待補登任務清單</td>
+                                    <td class="fn">checkPendingQ4Tasks()</td>
+                                    <td class="desc">年底清查漏填項目</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>核心常數：MONTHLY_PLAN_CONFIG（版本 v2.8.0-WarRoomMax，預設年度 2026）</span>
+                    <span class="bp-page">02 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 03: DAILY WORK HOURS ENTRY SOP
+                 =================================================== -->
+            <section class="slide slide-blueprint">
+                <header class="bp-header reveal d1">
+                    <span>03 // DAILY ENTRY WORKFLOW</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>1020 × 840 px 獨立填報視窗</span>
+                </header>
+
+                <div class="sec-head reveal d2">
+                    <div class="sec-kicker">ZERO-LATENCY PRELOAD ENGINE</div>
+                    <h2 class="sec-title">每日工時快速填報 <span class="em">四步驟標準作業流程</span></h2>
+                </div>
+
+                <div class="steps-grid reveal d3">
+                    <div class="step-card">
+                        <div class="step-num">01</div>
+                        <div class="step-heading">開啟與批次預載</div>
+                        <p class="step-text">點選【每日工時快速填報】，後端一次讀取 B3:AH368 全年 365/366 天注入前端記憶體，切換日期 0 ms 延遲。</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">02</div>
+                        <div class="step-heading">日曆選日與狀態</div>
+                        <p class="step-text">透過原生互動日曆點選目標日期；若為國定假日或排休，勾選假日註記（寫入 AH 欄為 1），系統自動調整應出勤基準。</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">03</div>
+                        <div class="step-heading">填入任務與工時</div>
+                        <p class="step-text">輸入計劃內容、實際工作內容、工程師與達成率（D~G 欄），並依 A1~D 類別與所屬廠區填入時數（0 值自動轉空值保持版面整潔）。</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">04</div>
+                        <div class="step-heading">儲存與公式防護</div>
+                        <p class="step-text">按下儲存呼叫 saveScheduleDailyRecord()，精準寫入 I~V 及 X~AE 欄，並強制重寫 W 欄公式 =sum(X:AE) 防止覆蓋。</p>
+                    </div>
+                </div>
+
+                <div class="daily-bottom reveal d4">
+                    <div class="bp-card">
+                        <div class="bp-card-title">
+                            <span>D 類專案執行 — 四大廠區現場 / 非現場欄位對照（X 至 AE 欄）</span>
+                            <span class="code-pill">W 欄自動加總</span>
+                        </div>
+                        <div class="site-grid">
+                            <div class="site-box">
+                                <div class="site-code">BOS</div>
+                                <div class="site-cols">X 欄：現場施工<br>Y 欄：非現場規劃</div>
+                            </div>
+                            <div class="site-box">
+                                <div class="site-code">PAG</div>
+                                <div class="site-cols">Z 欄：現場施工<br>AA 欄：非現場規劃</div>
+                            </div>
+                            <div class="site-box">
+                                <div class="site-code">HC</div>
+                                <div class="site-cols">AB 欄：現場施工<br>AC 欄：非現場規劃</div>
+                            </div>
+                            <div class="site-box">
+                                <div class="site-code">ELS</div>
+                                <div class="site-cols">AD 欄：現場施工<br>AE 欄：非現場規劃</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bp-card">
+                        <div class="bp-card-title">
+                            <span>填報防呆關鍵原則</span>
+                            <span class="code-pill amber">SOP 鐵律</span>
+                        </div>
+                        <ul class="rule-list">
+                            <li><strong>單日平衡原則：</strong>正常工作日實填總工時應等於 G 欄法定應出勤（8h）。</li>
+                            <li><strong>禁止手動改 W 欄：</strong>專案總計由儲存程式自動維護公式，勿手動輸入純數字。</li>
+                            <li><strong>時區基準：</strong>日期格式化統一採用 GMT+8（yyyy-MM-dd）。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>後端寫入函式：saveScheduleDailyRecord(payload) · 批次載入：loadAllScheduleRecordsForDialog()</span>
+                    <span class="bp-page">03 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 04: 5 WORK HOUR CATEGORIES & WEIGHTED RATIO
+                 =================================================== -->
+            <section class="slide slide-blueprint">
+                <header class="bp-header reveal d1">
+                    <span>04 // TAXONOMY &amp; RATIO MODEL</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>修正舊版 613.8% 加總漏洞</span>
+                </header>
+
+                <div class="sec-head reveal d2">
+                    <div class="sec-kicker">WORK HOUR CLASSIFICATION</div>
+                    <h2 class="sec-title">五大工時分類結構與 <span class="hi">全年度加權占比公式</span></h2>
+                </div>
+
+                <table class="cat-table reveal d3">
+                    <thead>
+                        <tr>
+                            <th style="width: 220px;">一級分類群組</th>
+                            <th style="width: 480px;">業務範疇與二級代表項目</th>
+                            <th style="width: 240px;">排程明細欄位</th>
+                            <th>Dashboard 彙總來源（MonthlySummary）</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="cat-badge cb-a1">A1. 差勤請假</span></td>
+                            <td>特休、排休、國定彈休、事病假</td>
+                            <td style="font-family: var(--font-mono);">I 欄 (leave)</td>
+                            <td style="font-family: var(--font-mono);">D2（不計入淨產出工時分母）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cat-badge cb-a2">A2. 營運行政</span></td>
+                            <td>部內會議、個人訓練、文件整理(SOP)、資產、其他</td>
+                            <td style="font-family: var(--font-mono);">J ~ N 欄</td>
+                            <td style="font-family: var(--font-mono);">J2 - D2（扣除請假後行政工時）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cat-badge cb-b">B. 現場維護</span></td>
+                            <td>工檢、巡檢保養 (PM)、設備維修、客戶會議</td>
+                            <td style="font-family: var(--font-mono);">O ~ R 欄</td>
+                            <td style="font-family: var(--font-mono);">O2（深冷氣體設備穩定核心）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cat-badge cb-c">C. 技術規劃</span></td>
+                            <td>TR 處理（BOS / PAG / HC / ELS 前期評估）</td>
+                            <td style="font-family: var(--font-mono);">S ~ V 欄</td>
+                            <td style="font-family: var(--font-mono);">T2（前期專案技術評估獨立登錄）</td>
+                        </tr>
+                        <tr>
+                            <td><span class="cat-badge cb-d">D. 專案執行</span></td>
+                            <td>各廠現場施工、RTOR 試車、非現場規劃（BOS/PAG/HC/ELS）</td>
+                            <td style="font-family: var(--font-mono);">X ~ AE 欄（W 總計）</td>
+                            <td style="font-family: var(--font-mono);">AD2（團隊主力交付產出）</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="formula-strip reveal d4">
+                    <div class="bp-card">
+                        <div class="bp-card-title">
+                            <span>總填報工時占比 (%)</span>
+                            <span class="code-pill">含 A1 請假</span>
+                        </div>
+                        <p style="font-size: 18px; color: var(--text-muted); line-height: 1.55;">
+                            以全年度累計填報總時數（C14）為分母進行加權計算，確保五大類別占比總和恆等於 100.0%，徹底解決各月百分比直接相加（613.8%）的統計錯誤。
+                        </p>
+                        <div class="mono-expr">總填報占比 = 各類年度累計工時 (C9..C13) / 總填報工時 ($C$14)</div>
+                    </div>
+
+                    <div class="bp-card">
+                        <div class="bp-card-title">
+                            <span>淨產出工時占比 (%)</span>
+                            <span class="code-pill green">扣除 A1 請假</span>
+                        </div>
+                        <p style="font-size: 18px; color: var(--text-muted); line-height: 1.55;">
+                            評估工程團隊實際投入工作的資源分配比例時，分母扣除 A1 請假時數（$C$9），僅針對 A2、B、C、D 四類計算真實產出比重。
+                        </p>
+                        <div class="mono-expr">淨產出占比 = 各類累計工時 (C10..C13) / ($C$14 - $C$9)</div>
+                    </div>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>色彩規範：A1 玫紅 #F43F5E · A2 天藍 #38BDF8 · B 翡翠綠 #10B981 · C 琥珀 #F59E0B · D 紫 #C084FC</span>
+                    <span class="bp-page">04 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 05: WAR ROOM DASHBOARD & PDF EXPORT
+                 =================================================== -->
+            <section class="slide slide-blueprint">
+                <header class="bp-header reveal d1">
+                    <span>05 // WAR ROOM &amp; REPORTING</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>Chart.js 互動戰情室 + A4 PDF 匯出</span>
+                </header>
+
+                <div class="sec-head reveal d2">
+                    <div class="sec-kicker">EXECUTIVE VISUALIZATION</div>
+                    <h2 class="sec-title">即時戰情室判讀與 <span class="hi">一鍵匯出標準報表</span></h2>
+                </div>
+
+                <div class="kpi-preview-row reveal d3">
+                    <div class="kpi-mini">
+                        <div class="kpi-mini-t">法定應出勤工時</div>
+                        <div class="kpi-mini-c">Summary!C2</div>
+                    </div>
+                    <div class="kpi-mini k2">
+                        <div class="kpi-mini-t">累計填報工時</div>
+                        <div class="kpi-mini-c">Summary!AE2</div>
+                    </div>
+                    <div class="kpi-mini k3">
+                        <div class="kpi-mini-t">淨產出工時 (扣假)</div>
+                        <div class="kpi-mini-c">AE2 - D2</div>
+                    </div>
+                    <div class="kpi-mini k4">
+                        <div class="kpi-mini-t">累計請假時數</div>
+                        <div class="kpi-mini-c">Summary!D2</div>
+                    </div>
+                    <div class="kpi-mini k5">
+                        <div class="kpi-mini-t">工時填報達成率</div>
+                        <div class="kpi-mini-c">AE2 / C2 (%)</div>
+                    </div>
+                </div>
+
+                <div class="warroom-grid reveal d4">
+                    <div class="bp-card">
+                        <div class="bp-card-title">
+                            <span>戰情室雙開啟模式（Web App）</span>
+                            <span class="code-pill">getWarRoomHtml()</span>
+                        </div>
+                        <div class="feature-stack">
+                            <div class="feat-item">
+                                <h4>1. 獨立大視窗模式 — showWarRoomDialog()</h4>
+                                <p>開啟 1250 × 850 px 高科技互動面板，整合 5 大 KPI、Chart.js 堆疊長條圖（D18:H29 1~12 月實際數值）、結構矩陣與底部管理洞察橫幅；支援 html2canvas 畫面截圖下載。</p>
+                            </div>
+                            <div class="feat-item">
+                                <h4>2. 常駐側邊欄模式 — showWarRoomSidebar()</h4>
+                                <p>於試算表右側常駐開啟（420 px 寬度），方便工程師一邊查閱 03_年度排程明細，一邊即時對照累計填報進度。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bp-card">
+                        <div class="bp-card-title">
+                            <span>試算表 BI 美化與 PDF 報表輸出</span>
+                            <span class="code-pill green">A4 橫向無格線</span>
+                        </div>
+                        <div class="feature-stack">
+                            <div class="feat-item">
+                                <h4>3. 原生 BI 排版與圖表 — setupCompleteGoogleSheetsSystem()</h4>
+                                <p>自動套用曜石黑 Banner（#0F172A）、Slate 卡片（#F8FAFC）、表一/表二結構化公式與柔和狀態標籤，並呼叫 generateDashboardCharts() 重建試算表內建圖表。</p>
+                            </div>
+                            <div class="feat-item">
+                                <h4>4. A4 橫向無格線匯出 — exportDashboardSheetAsPdf()</h4>
+                                <p>自動組裝 Google Sheets Export URL（size=a4, portrait=false, scale=4, gridlines=false），鎖定單頁寬度自適應，彈窗一鍵下載即可用於週/月報簡報。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>提示：新年度工時為 0 時，管理洞察橫幅會自動切換為「尚無填報紀錄」提示，不會誤用舊年樣本值</span>
+                    <span class="bp-page">05 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 06: AUDIT & Q4 PENDING CHECK
+                 =================================================== -->
+            <section class="slide slide-blueprint">
+                <header class="bp-header reveal d1">
+                    <span>06 // INTEGRITY AUDIT &amp; QA</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>自動掃描 B3:AG 異常天數</span>
+                </header>
+
+                <div class="sec-head reveal d2">
+                    <div class="sec-kicker">ERROR PREVENTION &amp; COMPLIANCE</div>
+                    <h2 class="sec-title">工時平衡防呆稽核與 <span class="am">Q4 待補登任務查核</span></h2>
+                </div>
+
+                <div class="audit-grid">
+                    <div class="bp-card reveal d3">
+                        <div class="bp-card-title">
+                            <span>工時平衡與防呆稽核</span>
+                            <span class="code-pill rose">auditWorkHoursIntegrity()</span>
+                        </div>
+                        <p style="font-size: 19px; color: var(--text-muted); line-height: 1.6;">
+                            自動定位 F 欄 YTD 列之前的所有排程資料（B3:AG），逐日比對 <strong>法定應出勤（第 7 欄）</strong> 與 <strong>實際總填報（第 31 欄）</strong>，只檢核應出勤 &gt; 0 的工作日，精準揪出漏填或重複填報。
+                        </p>
+                        <div class="terminal-box">
+                            <div class="dim">// 檢核結果輸出範例：</div>
+                            <div class="ok">[PASS] 所有工作日填報工時皆與法定出勤 100% 平衡吻合！</div>
+                            <div class="dim">----------------------------------------</div>
+                            <div class="warn">[WARN] 發現不平衡明細（列出前 10 筆）：</div>
+                            <div>• 2026-04-15：應填 8h，實填 6h (<span class="err">少填 -2h</span>)</div>
+                            <div>• 2026-05-08：應填 8h，實填 10h (<span class="warn">超填 +2h</span>)</div>
+                        </div>
+                    </div>
+
+                    <div class="bp-card reveal d4">
+                        <div class="bp-card-title">
+                            <span>Q4 待補登工時任務檢查</span>
+                            <span class="code-pill amber">checkPendingQ4Tasks()</span>
+                        </div>
+                        <p style="font-size: 19px; color: var(--text-muted); line-height: 1.6;">
+                            針對 Q4（10 至 12 月，自動擷取 YTD 前最後約 92 列）執行掃描：凡是 <strong>已有計劃排程文字（D 欄非空）</strong> 但 <strong>實填總工時為 0</strong> 的工作日，立即彙整清單提醒補登。
+                        </p>
+                        <div class="terminal-box">
+                            <div class="dim">// Q4 漏填偵測輸出範例：</div>
+                            <div class="warn">【Q4 待補登工時查核】</div>
+                            <div>發現共有 N 個工作日有任務排程但尚未登錄工時數值。</div>
+                            <div class="dim">待補登任務範例（最多顯示前 8 筆）：</div>
+                            <div>• 2026-10-14：ATC T6 現場儀表校正與管路點檢...</div>
+                            <div>• 2026-11-03：日月光供氣系統月例行 PM 保養...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>建議操作時機：每月最後一個工作日執行 auditWorkHoursIntegrity()，每週五檢查待補登清單</span>
+                    <span class="bp-page">06 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 07: YEAR SWITCH & ENGINEER CHECKLIST
+                 =================================================== -->
+            <section class="slide slide-blueprint">
+                <header class="bp-header reveal d1">
+                    <span>07 // YEAR ROLLOVER &amp; DAILY CADENCE</span>
+                    <span class="bp-status"><span class="bp-pulse"></span>支援 2026 → 2027 / 2028+ 平閏年自動展算</span>
+                </header>
+
+                <div class="sec-head reveal d2">
+                    <div class="sec-kicker">LIFECYCLE MANAGEMENT</div>
+                    <h2 class="sec-title">跨年度一鍵展算與 <span class="em">工程師日常操作節奏</span></h2>
+                </div>
+
+                <div class="year-flow reveal d3">
+                    <div class="year-step">
+                        <div class="year-step-tag">STEP 01 // ARCHIVE</div>
+                        <h3>封存舊年度明細</h3>
+                        <p>呼叫 switchMonthlyPlanYear() 輸入 4 位數新年份，系統先將現行明細複製備份為 Archive_{YYYY}_Schedule。</p>
+                    </div>
+                    <div class="year-step">
+                        <div class="year-step-tag">STEP 02 // CALENDAR</div>
+                        <h3>平/閏年日曆生成</h3>
+                        <p>自動判斷新年度為 365 或 366 天，重建 B 欄完整日期與星期，並清除舊年任務與工時輸入區。</p>
+                    </div>
+                    <div class="year-step">
+                        <div class="year-step-tag">STEP 03 // REBIND</div>
+                        <h3>公式防護重綁</h3>
+                        <p>完整保留 I~AE 欄橫向加總、G 欄應出勤判斷與 YTD 統計列公式，杜絕手動複製貼上造成的參照錯位。</p>
+                    </div>
+                    <div class="year-step">
+                        <div class="year-step-tag">STEP 04 // SYNC</div>
+                        <h3>全表同步更新</h3>
+                        <p>自動重算 01_每月工時彙總 與 00_年度戰情室 年度標頭（getActivePlanYear_），立即進入新年度作業。</p>
+                    </div>
+                </div>
+
+                <div class="cadence-grid reveal d4">
+                    <div class="cadence-card">
+                        <div class="cadence-freq">DAILY // 每日下班前</div>
+                        <h3>快速填報</h3>
+                        <ul class="rule-list">
+                            <li>開啟「每日工時快速填報」</li>
+                            <li>登錄實際工作內容與各類工時</li>
+                            <li>確認當日合計等於應出勤 8h</li>
+                        </ul>
+                    </div>
+                    <div class="cadence-card">
+                        <div class="cadence-freq">MONTHLY // 每月關帳前</div>
+                        <h3>稽核與匯出</h3>
+                        <ul class="rule-list">
+                            <li>執行「工時平衡與防呆稽核」</li>
+                            <li>開啟即時戰情室檢視 A2/D 占比</li>
+                            <li>匯出 A4 橫向無格線 PDF 報告</li>
+                        </ul>
+                    </div>
+                    <div class="cadence-card">
+                        <div class="cadence-freq">YEARLY // 跨年切換</div>
+                        <h3>封存與展算</h3>
+                        <ul class="rule-list">
+                            <li>執行「檢查 Q4 待補登任務」</li>
+                            <li>執行「切換新年度」封存舊年</li>
+                            <li>確認新年度 Dashboard 標頭同步</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <footer class="bp-footer reveal d5">
+                    <span>系統版本：v2.8.0-WarRoomMax ｜ CTS / Air Liquide Engineering Operations</span>
+                    <span class="bp-page">07 / 07</span>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Navigation Chrome (Outside 1920x1080 Stage) -->
+    <nav class="deck-controls" aria-label="投影片導覽列">
+        <button class="nav-btn" id="prevBtn" type="button">← 上一頁</button>
+        <div class="nav-dots" id="navDots"></div>
+        <span class="nav-counter" id="navCounter">01 / 07</span>
+        <button class="nav-btn" id="nextBtn" type="button">下一頁 →</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.currentSlide = 0;
+                this.stage = document.getElementById('deckStage');
+                this.prevBtn = document.getElementById('prevBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.navDots = document.getElementById('navDots');
+                this.navCounter = document.getElementById('navCounter');
+                this.wheelLock = false;
+
+                this.setupStageScale();
+                this.setupDots();
+                this.setupControls();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupDots() {
+                this.slides.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'nav-dot';
+                    dot.setAttribute('aria-label', `前往第 ${idx + 1} 頁`);
+                    dot.addEventListener('click', () => this.showSlide(idx));
+                    this.navDots.appendChild(dot);
+                });
+            }
+
+            setupControls() {
+                this.prevBtn.addEventListener('click', () => this.showSlide(this.currentSlide - 1));
+                this.nextBtn.addEventListener('click', () => this.showSlide(this.currentSlide + 1));
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (document.body.classList.contains('editing-active') && e.target.isContentEditable) {
+                        return;
+                    }
+                    if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) {
+                        e.preventDefault();
+                        this.showSlide(this.currentSlide + 1);
+                    } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+                        e.preventDefault();
+                        this.showSlide(this.currentSlide - 1);
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) {
+                        startX = e.touches[0].clientX;
+                        startY = e.touches[0].clientY;
+                    }
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    if (e.changedTouches.length !== 1) return;
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+                        if (dx < 0) this.showSlide(this.currentSlide + 1);
+                        else this.showSlide(this.currentSlide - 1);
+                    }
+                }, { passive: true });
+            }
+
+            setupWheelNav() {
+                document.addEventListener('wheel', (e) => {
+                    if (this.wheelLock) return;
+                    if (Math.abs(e.deltaY) < 28) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0) this.showSlide(this.currentSlide + 1);
+                    else this.showSlide(this.currentSlide - 1);
+                    setTimeout(() => { this.wheelLock = false; }, 420);
+                }, { passive: true });
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const isCurrent = i === this.currentSlide;
+                    slide.classList.toggle('active', isCurrent);
+                    slide.classList.toggle('visible', isCurrent);
+                });
+
+                const dots = this.navDots.querySelectorAll('.nav-dot');
+                dots.forEach((dot, i) => dot.classList.toggle('active', i === this.currentSlide));
+
+                const pad = (n) => String(n).padStart(2, '0');
+                this.navCounter.textContent = `${pad(this.currentSlide + 1)} / ${pad(this.slides.length)}`;
+                this.prevBtn.disabled = this.currentSlide === 0;
+                this.nextBtn.disabled = this.currentSlide === this.slides.length - 1;
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR CONTROLLER (POST-DRAFT AFFORDANCE)
+           =========================================== */
+        class InlineSlideEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'monthly_plan_warroom_guide_v280';
+                this.editableSelectors = 'h1, h2, h3, h4, p, .bp-chip, .bp-kpi-val, .sheet-name, .sheet-role, .menu-table td, .step-num, .site-cols, .rule-list li';
+                this.editToggle = document.getElementById('editToggle');
+                this.hotzone = document.querySelector('.edit-hotzone');
+                this.hideTimeout = null;
+
+                this.restoreFromStorage();
+                this.bindEvents();
+            }
+
+            bindEvents() {
+                this.editToggle.addEventListener('click', () => this.toggleEditMode());
+
+                this.hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                    this.editToggle.classList.add('show');
+                });
+                this.hotzone.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editToggle.classList.remove('show');
+                    }, 400);
+                });
+                this.editToggle.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                });
+                this.editToggle.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editToggle.classList.remove('show');
+                    }, 400);
+                });
+                this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable && !e.ctrlKey && !e.metaKey) {
+                        e.preventDefault();
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.saveToStorage();
+                        this.downloadUpdatedHtml();
+                    }
+                });
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('editing-active', this.isActive);
+                this.editToggle.classList.toggle('active', this.isActive);
+                this.editToggle.textContent = this.isActive ? '完成編輯 (E)' : '編輯模式 (E)';
+
+                document.querySelectorAll(this.editableSelectors).forEach((el) => {
+                    el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+                });
+
+                if (!this.isActive) {
+                    this.saveToStorage();
+                }
+            }
+
+            saveToStorage() {
+                const stage = document.getElementById('deckStage');
+                try {
+                    localStorage.setItem(this.storageKey, stage.innerHTML);
+                } catch (err) {}
+            }
+
+            restoreFromStorage() {
+                try {
+                    const saved = localStorage.getItem(this.storageKey);
+                    if (saved) {
+                        document.getElementById('deckStage').innerHTML = saved;
+                    }
+                } catch (err) {}
+            }
+
+            downloadUpdatedHtml() {
+                const clone = document.documentElement.cloneNode(true);
+                clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+                clone.querySelector('body').classList.remove('editing-active');
+                const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'monthly-plan-war-room-guide.html';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        const editor = new InlineSlideEditor();
+        const presentation = new SlidePresentation();
+    </script>
+</body>
+</html>
