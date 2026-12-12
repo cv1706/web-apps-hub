@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工業運轉參數智能檢驗工具 — 現場工程師操作指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* === RESET & VARIABLES === */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --stage-bg: #111111;
+      --slide-bg: #ffffff;
+      --ink-black: #0a0a0a;
+      --ink-muted: #525252;
+      --signal-red: #ff3300;
+      --grid-line: #e6e6e6;
+      --panel-bg: #f6f6f4;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-normal: 0.55s;
+    }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    /* === SWISS MODERN GRID & TYPOGRAPHY === */
+    .swiss-slide {
+      font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+      color: var(--ink-black);
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 160px 160px;
+    }
+
+    .swiss-header {
+      position: absolute;
+      top: 56px;
+      left: 96px;
+      right: 96px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--ink-black);
+      padding-bottom: 20px;
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .swiss-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .swiss-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--signal-red);
+      display: inline-block;
+    }
+
+    .swiss-body {
+      position: absolute;
+      top: 152px;
+      left: 96px;
+      right: 96px;
+      bottom: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .swiss-section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .swiss-num {
+      font-family: 'Archivo', sans-serif;
+      font-size: 64px;
+      font-weight: 900;
+      color: var(--signal-red);
+      line-height: 1;
+    }
+
+    .swiss-h2 {
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink-black);
+    }
+
+    /* === COVER SLIDE (SLIDE 1) === */
+    .swiss-hero-grid {
+      position: absolute;
+      top: 170px;
+      left: 96px;
+      right: 96px;
+      bottom: 104px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 72px;
+    }
+
+    .swiss-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .swiss-kicker {
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--signal-red);
+      letter-spacing: 0.14em;
+      margin-bottom: 20px;
+    }
+
+    .swiss-title {
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 32px 0;
+    }
+
+    .swiss-subtitle {
+      font-size: 30px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      max-width: 960px;
+      font-weight: 600;
+    }
+
+    .swiss-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 3px solid var(--ink-black);
+      padding-top: 28px;
+      gap: 32px;
+    }
+
+    .swiss-metric-num {
+      font-family: 'Archivo', sans-serif;
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--ink-black);
+    }
+
+    .swiss-metric-num span { color: var(--signal-red); }
+
+    .swiss-metric-label {
+      font-size: 20px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+      font-weight: 700;
+    }
+
+    .swiss-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 3px solid var(--ink-black);
+      padding-left: 56px;
+    }
+
+    .swiss-red-block {
+      background: var(--signal-red);
+      color: #ffffff;
+      padding: 36px;
+    }
+
+    .swiss-red-block h3 {
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      margin: 0 0 14px 0;
+    }
+
+    .swiss-red-block p {
+      font-size: 22px;
+      line-height: 1.6;
+      opacity: 0.96;
+    }
+
+    .swiss-steps-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .swiss-step-item {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      border-bottom: 1px solid #d4d4d4;
+      padding-bottom: 12px;
+    }
+
+    .swiss-step-idx {
+      font-family: 'Archivo', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--signal-red);
+    }
+
+    /* === CONTENT LAYOUT COMPONENTS === */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      flex: 1;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 28px;
+      flex: 1;
+    }
+
+    .swiss-card {
+      background: #ffffff;
+      border: 3px solid var(--ink-black);
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .swiss-card.tinted {
+      background: var(--panel-bg);
+    }
+
+    .swiss-card.accent-top {
+      border-top: 10px solid var(--signal-red);
+    }
+
+    .card-kicker {
+      font-family: 'Archivo', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--signal-red);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--ink-black);
+    }
+
+    .card-text {
+      font-size: 23px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .swiss-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .swiss-list li {
+      font-size: 22px;
+      line-height: 1.5;
+      color: var(--ink-black);
+      padding-left: 24px;
+      position: relative;
+      font-weight: 600;
+    }
+
+    .swiss-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 11px;
+      width: 10px;
+      height: 10px;
+      background: var(--signal-red);
+    }
+
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: #ffffff;
+    }
+
+    .swiss-table th,
+    .swiss-table td {
+      border: 2px solid var(--ink-black);
+      padding: 18px 22px;
+      text-align: left;
+      font-size: 21px;
+    }
+
+    .swiss-table th {
+      background: var(--ink-black);
+      color: #ffffff;
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-weight: 800;
+    }
+
+    .swiss-table td strong {
+      color: var(--signal-red);
+    }
+
+    .swiss-banner {
+      background: var(--ink-black);
+      color: #ffffff;
+      padding: 26px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .swiss-banner-label {
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .swiss-banner-label span {
+      color: var(--signal-red);
+      margin-right: 14px;
+    }
+
+    .swiss-banner-sub {
+      font-size: 21px;
+      color: #d4d4d4;
+      font-weight: 600;
+    }
+
+    /* === REVEAL ANIMATIONS === */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity var(--duration-normal) var(--ease-out-expo),
+                  transform var(--duration-normal) var(--ease-out-expo);
+    }
+
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal:nth-child(1) { transition-delay: 0.06s; }
+    .reveal:nth-child(2) { transition-delay: 0.14s; }
+    .reveal:nth-child(3) { transition-delay: 0.22s; }
+    .reveal:nth-child(4) { transition-delay: 0.30s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* === DECK NAVIGATION CHROME (OUTSIDE STAGE) === */
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(10, 10, 10, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Archivo', 'Noto Sans TC', sans-serif;
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+    }
+
+    .deck-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .deck-btn:hover {
+      background: var(--signal-red);
+      border-color: var(--signal-red);
+    }
+
+    .deck-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .deck-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      border: none;
+      padding: 0;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .deck-dot.active {
+      background: var(--signal-red);
+      transform: scale(1.25);
+    }
+
+    .deck-counter {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      min-width: 54px;
+      text-align: center;
+      color: #e5e5e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- === SLIDE 1: COVER === -->
+      <section class="slide active visible swiss-slide">
+        <header class="swiss-header reveal">
+          <div class="swiss-tag"><span class="swiss-dot"></span>INDUSTRIAL OPERATION LOG INSPECTOR</div>
+          <div>PLANT ENGINEERING SOP / 2026</div>
+        </header>
+
+        <div class="swiss-hero-grid">
+          <div class="swiss-left">
+            <div>
+              <div class="swiss-kicker reveal">OFFLINE FIELD HANDBOOK</div>
+              <h1 class="swiss-title reveal">工業運轉參數<br>智能檢驗工具</h1>
+              <p class="swiss-subtitle reveal">從多檔記錄器匯入、跨單位雙軸對齊疊圖到離線 AI 專家診斷，三分鐘完成數十萬筆現場數據健康檢查。</p>
+            </div>
+
+            <div class="swiss-metrics reveal">
+              <div>
+                <div class="swiss-metric-num">300K<span>+</span></div>
+                <div class="swiss-metric-label">秒級資料本地即時渲染</div>
+              </div>
+              <div>
+                <div class="swiss-metric-num">05<span>×</span></div>
+                <div class="swiss-metric-label">圖形分析與 AI 診斷維度</div>
+              </div>
+              <div>
+                <div class="swiss-metric-num">100<span>%</span></div>
+                <div class="swiss-metric-label">純離線運行免資料上傳</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="swiss-right reveal">
+            <div class="swiss-red-block">
+              <h3>現場零門檻啟動</h3>
+              <p>雙擊單一 HTML 離線檔即可開啟，支援直接拖放 ZIP 壓縮包與多檔 Big5/UTF-8 紀錄，自動完成時間軸串接與異常標記。</p>
+            </div>
+
+            <div class="swiss-steps-mini">
+              <div class="swiss-step-item"><span class="swiss-step-idx">01</span><span>匯入 CSV / ZIP 多檔合併</span></div>
+              <div class="swiss-step-item"><span class="swiss-step-idx">02</span><span>3-Sigma 門檻與突波偵測</span></div>
+              <div class="swiss-step-item"><span class="swiss-step-idx">03</span><span>雙 Y 軸同單位對齊疊圖</span></div>
+              <div class="swiss-step-item"><span class="swiss-step-idx">04</span><span>離線規則與 AI 模型判讀</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === SLIDE 2: INGESTION & FORMAT ADAPTATION === -->
+      <section class="slide swiss-slide">
+        <header class="swiss-header reveal">
+          <div class="swiss-tag"><span class="swiss-dot"></span>STEP 01 // DATA INGESTION</div>
+          <div>02 / 06</div>
+        </header>
+
+        <div class="swiss-body">
+          <div class="swiss-section-head reveal">
+            <span class="swiss-num">01</span>
+            <h2 class="swiss-h2">零門檻檔案匯入與格式自動適配</h2>
+          </div>
+
+          <div class="grid-3 reveal">
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">MULTI-FILE &amp; ZIP</div>
+                <h3 class="card-title">多檔與壓縮包直讀</h3>
+                <p class="card-text">突破舊版記錄器單檔 65,536 列上限限制，現場免手動解壓或合併試算表。</p>
+              </div>
+              <ul class="swiss-list">
+                <li>支援直接拖放 `.zip` 壓縮檔（瀏覽器原生離線解壓）</li>
+                <li>支援複選多份 `.csv` / `.txt` 檔案</li>
+                <li>依各檔首筆時間戳記自動排序串接</li>
+              </ul>
+            </div>
+
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">ENCODING &amp; HEADERS</div>
+                <h3 class="card-title">編碼與雙標頭識別</h3>
+                <p class="card-text">無須事前轉檔，自動辨識廠區常見的 SCADA 與 Pen Log 記錄器格式。</p>
+              </div>
+              <ul class="swiss-list">
+                <li>自動偵測 UTF-8 與 Windows Big5（CP950）編碼</li>
+                <li>自動嗅探分號（`;`）與逗號（`,`）分隔符號</li>
+                <li>同時支援單列標準標頭與 3 列式（位號 / 即時 / 單位）標頭</li>
+              </ul>
+            </div>
+
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">DATA HYGIENE</div>
+                <h3 class="card-title">時間正規化與清洗</h3>
+                <p class="card-text">確保 30 萬筆秒級資料在圖表縮放與計算統計時精準不卡頓。</p>
+              </div>
+              <ul class="swiss-list">
+                <li>合併「日期 + 時間」雙欄並轉換中文上午 / 下午為 24 小時制</li>
+                <li>自動剔除列尾多餘空逗號與停機後全空白數據列</li>
+                <li>保留含連字號位號（如 `N2T-P`、`O2M-P`）完整名稱</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="swiss-banner reveal">
+            <div class="swiss-banner-label"><span>TIP</span>操作方式</div>
+            <div class="swiss-banner-sub">開啟單一離線 HTML 後，直接將記錄檔或 ZIP 壓縮包拖入中央虛線區即可開始檢驗。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === SLIDE 3: GROUPING & ANOMALY INSPECTION === -->
+      <section class="slide swiss-slide">
+        <header class="swiss-header reveal">
+          <div class="swiss-tag"><span class="swiss-dot"></span>STEP 02 // MONITORING &amp; ALERTS</div>
+          <div>03 / 06</div>
+        </header>
+
+        <div class="swiss-body">
+          <div class="swiss-section-head reveal">
+            <span class="swiss-num">02</span>
+            <h2 class="swiss-h2">物理量智能分組與偏差快速定位</h2>
+          </div>
+
+          <div class="grid-2 reveal">
+            <div class="swiss-card tinted">
+              <div>
+                <div class="card-kicker">GROUPING &amp; CHIPS</div>
+                <h3 class="card-title">看板分組與圖面連動管理</h3>
+                <ul class="swiss-list">
+                  <li><strong>自動物理量分組</strong>：依單位與位號字首自動劃分為溫度、高壓（bar/Bar）、微壓（mbar）、流量純度、閥位與循環計時看板。</li>
+                  <li><strong>頂部測點開關 Chips</strong>：點擊任一測點標籤即可單獨隱藏或顯示該曲線，與 ECharts 圖例雙向同步。</li>
+                  <li><strong>一鍵異常快篩</strong>：點擊「僅顯示異常組別」，立即隱藏所有零警示看板，排除視覺雜訊。</li>
+                  <li><strong>全圖時間軸同步</strong>：任一看板滾輪縮放或雙擊還原，全部看板即時同步對齊。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="swiss-card">
+              <div>
+                <div class="card-kicker">THRESHOLDS &amp; FOCUS</div>
+                <h3 class="card-title">3-Sigma 智能閾值與事件聚焦</h3>
+                <ul class="swiss-list">
+                  <li><strong>五維度門檻規則</strong>：支援設定高高限（HH）、高限（H）、低限（L）、低低限（LL）與變化率突波（RoC），設定自動記憶於本機。</li>
+                  <li><strong>3-Sigma 一鍵估算</strong>：新機型無基準值時，可依目前實測平均值與標準差自動生成建議上下限。</li>
+                  <li><strong>點擊卡片 ±30 分鐘聚焦</strong>：點選右側異常事件，所有圖表自動縮放至該時間點前後 30 分鐘並標記紅色圖釘與垂直對齊線。</li>
+                  <li><strong>大數據記憶體保護</strong>：單次檢驗上限保護 20,000 筆警報，防止過寬閾值造成瀏覽器卡頓。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="swiss-banner reveal">
+            <div class="swiss-banner-label"><span>EXPORT</span>聚合統計總表</div>
+            <div class="swiss-banner-sub">右側抽屜可開啟「統計總表」，一次檢視各測點超限次數與最嚴重極值，並複製 TSV 貼入 Excel。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === SLIDE 4: INTERVAL MEASURE & FORMULAS === -->
+      <section class="slide swiss-slide">
+        <header class="swiss-header reveal">
+          <div class="swiss-tag"><span class="swiss-dot"></span>STEP 03 // INTERVAL &amp; FORMULAS</div>
+          <div>04 / 06</div>
+        </header>
+
+        <div class="swiss-body">
+          <div class="swiss-section-head reveal">
+            <span class="swiss-num">03</span>
+            <h2 class="swiss-h2">雙軌區間統計標尺與自訂運算指標</h2>
+          </div>
+
+          <div class="grid-2 reveal">
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">DUAL-MODE RULER</div>
+                <h3 class="card-title">時間軸任意區間極值統計</h3>
+                <p class="card-text">於分組看板導航列提供兩種即時統計入口，快速產出區間驗收報表：</p>
+                <ul class="swiss-list">
+                  <li><strong>統計當前視窗</strong>：用滑鼠放大到目標區段後點擊，10 毫秒內計算畫面範圍全測點指標。</li>
+                  <li><strong>拉框量測標尺</strong>：在圖表上橫向拖曳劃定起訖點，全圖同步標示藍色陰影覆蓋帶。</li>
+                  <li><strong>完整統計維度</strong>：輸出時間差、起訖值、淨變化量（Delta）、MAX / MIN 與發生時間、平均值、峰谷差與標準差，支援複製 Excel 與匯出 CSV。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="swiss-card tinted">
+              <div>
+                <div class="card-kicker">ADAPTIVE FORMULAS</div>
+                <h3 class="card-title">實務運算參數（5 組自訂槽位）</h3>
+                <p class="card-text">系統會依載入的設備位號自動匹配對應預設壓差／溫差公式，亦可手動調整加減乘除運算：</p>
+                <table class="swiss-table">
+                  <thead>
+                    <tr>
+                      <th>偵測機型特徵</th>
+                      <th>自動啟用預設指標</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>儲槽與 Mixer</strong></td>
+                      <td>`N2T-P - N2M-P`（N2 管線壓差）、`O2T-P - O2M-P`（O2 管線壓差）</td>
+                    </tr>
+                    <tr>
+                      <td><strong>深冷空分機組</strong></td>
+                      <td>`PT190 - PT144`（前處理壓降）、`PT144 - PT146`（冷箱總壓降）、`TT142 - TT145`（主換熱器溫差）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="swiss-banner reveal">
+            <div class="swiss-banner-label"><span>UI</span>精簡操作列</div>
+            <div class="swiss-banner-sub">區間統計與標尺集中於分組導航列，頂部工具列僅保留 6 項全域核心動作，小螢幕不擁擠。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === SLIDE 5: VISUAL ANALYTICS STUDIO === -->
+      <section class="slide swiss-slide">
+        <header class="swiss-header reveal">
+          <div class="swiss-tag"><span class="swiss-dot"></span>STEP 04 // VISUAL ANALYTICS STUDIO</div>
+          <div>05 / 06</div>
+        </header>
+
+        <div class="swiss-body">
+          <div class="swiss-section-head reveal">
+            <span class="swiss-num">04</span>
+            <h2 class="swiss-h2">進階圖形分析工作台（4 大視覺診斷）</h2>
+          </div>
+
+          <div class="grid-4 reveal">
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">01 // DUAL-Y OVERLAY</div>
+                <h3 class="card-title">雙 Y 軸疊圖與同單位自動對齊</h3>
+                <p class="card-text">自由指定左右軸測點；若兩軸單位相同（如皆為 `Deg_C` 或 `Bar`），預設自動鎖定完全相同的刻度上下限，真實呈現高低落差與平均差值（Δ），亦可切換為獨立自適應刻度。</p>
+              </div>
+            </div>
+
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">02 // XY SCATTER &amp; REGRESSION</div>
+                <h3 class="card-title">雙參數散佈關聯與線性迴歸</h3>
+                <p class="card-text">任選 X 軸與 Y 軸測點繪製散佈分佈（大數據自動等距抽樣維持流暢），並以全量原始數據精確計算皮爾森相關係數 r、判定係數 R² 與線性趨勢線。</p>
+              </div>
+            </div>
+
+            <div class="swiss-card">
+              <div>
+                <div class="card-kicker">03 // HISTOGRAM &amp; BOXPLOT</div>
+                <h3 class="card-title">數值分佈直方圖與箱型圖</h3>
+                <p class="card-text">左側檢視單一測點頻次分佈（支援 20 / 30 / 50 組分箱），右側並列同單位測點五數摘要箱型圖（Min、Q1、Median、Q3、Max），一眼識別雙峰負載與震盪測點。</p>
+              </div>
+            </div>
+
+            <div class="swiss-card">
+              <div>
+                <div class="card-kicker">04 // MOVING AVERAGE &amp; dV/dt</div>
+                <h3 class="card-title">移動均線與一階變化率診斷</h3>
+                <p class="card-text">上圖疊加原始曲線與可調視窗均線（10 / 60 / 300 筆），下圖同步顯示相鄰點變化率 dV 與正負反轉次數，精準捕捉閥位震盪（Hunting）與壓力驟降。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="swiss-banner reveal">
+            <div class="swiss-banner-label"><span>SCOPE &amp; PNG</span>全域 / 視窗切換與匯出</div>
+            <div class="swiss-banner-sub">工作台支援切換「全域完整時間軸」或「目前主圖表縮放視窗」，並可一鍵匯出高清 PNG 圖檔。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === SLIDE 6: AI DIAGNOSTICS & SECURITY === -->
+      <section class="slide swiss-slide">
+        <header class="swiss-header reveal">
+          <div class="swiss-tag"><span class="swiss-dot"></span>STEP 05 // AI DIAGNOSTICS &amp; SECURITY</div>
+          <div>06 / 06</div>
+        </header>
+
+        <div class="swiss-body">
+          <div class="swiss-section-head reveal">
+            <span class="swiss-num">05</span>
+            <h2 class="swiss-h2">雙軌 AI 智能判讀與現場報告產出</h2>
+          </div>
+
+          <div class="grid-3 reveal">
+            <div class="swiss-card tinted">
+              <div>
+                <div class="card-kicker">TIER 1 // 100% OFFLINE</div>
+                <h3 class="card-title">離線專家規則診斷引擎</h3>
+                <p class="card-text">免連網、免金鑰，直接於瀏覽器掃描 4 類工程異常特徵：</p>
+                <ul class="swiss-list">
+                  <li>訊號凍結 / 設備停機連續不變偵測</li>
+                  <li>高頻震盪反轉率（Hunting）預警</li>
+                  <li>超過 2.5 倍標準差之顯著趨勢漂移</li>
+                  <li>儲槽 vs Mixer 管線逆壓差異常偵測</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="swiss-card">
+              <div>
+                <div class="card-kicker">TIER 2 &amp; 3 // LLM BRIDGE</div>
+                <h3 class="card-title">濃縮 Prompt 與 LLM 直連</h3>
+                <p class="card-text">兼顧絕對斷網與內網 AI 主機環境：</p>
+                <ul class="swiss-list">
+                  <li><strong>一鍵複製 Prompt</strong>：將 30 萬筆數據自動壓縮為約 1 KB 工程摘要，貼至任何 AI 工具即可判讀。</li>
+                  <li><strong>地端 Ollama / BYOK API</strong>：支援連線廠內 Ollama 或填入個人 OpenAI / Gemini 金鑰（僅存本機瀏覽器）。</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="swiss-card accent-top">
+              <div>
+                <div class="card-kicker">REPORT &amp; SECURITY</div>
+                <h3 class="card-title">列印歸檔與資安承諾</h3>
+                <p class="card-text">專為工廠高資安規範打造：</p>
+                <ul class="swiss-list">
+                  <li><strong>列印檢驗報告</strong>：內建 `@media print` 樣式，自動隱藏操作列並輸出乾淨 A4 報告。</li>
+                  <li><strong>本地沙盒運算</strong>：所有檔案解析、繪圖與規則診斷 100% 留存本機記憶體，絕不上傳外網伺服器。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="swiss-banner reveal">
+            <div class="swiss-banner-label"><span>READY</span>開始使用</div>
+            <div class="swiss-banner-sub">使用方向鍵 ← → 或點擊下方圓點切換投影片；按 Ctrl + P 可將本操作指南印成紙本手冊。</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- === DECK CONTROLS (OUTSIDE STAGE) === -->
+  <nav class="deck-controls" aria-label="簡報控制列">
+    <button class="deck-btn" id="btnPrev" type="button">上一頁</button>
+    <div class="deck-dots" id="deckDots"></div>
+    <span class="deck-counter" id="deckCounter">01 / 06</span>
+    <button class="deck-btn" id="btnNext" type="button">下一頁</button>
+  </nav>
+
+  <script>
+    /* === SLIDE PRESENTATION CONTROLLER === */
+    class SlidePresentation {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.stage = document.getElementById('deckStage');
+        this.dotsContainer = document.getElementById('deckDots');
+        this.counterEl = document.getElementById('deckCounter');
+        this.currentSlide = 0;
+        this.wheelLock = false;
+        this.touchStartX = null;
+
+        this.setupStageScale();
+        this.buildDots();
+        this.bindControls();
+        this.showSlide(0);
+      }
+
+      setupStageScale() {
+        const updateScale = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        updateScale();
+        window.addEventListener('resize', updateScale);
+      }
+
+      buildDots() {
+        this.slides.forEach((_, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'deck-dot';
+          btn.setAttribute('aria-label', `前往第 ${idx + 1} 頁`);
+          btn.addEventListener('click', () => this.showSlide(idx));
+          this.dotsContainer.appendChild(btn);
+        });
+      }
+
+      bindControls() {
+        document.getElementById('btnPrev').addEventListener('click', () => this.prev());
+        document.getElementById('btnNext').addEventListener('click', () => this.next());
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+            e.preventDefault();
+            this.next();
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+            e.preventDefault();
+            this.prev();
+          } else if (e.key === 'Home') {
+            this.showSlide(0);
+          } else if (e.key === 'End') {
+            this.showSlide(this.slides.length - 1);
+          }
+        });
+
+        window.addEventListener('wheel', (e) => {
+          if (this.wheelLock || Math.abs(e.deltaY) < 20) return;
+          this.wheelLock = true;
+          if (e.deltaY > 0) this.next();
+          else this.prev();
+          setTimeout(() => { this.wheelLock = false; }, 380);
+        }, { passive: true });
+
+        window.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length > 0) {
+            this.touchStartX = e.touches[0].clientX;
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', (e) => {
+          if (this.touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+          const dx = e.changedTouches[0].clientX - this.touchStartX;
+          this.touchStartX = null;
+          if (Math.abs(dx) > 45) {
+            if (dx < 0) this.next();
+            else this.prev();
+          }
+        }, { passive: true });
+      }
+
+      prev() {
+        if (this.currentSlide > 0) this.showSlide(this.currentSlide - 1);
+      }
+
+      next() {
+        if (this.currentSlide < this.slides.length - 1) this.showSlide(this.currentSlide + 1);
+      }
+
+      showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          const isActive = i === this.currentSlide;
+          slide.classList.toggle('active', isActive);
+          slide.classList.toggle('visible', isActive);
+        });
+        const dots = this.dotsContainer.querySelectorAll('.deck-dot');
+        dots.forEach((d, i) => d.classList.toggle('active', i === this.currentSlide));
+        const curStr = String(this.currentSlide + 1).padStart(2, '0');
+        const totStr = String(this.slides.length).padStart(2, '0');
+        this.counterEl.innerText = `${curStr} / ${totStr}`;
+      }
+    }
+
+    new SlidePresentation();
+  </script>
+</body>
+</html>
