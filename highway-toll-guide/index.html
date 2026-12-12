@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自行開車交通費一覽表與費用申報系統 — 工程師操作介紹</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (HIGHWAY TELEMETRY)
+           =========================================== */
+        :root {
+            --stage-bg: #050a0e;
+            --slide-bg: #0b141a;
+            --panel-bg: #112029;
+            --panel-bg-soft: rgba(17, 32, 41, 0.88);
+            --panel-border: #1e3a4a;
+            --highway-green: #00a896;
+            --highway-bright: #10b981;
+            --amber: #f59e0b;
+            --sky: #38bdf8;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --font-display: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+            --font-body: 'Noto Sans TC', 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Noto Sans TC', monospace;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.55s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE block in every presentation.
+           Slides are authored at 1920x1080 and scaled as a whole.
+           =========================================== */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+            transition: opacity 0.35s ease;
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls,
+            .edit-hotzone,
+            .edit-toggle {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           ANIMATIONS (Triggered by .slide.visible)
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .d1 { transition-delay: 0.06s; }
+        .d2 { transition-delay: 0.16s; }
+        .d3 { transition-delay: 0.26s; }
+        .d4 { transition-delay: 0.36s; }
+        .d5 { transition-delay: 0.46s; }
+
+        /* ===========================================
+           SHARED TELEMETRY SLIDE SHELL
+           =========================================== */
+        .telemetry-slide {
+            background:
+                radial-gradient(circle at 82% 22%, rgba(0, 168, 150, 0.14), transparent 44%),
+                radial-gradient(circle at 14% 86%, rgba(245, 158, 11, 0.07), transparent 40%),
+                linear-gradient(180deg, #0b141a 0%, #091116 100%);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            padding: 58px 84px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Subtle highway dashed lane line on right edge */
+        .lane-line {
+            position: absolute;
+            right: 52px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(245, 158, 11, 0.24) 0px,
+                rgba(245, 158, 11, 0.24) 36px,
+                transparent 36px,
+                transparent 72px
+            );
+            pointer-events: none;
+        }
+
+        /* Top HUD Bar */
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .shield-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .freeway-shield {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 2px solid var(--highway-bright);
+            background: rgba(16, 185, 129, 0.12);
+            color: #ecfdf5;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .step-pills {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-pill {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--panel-border);
+            color: var(--text-muted);
+            background: rgba(17, 32, 41, 0.65);
+        }
+
+        .step-pill.current {
+            border-color: var(--highway-bright);
+            background: rgba(16, 185, 129, 0.16);
+            color: #ecfdf5;
+            font-weight: 700;
+        }
+
+        .dept-tag {
+            font-family: var(--font-mono);
+            font-size: 17px;
+            color: var(--amber);
+            letter-spacing: 0.06em;
+            padding: 8px 16px;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.08);
+            border-radius: 6px;
+        }
+
+        /* Footer Bar */
+        .hud-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--panel-border);
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--text-muted);
+            z-index: 2;
+        }
+
+        .hud-footer strong {
+            color: var(--text-main);
+        }
+
+        /* Section Title Block */
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 32px;
+            z-index: 2;
+            padding: 20px 0;
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            color: var(--highway-bright);
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--highway-bright);
+            box-shadow: 0 0 12px var(--highway-bright);
+            flex-shrink: 0;
+        }
+
+        .section-h2 {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .section-h2 .accent {
+            color: var(--highway-bright);
+        }
+
+        .section-h2 .amber {
+            color: var(--amber);
+        }
+
+        .section-lead {
+            font-size: 24px;
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 1200px;
+        }
+
+        /* Reusable Cards & Grids */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 48px;
+            align-items: stretch;
+        }
+
+        .two-col-equal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 44px;
+            align-items: stretch;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            align-items: stretch;
+        }
+
+        .telemetry-card {
+            background: var(--panel-bg-soft);
+            border: 1px solid var(--panel-border);
+            border-radius: 14px;
+            padding: 34px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+        }
+
+        .telemetry-card.accent-top {
+            border-top: 4px solid var(--highway-bright);
+        }
+
+        .telemetry-card.amber-top {
+            border-top: 4px solid var(--amber);
+        }
+
+        .t-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--panel-border);
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        .t-card-head .badge {
+            color: var(--highway-bright);
+            font-weight: 700;
+        }
+
+        .t-card-head .badge.amber {
+            color: var(--amber);
+        }
+
+        .t-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .t-label {
+            font-size: 20px;
+            color: var(--text-muted);
+        }
+
+        .t-val {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--highway-bright);
+        }
+
+        .t-val.amber {
+            color: var(--amber);
+        }
+
+        .t-val.white {
+            color: var(--text-main);
+        }
+
+        /* Step List Items */
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .step-item {
+            display: grid;
+            grid-template-columns: 56px 1fr;
+            gap: 20px;
+            align-items: start;
+            background: rgba(17, 32, 41, 0.65);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .step-num {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: var(--highway-bright);
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-item h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .step-item p {
+            font-size: 19px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        .code-chip {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 17px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--sky);
+            padding: 2px 10px;
+            border-radius: 5px;
+        }
+
+        .btn-chip {
+            display: inline-block;
+            font-family: var(--font-body);
+            font-size: 17px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #ecfdf5;
+            padding: 3px 12px;
+            border-radius: 6px;
+        }
+
+        .btn-chip.amber {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fef3c7;
+        }
+
+        /* ===========================================
+           SLIDE 01: COVER SPECIFICS
+           =========================================== */
+        .cover-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .cover-title {
+            font-weight: 900;
+            font-size: 74px;
+            line-height: 1.18;
+            margin: 18px 0 26px 0;
+            color: #ffffff;
+        }
+
+        .cover-title .highlight {
+            color: var(--highway-bright);
+        }
+
+        .cover-subtitle {
+            font-size: 26px;
+            line-height: 1.65;
+            color: var(--text-muted);
+            margin-bottom: 38px;
+            max-width: 880px;
+        }
+
+        .formula-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-left: 5px solid var(--amber);
+            padding: 18px 26px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 20px;
+            color: var(--text-main);
+        }
+
+        .formula-bar .op {
+            color: var(--amber);
+            font-weight: 700;
+        }
+
+        /* ===========================================
+           SLIDE 05: KPI STRIP & SUMMARY TABLE
+           =========================================== */
+        .kpi-grid-6 {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 18px;
+        }
+
+        .kpi-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 22px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .kpi-box.total {
+            border-left: 5px solid var(--highway-bright);
+            background: rgba(16, 185, 129, 0.12);
+        }
+
+        .kpi-box-label {
+            font-size: 16px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .kpi-box-val {
+            font-family: var(--font-mono);
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .kpi-box.total .kpi-box-val {
+            color: var(--highway-bright);
+        }
+
+        .summary-table-mock {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 19px;
+        }
+
+        .summary-table-mock th {
+            background: rgba(0, 168, 150, 0.2);
+            border: 1px solid var(--panel-border);
+            padding: 16px 14px;
+            color: #ecfdf5;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .summary-table-mock td {
+            border: 1px solid var(--panel-border);
+            padding: 20px 14px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 22px;
+            color: var(--text-main);
+            background: rgba(11, 20, 26, 0.7);
+        }
+
+        .summary-table-mock td.editable-cell {
+            color: var(--amber);
+            font-weight: 700;
+            background: rgba(245, 158, 11, 0.08);
+        }
+
+        .summary-table-mock th.total-col,
+        .summary-table-mock td.total-col {
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--highway-bright);
+            font-weight: 700;
+        }
+
+        /* ===========================================
+           SLIDE 07: CLOSING CTA BAR
+           =========================================== */
+        .cta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            border-radius: 12px;
+            padding: 22px 32px;
+        }
+
+        .cta-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--highway-bright);
+            color: #052e16;
+            font-weight: 900;
+            font-size: 20px;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .cta-link:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ===========================================
+           PRESENTATION CONTROLS (OUTSIDE STAGE)
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(11, 20, 26, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid #1e3a4a;
+            padding: 8px 18px;
+            border-radius: 999px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            font-family: var(--font-mono);
+            color: var(--text-main);
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #1e3a4a;
+            color: var(--text-main);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--highway-bright);
+        }
+
+        .nav-dots {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #334155;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .nav-dot.active {
+            background: var(--highway-bright);
+            transform: scale(1.3);
+        }
+
+        .slide-counter {
+            font-size: 13px;
+            color: var(--text-muted);
+            min-width: 56px;
+            text-align: center;
+        }
+
+        /* ===========================================
+           INLINE EDITING CONTROLS (JS-CONTROLLED HOVER)
+           =========================================== */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10001;
+            background: rgba(17, 32, 41, 0.94);
+            border: 1px solid var(--highway-bright);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-toggle.active {
+            background: var(--highway-bright);
+            color: #052e16;
+            font-weight: 700;
+        }
+
+        [contenteditable="true"] {
+            outline: 2px dashed rgba(245, 158, 11, 0.7);
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Inline Edit Controls -->
+    <div class="edit-hotzone" title="編輯模式 (E)"></div>
+    <button class="edit-toggle" id="editToggle" title="切換文字編輯模式 (E) / Ctrl+S 儲存">編輯模式 (E)</button>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ==========================================
+                 SLIDE 01: COVER & OVERVIEW
+                 ========================================== -->
+            <section class="slide telemetry-slide active visible" aria-label="封面與系統總覽">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="shield-group">
+                        <span class="freeway-shield">國道 1 號</span>
+                        <span class="freeway-shield">國道 3 號</span>
+                        <span class="freeway-shield">國道 5 號</span>
+                    </div>
+                    <div class="dept-tag">COTS · 工程師費用申報 SOP</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="cover-grid">
+                        <div class="reveal d2">
+                            <div class="eyebrow">
+                                <span class="pulse-dot"></span>
+                                <span>FIELD SERVICE EXPENSE WORKFLOW</span>
+                            </div>
+                            <h1 class="cover-title">
+                                自行開車交通費一覽表<br>
+                                <span class="highlight">工程師操作介紹</span>
+                            </h1>
+                            <p class="cover-subtitle">
+                                專為外勤現場工程師設計的費用申報系統：支援月計劃一鍵匯入、國道交流道官方樁號自動計費、標準來回行程快速生成，以及 Google 雲端同步與 A4 橫向核銷列印。
+                            </p>
+                            <div class="formula-bar">
+                                <span>請款總額</span>
+                                <span class="op">=</span>
+                                <span>里程費 (km × 8)</span>
+                                <span class="op">+</span>
+                                <span>國道通行費</span>
+                                <span class="op">+</span>
+                                <span>停車與其他補貼</span>
+                            </div>
+                        </div>
+
+                        <aside class="telemetry-card accent-top reveal d3">
+                            <div class="t-card-head">
+                                <span>SYSTEM PARAMETERS</span>
+                                <span class="badge">READY</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">國道通行費預設倍率</span>
+                                <span class="t-val">1.08 元/km (eTag)</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">法定標準計費倍率</span>
+                                <span class="t-val white">1.20 元/km</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">里程補助單價</span>
+                                <span class="t-val amber">8 元 / km</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">月計劃快速連動</span>
+                                <span class="t-val">現場工時日一鍵勾選</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">雲端與紙本交付</span>
+                                <span class="t-val">Google 試算表 / PDF</span>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>STORAGE: <strong>瀏覽器本機快取 + Google 雲端硬碟雙重保存</strong></span>
+                    <span>EXPORT: <strong>EXCEL TSV · CSV · A4 橫向列印</strong></span>
+                    <span>01 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 02: STEP 1 - HEADER & RATE CONFIG
+                 ========================================== -->
+            <section class="slide telemetry-slide" aria-label="步驟一：表頭與計費參數設定">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="step-pills">
+                        <span class="step-pill current">01 表頭設定</span>
+                        <span class="step-pill">02 月計劃匯入</span>
+                        <span class="step-pill">03 交流道計費</span>
+                        <span class="step-pill">04 彙整試算</span>
+                        <span class="step-pill">05 雲端與匯出</span>
+                    </div>
+                    <div class="dept-tag">STEP 01 · INITIALIZATION</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="reveal d1">
+                        <div class="eyebrow"><span class="pulse-dot"></span><span>BASIC CONFIGURATION</span></div>
+                        <h2 class="section-h2">步驟一：設定 <span class="accent">表頭資訊</span> 與 <span class="amber">計費參數</span></h2>
+                    </div>
+
+                    <div class="two-col">
+                        <div class="step-list reveal d2">
+                            <div class="step-item">
+                                <div class="step-num">01</div>
+                                <div>
+                                    <h3>填寫申報人與請款月份</h3>
+                                    <p>確認姓名、員工編號（如 <span class="code-chip">AL-0004343</span>）、部門代碼（<span class="code-chip">COTS</span>）與申報月份（如 <span class="code-chip">2026/9</span>），系統會自動記憶於瀏覽器本機。</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">02</div>
+                                <div>
+                                    <h3>指定雲端存檔資料夾</h3>
+                                    <p>預設為「交通費請款申報」，支援直接輸入自訂資料夾名稱，或貼入個人 Google 雲端硬碟資料夾連結。</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">03</div>
+                                <div>
+                                    <h3>選擇報表日期顯示格式</h3>
+                                    <p>提供 <span class="code-chip">YYYY/MM/DD</span>、<span class="code-chip">YYYY/M/D</span> 與 <span class="code-chip">YYYY年M月D日</span> 三種格式，切換後即時同步更新下方報表與匯出檔。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <aside class="telemetry-card amber-top reveal d3">
+                            <div class="t-card-head">
+                                <span>RATE & ALLOWANCE SPEC</span>
+                                <span class="badge amber">AUTO CALC</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">eTag 九折費率（預設）</span>
+                                <span class="t-val">1.08 元 / km</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">標準法定費率</span>
+                                <span class="t-val white">1.20 元 / km</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">里程補助單價</span>
+                                <span class="t-val amber">8 元 / km</span>
+                            </div>
+                            <div style="margin-top: 10px; padding: 18px; border-radius: 10px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); font-size: 18px; line-height: 1.6; color: #d1fae5;">
+                                提示：修改「國道通行費計費倍率」或「里程補助單價」後，下方所有已輸入的出差紀錄與總額會立即重新計算，無需重打資料。
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>LOCAL STORAGE KEY: <strong>highway_calc_config</strong></span>
+                    <span>AUTO SAVE: <strong>欄位變更即時寫入</strong></span>
+                    <span>02 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 03: STEP 2 - MONTHLY PLAN IMPORT
+                 ========================================== -->
+            <section class="slide telemetry-slide" aria-label="步驟二：從月計劃表一鍵匯入">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="step-pills">
+                        <span class="step-pill">01 表頭設定</span>
+                        <span class="step-pill current">02 月計劃匯入</span>
+                        <span class="step-pill">03 交流道計費</span>
+                        <span class="step-pill">04 彙整試算</span>
+                        <span class="step-pill">05 雲端與匯出</span>
+                    </div>
+                    <div class="dept-tag">STEP 02 · BATCH IMPORT</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="reveal d1">
+                        <div class="eyebrow"><span class="pulse-dot"></span><span>MONTHLY PLAN INTEGRATION</span></div>
+                        <h2 class="section-h2">步驟二：從 <span class="accent">月計劃表</span> 一鍵批次匯入出差日</h2>
+                        <p class="section-lead">不用逐筆手動重打日期與工作事由，直接讀取個人 Google 月計劃表並篩選現場工時日。</p>
+                    </div>
+
+                    <div class="two-col">
+                        <div class="step-list reveal d2">
+                            <div class="step-item">
+                                <div class="step-num">01</div>
+                                <div>
+                                    <h3>開啟月計劃匯入視窗</h3>
+                                    <p>點擊頂部工具列的 <span class="btn-chip">從月計劃匯入</span> 按鈕，確認目標月份與月計劃 Google 試算表名稱或網址。</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">02</div>
+                                <div>
+                                    <h3>讀取並快速篩選外勤日</h3>
+                                    <p>點擊 <span class="btn-chip">讀取月計劃</span> 後，可使用三大快捷鍵：<span class="code-chip">僅勾選現場工時日</span>、<span class="code-chip">全選有工作內容</span> 或 <span class="code-chip">取消全選</span>。</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">03</div>
+                                <div>
+                                    <h3>確認匯入至申報清單</h3>
+                                    <p>點擊 <span class="btn-chip amber">匯入勾選項目至申報清單</span>，系統自動依日期帶入 B 欄事由，再針對各日補上交流道與總里程即可。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <aside class="telemetry-card accent-top reveal d3">
+                            <div class="t-card-head">
+                                <span>WORKFLOW EFFICIENCY</span>
+                                <span class="badge">GAS SYNC</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">自動帶入欄位</span>
+                                <span class="t-val">Date (A) + Purpose (B)</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">智慧過濾條件</span>
+                                <span class="t-val amber">現場工時 / 實作內容</span>
+                            </div>
+                            <div class="t-row">
+                                <span class="t-label">重複匯入防護</span>
+                                <span class="t-val">清單內可隨時編輯或刪除</span>
+                            </div>
+                            <div style="margin-top: 10px; padding: 18px; border-radius: 10px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); font-size: 18px; line-height: 1.6; color: #fef3c7;">
+                                注意：月計劃跨表讀取與雲端硬碟存檔需在 Google Apps Script (GAS) 線上環境執行；本機離線開啟 HTML 時可使用手動輸入或範例資料測試。
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>TRIGGER: <strong>openMonthlyPlanModal()</strong></span>
+                    <span>TARGET: <strong>自動對應當月出差工作日</strong></span>
+                    <span>03 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 04: STEP 3 - TRIP & HIGHWAY SEGMENTS
+                 ========================================== -->
+            <section class="slide telemetry-slide" aria-label="步驟三：單日出差與國道交流道計費">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="step-pills">
+                        <span class="step-pill">01 表頭設定</span>
+                        <span class="step-pill">02 月計劃匯入</span>
+                        <span class="step-pill current">03 交流道計費</span>
+                        <span class="step-pill">04 彙整試算</span>
+                        <span class="step-pill">05 雲端與匯出</span>
+                    </div>
+                    <div class="dept-tag">STEP 03 · ROUTE & TOLL</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="reveal d1">
+                        <div class="eyebrow"><span class="pulse-dot"></span><span>OFFICIAL MILEAGE MARKERS</span></div>
+                        <h2 class="section-h2">步驟三：單日行程輸入與 <span class="accent">國道交流道</span> 自動計費</h2>
+                    </div>
+
+                    <div class="two-col">
+                        <div class="step-list reveal d2">
+                            <div class="step-item">
+                                <div class="step-num">01</div>
+                                <div>
+                                    <h3>填寫出差基本欄位</h3>
+                                    <p>輸入 <span class="code-chip">A 欄日期</span>、<span class="code-chip">B 欄事由</span>、<span class="code-chip">C 欄總核銷里程 (km)</span>，以及當日停車費與選填備註。</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">02</div>
+                                <div>
+                                    <h3>選取國道與起訖交流道</h3>
+                                    <p>選擇國道 1 號、3 號或 5 號，並指定 <span class="code-chip">From</span> 與 <span class="code-chip">To</span> 交流道，系統依內建官方里程樁號自動計算區間公里數。</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-num">03</div>
+                                <div>
+                                    <h3>加入申報清單</h3>
+                                    <p>按下 <span class="btn-chip">加入申報清單</span> 即寫入報表；若需修改可於清單最右側點擊編輯，資料立即回填編輯區。</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="telemetry-card amber-top reveal d3">
+                            <div class="t-card-head">
+                                <span>ROUTE SHORTCUT TOOLS</span>
+                                <span class="badge amber">3 QUICK ACTIONS</span>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                                <div style="padding: 16px 20px; border-radius: 10px; background: rgba(11, 20, 26, 0.75); border: 1px solid var(--panel-border);">
+                                    <div style="font-weight: 700; font-size: 20px; color: var(--highway-bright); margin-bottom: 4px;">+ 新增途經路段</div>
+                                    <div style="font-size: 18px; color: var(--text-muted);">單日拜訪多間客戶或中途轉接其他國道時，動態增列多筆路段。</div>
+                                </div>
+                                <div style="padding: 16px 20px; border-radius: 10px; background: rgba(11, 20, 26, 0.75); border: 1px solid var(--panel-border);">
+                                    <div style="font-weight: 700; font-size: 20px; color: var(--highway-bright); margin-bottom: 4px;">+ 產生反向返程路段</div>
+                                    <div style="font-size: 18px; color: var(--text-muted);">自動讀取最後一段的起訖交流道，反向生成回程路段。</div>
+                                </div>
+                                <div style="padding: 16px 20px; border-radius: 10px; background: rgba(11, 20, 26, 0.75); border: 1px solid var(--panel-border);">
+                                    <div style="font-weight: 700; font-size: 20px; color: var(--amber); margin-bottom: 4px;">一鍵轉為標準來回（A 往返 B）</div>
+                                    <div style="font-size: 18px; color: var(--text-muted);">當日單純 A 點去 B 點返程，一鍵直接組裝完整去回兩段。</div>
+                                </div>
+                            </div>
+                            <div style="font-family: var(--font-mono); font-size: 17px; color: var(--text-muted); padding-top: 8px; border-top: 1px solid var(--panel-border);">
+                                通行費公式：Math.round( |To_Km - From_Km| × 費率 )
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>HIGHWAY DB: <strong>國道 1 · 3 · 5 號全線交流道樁號</strong></span>
+                    <span>FREE MILES: <strong>單筆紀錄自動彙總至報表</strong></span>
+                    <span>04 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 05: STEP 4 - KPI & SUMMARY OF CLAIMS
+                 ========================================== -->
+            <section class="slide telemetry-slide" aria-label="步驟四：即時 KPI 儀表板與費用加總彙整">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="step-pills">
+                        <span class="step-pill">01 表頭設定</span>
+                        <span class="step-pill">02 月計劃匯入</span>
+                        <span class="step-pill">03 交流道計費</span>
+                        <span class="step-pill current">04 彙整試算</span>
+                        <span class="step-pill">05 雲端與匯出</span>
+                    </div>
+                    <div class="dept-tag">STEP 04 · REALTIME KPI</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="reveal d1">
+                        <div class="eyebrow"><span class="pulse-dot"></span><span>LIVE SUMMARY OF CLAIMS</span></div>
+                        <h2 class="section-h2">步驟四：即時 <span class="accent">KPI 監控</span> 與 <span class="amber">費用加總彙整</span></h2>
+                        <p class="section-lead">所有出差紀錄與額外補貼即時連動計算，送出前一眼核對總里程與請領總額。</p>
+                    </div>
+
+                    <div class="kpi-grid-6 reveal d2">
+                        <div class="kpi-box">
+                            <span class="kpi-box-label">申報總天數 / 筆數</span>
+                            <span class="kpi-box-val">12 天</span>
+                        </div>
+                        <div class="kpi-box">
+                            <span class="kpi-box-label">總核銷里程數 (C 欄)</span>
+                            <span class="kpi-box-val">1,450 km</span>
+                        </div>
+                        <div class="kpi-box">
+                            <span class="kpi-box-label">里程費 (里程 × 8)</span>
+                            <span class="kpi-box-val" style="color: var(--sky);">$ 11,600</span>
+                        </div>
+                        <div class="kpi-box">
+                            <span class="kpi-box-label">交通費 (通行+停車)</span>
+                            <span class="kpi-box-val">$ 1,380</span>
+                        </div>
+                        <div class="kpi-box">
+                            <span class="kpi-box-label">停車費合計</span>
+                            <span class="kpi-box-val">$ 240</span>
+                        </div>
+                        <div class="kpi-box total">
+                            <span class="kpi-box-label">申報請領總額 Total</span>
+                            <span class="kpi-box-val">$ 14,180</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-card reveal d3">
+                        <div class="t-card-head">
+                            <span>費用加總彙整資訊 / SUMMARY OF CLAIMS（報表下方可編輯區）</span>
+                            <span class="badge amber">數值自動千分位格式化</span>
+                        </div>
+                        <table class="summary-table-mock">
+                            <thead>
+                                <tr>
+                                    <th>里程費（里程加總 × 8）</th>
+                                    <th>交通費（國道通行費 + 停車費）</th>
+                                    <th>聚餐費（可填）</th>
+                                    <th>其他費用（可填）</th>
+                                    <th>電話費（預設 1,200）</th>
+                                    <th class="total-col">Total 請款總額</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>11,600</td>
+                                    <td>1,380</td>
+                                    <td class="editable-cell">0</td>
+                                    <td class="editable-cell">0</td>
+                                    <td class="editable-cell">1,200</td>
+                                    <td class="total-col">14,180</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-size: 18px; color: var(--text-muted); margin-top: 4px;">
+                            操作提示：點選「聚餐費」、「其他費用」或「電話費」輸入框時會自動全選數字，輸入完成離開游標即自動儲存至 <span class="code-chip">highway_extra_costs</span> 並更新總額。
+                        </p>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>FORMULA: <strong>里程費 + 通行費 + 停車費 + 聚餐費 + 其他 + 電話費</strong></span>
+                    <span>LOCAL STORAGE: <strong>highway_trip_records · highway_extra_costs</strong></span>
+                    <span>05 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 06: STEP 5 & 6 - CLOUD SYNC & EXPORT
+                 ========================================== -->
+            <section class="slide telemetry-slide" aria-label="步驟五與六：雲端雙向同步與核銷匯出">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="step-pills">
+                        <span class="step-pill">01 表頭設定</span>
+                        <span class="step-pill">02 月計劃匯入</span>
+                        <span class="step-pill">03 交流道計費</span>
+                        <span class="step-pill">04 彙整試算</span>
+                        <span class="step-pill current">05 雲端與匯出</span>
+                    </div>
+                    <div class="dept-tag">STEP 05–06 · SYNC & DELIVER</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="reveal d1">
+                        <div class="eyebrow"><span class="pulse-dot"></span><span>CLOUD BACKUP & FINAL SUBMISSION</span></div>
+                        <h2 class="section-h2">步驟五 &amp; 六：<span class="accent">Google 雲端同步</span> 與 <span class="amber">核銷檔案產出</span></h2>
+                    </div>
+
+                    <div class="two-col-equal">
+                        <div class="telemetry-card accent-top reveal d2">
+                            <div class="t-card-head">
+                                <span>GOOGLE DRIVE 個人雲端雙向同步</span>
+                                <span class="badge">CROSS-DEVICE</span>
+                            </div>
+                            <div class="step-list">
+                                <div class="step-item">
+                                    <div class="step-num">存</div>
+                                    <div>
+                                        <h3>儲存至個人雲端</h3>
+                                        <p>點擊 <span class="btn-chip">儲存至個人雲端</span>，系統自動在指定資料夾建立或覆寫當月專屬 Google 試算表，完成後可直接點擊 <span class="code-chip">開啟試算表</span> 檢視。</p>
+                                    </div>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-num">讀</div>
+                                    <div>
+                                        <h3>跨裝置讀取歷史紀錄</h3>
+                                        <p>更換電腦或平板時，只需輸入相同「申報月份」與「雲端存檔資料夾」，點擊 <span class="btn-chip">讀取雲端紀錄</span> 即可完整還原設定與行程。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="telemetry-card amber-top reveal d3">
+                            <div class="t-card-head">
+                                <span>報表匯出與 A4 橫向列印核銷</span>
+                                <span class="badge amber">PRINT READY</span>
+                            </div>
+                            <div class="step-list">
+                                <div class="step-item">
+                                    <div class="step-num">表</div>
+                                    <div>
+                                        <h3>一鍵複製 Excel / 匯出 CSV</h3>
+                                        <p>支援 <span class="btn-chip">一鍵複製為 Excel 表格</span>（TSV 格式可直接貼上 Excel）與 <span class="btn-chip">匯出 CSV 檔</span> 供離線存檔。</p>
+                                    </div>
+                                </div>
+                                <div class="step-item">
+                                    <div class="step-num">印</div>
+                                    <div>
+                                        <h3>列印 / 另存 PDF 簽核電子檔</h3>
+                                        <p>點擊 <span class="btn-chip amber">列印 / 另存 PDF</span> 自動套用 A4 橫向無溢頁版型，系統會自動隱藏操作按鈕與編輯區，產出乾淨的正式請款單。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>CLOUD API: <strong>google.script.run.saveToPersonalDrive()</strong></span>
+                    <span>PRINT CSS: <strong>@media print 自動隱藏 .no-print</strong></span>
+                    <span>06 / 07</span>
+                </footer>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 07: ENGINEER QUICK REFERENCE & CHECKLIST
+                 ========================================== -->
+            <section class="slide telemetry-slide" aria-label="工程師快查表與送簽檢核清單">
+                <div class="lane-line"></div>
+
+                <header class="hud-header reveal d1">
+                    <div class="shield-group">
+                        <span class="freeway-shield">SOP 快查</span>
+                        <span class="freeway-shield">送簽檢核</span>
+                    </div>
+                    <div class="dept-tag">APPENDIX · QUICK CHECKLIST</div>
+                </header>
+
+                <div class="slide-body">
+                    <div class="reveal d1">
+                        <div class="eyebrow"><span class="pulse-dot"></span><span>FIELD ENGINEER FIELD GUIDE</span></div>
+                        <h2 class="section-h2">實戰快查：<span class="accent">常見情境</span> 與 <span class="amber">送簽前檢核</span></h2>
+                    </div>
+
+                    <div class="three-col reveal d2">
+                        <div class="telemetry-card accent-top">
+                            <div class="t-card-head">
+                                <span>01. 測試與重置操作</span>
+                                <span class="badge">SANDBOX</span>
+                            </div>
+                            <p style="font-size: 19px; line-height: 1.7; color: var(--text-muted);">
+                                首次使用可先點擊 <span class="btn-chip">載入範例資料</span> 觀察報表格式與欄位連動；確認熟悉後點擊 <span class="btn-chip amber">清空資料庫</span> 即可歸零開始正式填報。
+                            </p>
+                        </div>
+
+                        <div class="telemetry-card">
+                            <div class="t-card-head">
+                                <span>02. 本機與雲端差異</span>
+                                <span class="badge">OFFLINE SAFE</span>
+                            </div>
+                            <p style="font-size: 19px; line-height: 1.7; color: var(--text-muted);">
+                                本機直接雙擊開啟 HTML 時，資料存於瀏覽器 <span class="code-chip">localStorage</span>；若需連結個人 Google Drive 與讀取月計劃，請由 GAS 部署網址開啟。
+                            </p>
+                        </div>
+
+                        <div class="telemetry-card amber-top">
+                            <div class="t-card-head">
+                                <span>03. 送簽前 4 項自我檢核</span>
+                                <span class="badge amber">CHECKLIST</span>
+                            </div>
+                            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 18px; color: var(--text-main);">
+                                <li>[1] 確認「申報月份」與「員工編號」正確</li>
+                                <li>[2] 確認每筆出差皆已填入「C 欄總核銷里程」</li>
+                                <li>[3] 確認「電話費（預設 1,200）」與其他補貼金額</li>
+                                <li>[4] 點擊「列印 / 另存 PDF」檢查 A4 橫向無斷頁</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="cta-bar reveal d3">
+                        <div>
+                            <div style="font-size: 22px; font-weight: 700; color: #ffffff; margin-bottom: 4px;">準備好開始本月交通費申報了嗎？</div>
+                            <div style="font-size: 18px; color: var(--text-muted);">提示：在任一頁按鍵盤方向鍵、空白鍵或滑鼠滾輪即可切換簡報；按 E 鍵可開啟文字編輯模式。</div>
+                        </div>
+                        <a href="../highway-toll-calculator/" class="cta-link">開啟交通費申報系統 →</a>
+                    </div>
+                </div>
+
+                <footer class="hud-footer reveal d4">
+                    <span>FILE: <strong>highway-expense-reimbursement/guide.html</strong></span>
+                    <span>APP: <strong>highway-expense-reimbursement/index.html</strong></span>
+                    <span>07 / 07</span>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Bottom Presentation Controls (Outside Stage) -->
+    <nav class="deck-controls" aria-label="簡報導覽控制">
+        <button class="nav-btn" id="prevBtn" aria-label="上一頁">←</button>
+        <div class="nav-dots" id="navDots" role="tablist" aria-label="投影片頁碼"></div>
+        <span class="slide-counter" id="slideCounter">01 / 07</span>
+        <button class="nav-btn" id="nextBtn" aria-label="下一頁">→</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Fixed 1920x1080 stage + keyboard/wheel/touch navigation
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.currentSlide = 0;
+                this.stage = document.getElementById('deckStage');
+                this.counter = document.getElementById('slideCounter');
+                this.dotsContainer = document.getElementById('navDots');
+                this.wheelLock = false;
+                this.touchStartX = 0;
+
+                this.setupStageScale();
+                this.buildDots();
+                this.setupControls();
+                this.setupKeyboardNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            buildDots() {
+                this.slides.forEach((_, idx) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot';
+                    dot.setAttribute('aria-label', `前往第 ${idx + 1} 頁`);
+                    dot.addEventListener('click', () => this.showSlide(idx));
+                    this.dotsContainer.appendChild(dot);
+                });
+            }
+
+            setupControls() {
+                document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+                document.getElementById('nextBtn').addEventListener('click', () => this.next());
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable') === 'true') return;
+                    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) {
+                        e.preventDefault();
+                        this.next();
+                    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock) return;
+                    if (Math.abs(e.deltaY) < 25) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLock = false; }, 450);
+                }, { passive: true });
+            }
+
+            setupTouchNav() {
+                window.addEventListener('touchstart', (e) => {
+                    this.touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+
+                window.addEventListener('touchend', (e) => {
+                    const diff = e.changedTouches[0].screenX - this.touchStartX;
+                    if (Math.abs(diff) > 50) {
+                        if (diff < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            next() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.showSlide(this.currentSlide + 1);
+                }
+            }
+
+            prev() {
+                if (this.currentSlide > 0) {
+                    this.showSlide(this.currentSlide - 1);
+                }
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const isActive = i === this.currentSlide;
+                    slide.classList.toggle('active', isActive);
+                    slide.classList.toggle('visible', isActive);
+                });
+
+                const dots = this.dotsContainer.querySelectorAll('.nav-dot');
+                dots.forEach((dot, i) => dot.classList.toggle('active', i === this.currentSlide));
+
+                const pad = (n) => String(n).padStart(2, '0');
+                this.counter.textContent = `${pad(this.currentSlide + 1)} / ${pad(this.slides.length)}`;
+            }
+        }
+
+        /* ===========================================
+           INLINE TEXT EDITOR (E key or top-left hotzone)
+           Saves edits to localStorage & supports Ctrl+S export
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'highway_guide_slides_edits_v1';
+                this.editableSelectors = 'h1, h2, h3, p, li, .t-label, .t-val, .kpi-box-label, .kpi-box-val, .cover-subtitle';
+                this.editToggle = document.getElementById('editToggle');
+                this.hotzone = document.querySelector('.edit-hotzone');
+                this.hideTimeout = null;
+
+                this.restoreEdits();
+                this.bindHotzone();
+                this.bindShortcuts();
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                this.editToggle.classList.toggle('active', this.isActive);
+                this.editToggle.classList.toggle('show', this.isActive);
+                this.editToggle.textContent = this.isActive ? '完成編輯 (E)' : '編輯模式 (E)';
+
+                document.querySelectorAll(this.editableSelectors).forEach((el) => {
+                    if (this.isActive) {
+                        el.setAttribute('contenteditable', 'true');
+                    } else {
+                        el.removeAttribute('contenteditable');
+                    }
+                });
+
+                if (!this.isActive) {
+                    this.saveEdits();
+                }
+            }
+
+            saveEdits() {
+                const texts = Array.from(document.querySelectorAll(this.editableSelectors)).map((el) => el.innerHTML);
+                localStorage.setItem(this.storageKey, JSON.stringify(texts));
+            }
+
+            restoreEdits() {
+                const raw = localStorage.getItem(this.storageKey);
+                if (!raw) return;
+                try {
+                    const texts = JSON.parse(raw);
+                    const nodes = document.querySelectorAll(this.editableSelectors);
+                    if (Array.isArray(texts) && texts.length === nodes.length) {
+                        nodes.forEach((el, idx) => { el.innerHTML = texts[idx]; });
+                    }
+                } catch (_) {
+                    // Ignore malformed cache
+                }
+            }
+
+            exportUpdatedHtml() {
+                if (this.isActive) this.toggleEditMode();
+                const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'guide.html';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            bindHotzone() {
+                this.editToggle.addEventListener('click', () => this.toggleEditMode());
+                this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                this.hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                    this.editToggle.classList.add('show');
+                });
+                this.hotzone.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editToggle.classList.remove('show');
+                    }, 400);
+                });
+                this.editToggle.addEventListener('mouseenter', () => {
+                    clearTimeout(this.hideTimeout);
+                });
+                this.editToggle.addEventListener('mouseleave', () => {
+                    this.hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editToggle.classList.remove('show');
+                    }, 400);
+                });
+            }
+
+            bindShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') {
+                        e.preventDefault();
+                        this.toggleEditMode();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.saveEdits();
+                        this.exportUpdatedHtml();
+                    }
+                });
+            }
+        }
+
+        new SlidePresentation();
+        new InlineEditor();
+    </script>
+</body>
+</html>
