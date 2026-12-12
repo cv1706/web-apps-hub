@@ -4759,6 +4759,7 @@ License: MIT
         ctrl.innerHTML = `
           <div><span style="color:#38bdf8;font-weight:600;">左 Y 軸：</span><select id="anaDualLeft1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultLeft)}</select></div>
           <div><span style="color:#f59e0b;font-weight:600;">右 Y 軸：</span><select id="anaDualRight1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultRight)}</select></div>
+          <div><span style="color:#a5b4fc;font-weight:600;">Y 軸刻度：</span><select id="anaDualScaleMode" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;"><option value="auto" selected>同單位自動對齊 (推薦)</option><option value="sync">強制對齊同刻度</option><option value="independent">獨立自適應刻度</option></select></div>
         `;
       }
       renderDualYChart(range);
@@ -4768,36 +4769,116 @@ License: MIT
       const range = rangeOpt || getAnalyticsRangeIndices();
       const leftMeta = getMetaByKey(document.getElementById("anaDualLeft1").value);
       const rightMeta = getMetaByKey(document.getElementById("anaDualRight1").value);
+      const scaleMode = document.getElementById("anaDualScaleMode")?.value || "auto";
       const chart = ensureAnalyticsChart();
 
       const times = timeSeriesDates.slice(range.startIdx, range.endIdx + 1);
       const leftData = [];
       const rightData = [];
+      let gMin = Infinity, gMax = -Infinity;
+      let diffSum = 0, diffCount = 0, maxAbsDiff = 0;
+
       for (let i = range.startIdx; i <= range.endIdx; i++) {
-        leftData.push(rawDataset[i][leftMeta.key]);
-        rightData.push(rawDataset[i][rightMeta.key]);
+        const lv = rawDataset[i][leftMeta.key];
+        const rv = rawDataset[i][rightMeta.key];
+        leftData.push(lv);
+        rightData.push(rv);
+
+        const lValid = typeof lv === "number" && !isNaN(lv) && isFinite(lv);
+        const rValid = typeof rv === "number" && !isNaN(rv) && isFinite(rv);
+        if (lValid) {
+          if (lv < gMin) gMin = lv;
+          if (lv > gMax) gMax = lv;
+        }
+        if (rValid) {
+          if (rv < gMin) gMin = rv;
+          if (rv > gMax) gMax = rv;
+        }
+        if (lValid && rValid) {
+          const d = lv - rv;
+          diffSum += d;
+          diffCount++;
+          if (Math.abs(d) > maxAbsDiff) maxAbsDiff = Math.abs(d);
+        }
+      }
+
+      const lUnitNorm = (leftMeta.unit || "").trim().toLowerCase();
+      const rUnitNorm = (rightMeta.unit || "").trim().toLowerCase();
+      const isSameUnit = lUnitNorm !== "" && lUnitNorm !== "-" && lUnitNorm === rUnitNorm;
+      const shouldAlignY = scaleMode === "sync" || (scaleMode === "auto" && isSameUnit);
+
+      let yMinOption = null;
+      let yMaxOption = null;
+      if (shouldAlignY && isFinite(gMin) && isFinite(gMax)) {
+        const span = gMax - gMin;
+        const pad = span > 0 ? span * 0.05 : Math.max(Math.abs(gMin) * 0.05, 1);
+        yMinOption = Number((gMin - pad).toFixed(3));
+        yMaxOption = Number((gMax + pad).toFixed(3));
       }
 
       const strip = document.getElementById("analyticsMetricStrip");
       const corr = computePearsonAndRegression(leftMeta.key, rightMeta.key, range.startIdx, range.endIdx);
+      const alignBadge = shouldAlignY
+        ? `<span style="color:#34d399;font-weight:600;">[已對齊同刻度: ${yMinOption} ~ ${yMaxOption}]</span>`
+        : `<span style="color:#94a3b8;">[雙軸獨立刻度]</span>`;
+      const diffHtml = (isSameUnit && diffCount > 0)
+        ? `<span>平均差 (左-右) = <strong style="color:#f472b6;">${(diffSum / diffCount).toFixed(3)} ${leftMeta.unit}</strong> (最大 |Δ| = ${maxAbsDiff.toFixed(3)})</span>`
+        : "";
+
       strip.style.display = "flex";
       strip.innerHTML = `
         <span>左軸：<strong>${leftMeta.tag}</strong> (${leftMeta.unit})</span>
         <span>右軸：<strong>${rightMeta.tag}</strong> (${rightMeta.unit})</span>
         <span>同步相關係數 r = <strong style="color:#38bdf8;">${corr.r.toFixed(4)}</strong></span>
+        ${diffHtml}
+        ${alignBadge}
       `;
+
+      const yAxisLeft = {
+        type: "value",
+        name: `${leftMeta.tag} (${leftMeta.unit})`,
+        scale: !shouldAlignY,
+        min: shouldAlignY ? yMinOption : undefined,
+        max: shouldAlignY ? yMaxOption : undefined,
+        nameTextStyle: { color: "#38bdf8" },
+        axisLabel: { color: "#38bdf8" },
+        splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } }
+      };
+      const yAxisRight = {
+        type: "value",
+        name: `${rightMeta.tag} (${rightMeta.unit})`,
+        scale: !shouldAlignY,
+        min: shouldAlignY ? yMinOption : undefined,
+        max: shouldAlignY ? yMaxOption : undefined,
+        nameTextStyle: { color: "#f59e0b" },
+        axisLabel: { color: "#f59e0b" },
+        splitLine: { show: false }
+      };
 
       chart.setOption({
         backgroundColor: "transparent",
         animation: false,
-        tooltip: { trigger: "axis", axisPointer: { type: "cross" } },
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "cross" },
+          formatter: function(params) {
+            if (!params || params.length === 0) return "";
+            let html = `<div style="font-family:monospace;font-weight:bold;margin-bottom:4px;color:#38bdf8;">${params[0].axisValue}</div>`;
+            params.forEach(p => {
+              const v = typeof p.value === "number" ? Number(p.value.toFixed(3)) : p.value;
+              html += `<div style="display:flex;justify-content:space-between;gap:14px;font-size:12px;"><span>${p.marker}${p.seriesName}</span><strong style="font-family:monospace;">${v}</strong></div>`;
+            });
+            if (isSameUnit && params.length >= 2 && typeof params[0].value === "number" && typeof params[1].value === "number") {
+              const delta = Number((params[0].value - params[1].value).toFixed(3));
+              html += `<div style="border-top:1px solid rgba(148,163,184,0.25);margin-top:4px;padding-top:4px;display:flex;justify-content:space-between;font-size:12px;color:#f472b6;"><span>差值 (左 - 右)</span><strong style="font-family:monospace;">${delta} ${leftMeta.unit}</strong></div>`;
+            }
+            return html;
+          }
+        },
         legend: { top: 6, textStyle: { color: "#cbd5e1" } },
         grid: { left: "6%", right: "6%", top: "14%", bottom: "16%" },
         xAxis: { type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } },
-        yAxis: [
-          { type: "value", name: `${leftMeta.tag} (${leftMeta.unit})`, scale: true, nameTextStyle: { color: "#38bdf8" }, axisLabel: { color: "#38bdf8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } },
-          { type: "value", name: `${rightMeta.tag} (${rightMeta.unit})`, scale: true, nameTextStyle: { color: "#f59e0b" }, axisLabel: { color: "#f59e0b" }, splitLine: { show: false } }
-        ],
+        yAxis: [yAxisLeft, yAxisRight],
         dataZoom: [
           { type: "inside", xAxisIndex: 0 },
           { type: "slider", xAxisIndex: 0, height: 18, bottom: 6 }
