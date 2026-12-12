@@ -949,6 +949,29 @@ License: MIT
       font-weight: 700;
     }
 
+    @media print {
+      .header-bar,
+      .upload-zone,
+      .group-nav-toolbar,
+      .measure-active-banner,
+      .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .layout-container {
+        grid-template-columns: 1fr !important;
+      }
+      .inspector-panel {
+        position: static !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -965,25 +988,17 @@ License: MIT
       </div>
     </div>
     <div class="action-group">
-      <button class="btn btn-primary" onclick="loadSampleData()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        載入實測範例數據
-      </button>
       <button class="btn" onclick="openThresholdModal()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         設定參數警示閾值
       </button>
-      <button class="btn btn-primary" onclick="calcCurrentViewportInterval()" title="立即統計目前螢幕可見時間範圍內的時間差、MAX、MIN、AVG" style="background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M6 8v8M18 8v8M10 10v4M14 10v4"/></svg>
-        統計當前視窗
-      </button>
-      <button class="btn" id="btnIntervalMeasure" onclick="toggleIntervalMeasureMode()" title="啟用圖面滑鼠橫向拉框量測標尺">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-        拉框量測標尺
-      </button>
       <button class="btn" onclick="openFormulaModal()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
         實務運算參數 (5組)
+      </button>
+      <button class="btn btn-primary" onclick="openAnalyticsModal()" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #818cf8;" title="跨單位雙軸疊圖、散佈迴歸、分佈直方圖、變化率診斷與 AI 智能判讀">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+        進階圖形分析 &amp; AI 判讀
       </button>
       <button class="btn" onclick="resetAllChartsZoom()" title="將所有圖表之時間軸縮放還原至 100% 全域範圍">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -1002,9 +1017,9 @@ License: MIT
 
   <!-- File Upload Area -->
   <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-    <input type="file" id="fileInput" accept=".csv,.txt" style="display: none;" onchange="handleFileSelect(event)">
-    <div class="upload-zone-title">拖放任何機型的運轉紀錄 CSV 檔案至此，或點擊選取</div>
-    <div class="upload-zone-desc">自動支援分號 (;) 與逗號 (,) 分隔符號 • 自動辨識儀表位號、單位與時間序列 • 廠區本地解析免上傳</div>
+    <input type="file" id="fileInput" accept=".csv,.txt,.zip" multiple style="display: none;" onchange="handleFileSelect(event)">
+    <div class="upload-zone-title">拖放任何機型的運轉紀錄 CSV 或 ZIP 壓縮檔至此，或點擊選取（支援多檔合併）</div>
+    <div class="upload-zone-desc">自動支援 UTF-8 / Big5(CP950) 編碼、分號 (;) 與逗號 (,) 分隔符號、3 列式記錄器標頭與多檔時間軸串接 • 廠區本地解析免上傳</div>
   </div>
 
   <!-- Summary Metadata Grid -->
@@ -1396,6 +1411,97 @@ License: MIT
     </div>
   </div>
 
+  <!-- Modal for Visual Analytics & AI Diagnostics Studio -->
+  <div class="modal-backdrop" id="analyticsModal" style="display: none;">
+    <div class="modal-box" style="max-width: 1220px; width: 96%; max-height: 92vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+          <div class="modal-title">進階圖形分析與 AI 智能判讀工作台</div>
+          <span id="analyticsRangeBadge" style="font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; background: rgba(99, 102, 241, 0.18); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35);">全域資料</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <select id="analyticsScopeSelect" onchange="refreshActiveAnalyticsTab()" style="background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border-color); color: #e2e8f0; padding: 4px 10px; border-radius: 4px; font-size: 0.78rem;">
+            <option value="ALL">分析範圍：全域完整時間軸</option>
+            <option value="VIEWPORT">分析範圍：目前主圖表縮放視窗</option>
+          </select>
+          <button class="btn" onclick="exportAnalyticsPNG()" id="btnExportAnalyticsPNG" style="padding: 4px 10px; font-size: 0.78rem;">匯出高清 PNG</button>
+          <button class="modal-close" onclick="closeAnalyticsModal()">&times;</button>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div style="display: flex; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.6); flex-wrap: wrap;">
+        <button class="filter-chip active" data-atab="dualY" onclick="switchAnalyticsTab('dualY', this)">1. 雙 Y 軸跨單位疊圖</button>
+        <button class="filter-chip" data-atab="scatter" onclick="switchAnalyticsTab('scatter', this)">2. XY 散佈關聯與迴歸</button>
+        <button class="filter-chip" data-atab="dist" onclick="switchAnalyticsTab('dist', this)">3. 分佈直方圖與箱型圖</button>
+        <button class="filter-chip" data-atab="roc" onclick="switchAnalyticsTab('roc', this)">4. 移動均線與變化率 (dV/dt)</button>
+        <button class="filter-chip" data-atab="ai" onclick="switchAnalyticsTab('ai', this)" style="border-color: rgba(129, 140, 248, 0.5); color: #c7d2fe;">5. AI 專家診斷與模型判讀</button>
+      </div>
+
+      <div class="modal-body" style="padding: 16px 20px; overflow-y: auto; flex: 1;">
+        <!-- Controls Bar for Chart Tabs -->
+        <div id="analyticsChartControls" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.8rem;">
+          <!-- Dynamic Controls -->
+        </div>
+
+        <!-- KPI / Summary Strip for Chart Tabs -->
+        <div id="analyticsMetricStrip" style="display: none; flex-wrap: wrap; gap: 14px; align-items: center; background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;"></div>
+
+        <!-- ECharts Canvas -->
+        <div id="analyticsChartBox" style="width: 100%; height: 430px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(15, 23, 42, 0.45);"></div>
+
+        <!-- AI Diagnostics Panel (Tab 5) -->
+        <div id="analyticsAIPanel" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+            <div style="font-size: 0.85rem; color: #cbd5e1;">
+              雙軌智能診斷：左側為 <strong style="color: #34d399;">100% 離線專家規則引擎</strong>（即時掃描壓差、震盪、漂移與凍結訊號）；右側支援 <strong style="color: #a5b4fc;">濃縮 Prompt 複製</strong> 與 <strong style="color: #38bdf8;">地端 Ollama / 雲端 LLM API</strong> 深度判讀。
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn" onclick="copyAISummaryPrompt()" title="將濃縮後的工程特徵摘要複製到剪貼簿，可貼至任何 AI 對話視窗">複製 AI 判讀 Prompt</button>
+              <button class="btn btn-primary" onclick="runLLMDiagnostics()" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border-color: #818cf8;">執行 LLM 深度判讀</button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <!-- Left: Offline Expert Rules -->
+            <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px;">
+              <div style="font-weight: 700; font-size: 0.9rem; color: #34d399; margin-bottom: 10px; display: flex; justify-content: space-between;">
+                <span>離線專家規則診斷報告</span>
+                <span id="aiOfflineBadge" style="font-size: 0.72rem; color: #94a3b8; font-weight: 400;"></span>
+              </div>
+              <div id="aiOfflineFindings" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- Right: LLM Config & Output -->
+            <div style="background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+              <div style="font-weight: 700; font-size: 0.9rem; color: #a5b4fc;">LLM 模型連線設定（選配，設定僅存本機）</div>
+              <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 0.78rem;">
+                <label style="color: #94a3b8;">連線模式</label>
+                <select id="llmProviderSelect" onchange="onLLMProviderChange()" style="background: #0f172a; border: 1px solid var(--border-color); color: #e2e8f0; padding: 5px 8px; border-radius: 4px;">
+                  <option value="ollama">地端 / 內網 Ollama (免金鑰)</option>
+                  <option value="openai">OpenAI 相容端點 (BYOK)</option>
+                  <option value="gemini">Google Gemini API (BYOK)</option>
+                </select>
+                <label style="color: #94a3b8;">API 端點 URL</label>
+                <input type="text" id="llmEndpointInput" placeholder="http://localhost:11434/api/chat" style="background: #0f172a; border: 1px solid var(--border-color); color: #e2e8f0; padding: 5px 8px; border-radius: 4px;">
+                <label style="color: #94a3b8;">模型名稱</label>
+                <input type="text" id="llmModelInput" placeholder="qwen2.5:14b / gpt-4o-mini / gemini-2.5-flash" style="background: #0f172a; border: 1px solid var(--border-color); color: #e2e8f0; padding: 5px 8px; border-radius: 4px;">
+                <label style="color: #94a3b8;">API Key (選填)</label>
+                <input type="password" id="llmApiKeyInput" placeholder="Ollama 可留白；雲端模式請輸入個人金鑰" style="background: #0f172a; border: 1px solid var(--border-color); color: #e2e8f0; padding: 5px 8px; border-radius: 4px;">
+              </div>
+              <div id="llmOutputBox" style="background: rgba(2, 6, 23, 0.75); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px; font-size: 0.8rem; line-height: 1.55; color: #e2e8f0; min-height: 180px; max-height: 220px; overflow-y: auto; white-space: pre-wrap;">尚未執行 LLM 深度判讀。您可先檢視左側離線專家診斷結果，或點擊「複製 AI 判讀 Prompt」貼至外部 AI 工具，或設定地端 Ollama 後點擊「執行 LLM 深度判讀」。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display: flex; justify-content: flex-end; align-items: center;">
+        <button class="btn btn-primary" onclick="closeAnalyticsModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Chinese Tag Dictionary from Field Engineering Documentation
     const TAG_CHINESE_DICT = {
@@ -1412,6 +1518,12 @@ License: MIT
       "LT164": "桶槽液位",
       "LT164_VAL": "桶槽液位",
       "LT_N2_PCT_1": "儲槽液位百分比",
+      "N2M-P": "Mixer N2 入口壓力",
+      "N2T-%": "N2儲槽液位",
+      "N2T-P": "N2儲槽壓力",
+      "O2M-P": "Mixer O2 入口壓力",
+      "O2T-%": "O2儲槽液位",
+      "O2T-P": "O2儲槽壓力",
       "LV133": "K01液位控制閥",
       "LV133_VAL": "K01液位控制閥",
       "LV136": "E02液位控制閥",
@@ -1499,13 +1611,13 @@ License: MIT
         id: "PRESS_HIGH",
         name: "高壓與管網壓力 (High Pressure - bar)",
         desc: "管網輸出壓力、主機排氣壓力 (bar)",
-        match: (meta) => !meta.isCalculated && (meta.unit === "bar" || (meta.tag.startsWith("PT") && meta.unit === "bar"))
+        match: (meta) => !meta.isCalculated && ((meta.unit || "").toLowerCase() === "bar" || (meta.tag.startsWith("PT") && (meta.unit || "").toLowerCase() === "bar"))
       },
       {
         id: "PRESS_LOW",
         name: "微壓與塔壓參數 (Low/Differential Pressure - mbar)",
         desc: "分餾塔頂壓、回流微壓、過濾器壓差 (mbar)",
-        match: (meta) => !meta.isCalculated && (meta.unit === "mbar" || (meta.tag.startsWith("PT") && meta.unit === "mbar"))
+        match: (meta) => !meta.isCalculated && ((meta.unit || "").toLowerCase() === "mbar" || (meta.tag.startsWith("PT") && (meta.unit || "").toLowerCase() === "mbar"))
       },
       {
         id: "FLOW_PURITY",
@@ -1560,64 +1672,335 @@ License: MIT
       e.preventDefault();
       dropZone.classList.remove("dragover");
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        parseCSVFile(e.dataTransfer.files[0]);
+        handleFiles(e.dataTransfer.files);
       }
     });
 
     function handleFileSelect(event) {
       if (event.target.files && event.target.files.length > 0) {
-        parseCSVFile(event.target.files[0]);
+        handleFiles(event.target.files);
       }
     }
 
-    // Load Local Sample Data
-    function loadSampleData() {
-      fetch("sample_data.csv")
-        .then(res => {
-          if (!res.ok) throw new Error("無法讀取本機 sample_data.csv");
-          return res.text();
-        })
-        .then(csvText => {
-          parseCSVContent(csvText, "sample_data.csv");
-        })
-        .catch(err => {
-          alert("提示：由於瀏覽器以本機檔案模式 (file://) 開啟時的安全跨域限制，無法以非同步指令直接讀取磁碟。\n\n請直接點擊中央拖放區，選取本資料夾內的「sample_data.csv」或您要檢查的任何 CSV 運轉紀錄檔！");
+    // Decode ArrayBuffer with UTF-8 first, fallback to Big5 (CP950)
+    function decodeTextAuto(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch (e) {
+        try {
+          return new TextDecoder("big5").decode(bytes);
+        } catch (e2) {
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+      }
+    }
+
+    // Lightweight offline ZIP extractor using browser-native DecompressionStream
+    async function extractCsvEntriesFromZip(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+
+      // Locate End of Central Directory (EOCD) signature 0x06054b50
+      let eocdOffset = -1;
+      const minOffset = Math.max(0, bytes.length - 65557);
+      for (let i = bytes.length - 22; i >= minOffset; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) {
+        throw new Error("無法辨識 ZIP 壓縮檔結構（找不到 EOCD 標記）");
+      }
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      const cdOffset = view.getUint32(eocdOffset + 16, true);
+      const entries = [];
+      let ptr = cdOffset;
+
+      for (let idx = 0; idx < totalEntries; idx++) {
+        if (ptr + 46 > bytes.length || view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localHeaderOffset = view.getUint32(ptr + 42, true);
+
+        const nameBytes = bytes.subarray(ptr + 46, ptr + 46 + nameLen);
+        const entryName = decodeTextAuto(nameBytes);
+        ptr += 46 + nameLen + extraLen + commentLen;
+
+        if (!/\.(csv|txt)$/i.test(entryName) || entryName.endsWith("/")) continue;
+        if (view.getUint32(localHeaderOffset, true) !== 0x04034b50) continue;
+
+        const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+        const compressed = bytes.subarray(dataStart, dataStart + compSize);
+
+        let rawBytes;
+        if (method === 0) {
+          rawBytes = compressed;
+        } else if (method === 8) {
+          if (typeof DecompressionStream === "undefined") {
+            throw new Error("目前瀏覽器不支援內建 DEFLATE 解壓縮，請先解壓縮後再選取 CSV 檔案。");
+          }
+          const ds = new DecompressionStream("deflate-raw");
+          const stream = new Blob([compressed]).stream().pipeThrough(ds);
+          const decompressedBuf = await new Response(stream).arrayBuffer();
+          rawBytes = new Uint8Array(decompressedBuf);
+        } else {
+          continue;
+        }
+
+        entries.push({
+          name: entryName.split("/").pop(),
+          text: decodeTextAuto(rawBytes)
         });
+      }
+      return entries;
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      try {
+        const csvEntries = [];
+        for (const file of files) {
+          const buf = await file.arrayBuffer();
+          if (/\.zip$/i.test(file.name)) {
+            const extracted = await extractCsvEntriesFromZip(buf);
+            csvEntries.push(...extracted);
+          } else {
+            csvEntries.push({
+              name: file.name,
+              text: decodeTextAuto(buf)
+            });
+          }
+        }
+
+        if (csvEntries.length === 0) {
+          alert("選取的檔案或壓縮包內找不到可解析的 CSV / TXT 記錄檔！");
+          return;
+        }
+
+        if (csvEntries.length === 1) {
+          parseCSVContent(csvEntries[0].text, csvEntries[0].name);
+        } else {
+          const label = files.length === 1 && /\.zip$/i.test(files[0].name)
+            ? `${files[0].name} (${csvEntries.length} 檔合併)`
+            : `${csvEntries[0].name} 等 ${csvEntries.length} 檔合併`;
+          parseMultipleCSVContents(csvEntries, label);
+        }
+      } catch (err) {
+        alert("檔案讀取或解壓縮失敗: " + err.message);
+      }
     }
 
     function parseCSVFile(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        parseCSVContent(e.target.result, file.name);
-      };
-      reader.readAsText(file, "UTF-8");
+      handleFiles([file]);
     }
 
-    // Core CSV Content Parser
-    function parseCSVContent(csvString, fileName) {
-      // Auto-detect delimiter: check semicolon count vs comma count in first 2 lines
-      const firstLine = csvString.slice(0, 1000).split(/\r\n|\n/)[0];
+    // Normalize "2026/2/8" + "上午 06:01:41" (or "下午 12:38:20") -> "2026-02-08 06:01:41"
+    function normalizePenTimestamp(dateStr, timeStr) {
+      const d = (dateStr || "").trim().replace(/\./g, "/");
+      const t = (timeStr || "").trim();
+      const dParts = d.split(/[\/\-]/);
+      if (dParts.length !== 3) return `${d} ${t}`.trim();
+
+      const yyyy = dParts[0].padStart(4, "0");
+      const mm = dParts[1].padStart(2, "0");
+      const dd = dParts[2].padStart(2, "0");
+
+      const m = t.match(/^(上午|下午|AM|PM)?\s*(\d{1,2}):(\d{1,2}):(\d{1,2})$/i);
+      if (!m) return `${yyyy}-${mm}-${dd} ${t}`.trim();
+
+      const meridiem = (m[1] || "").toUpperCase();
+      let hh = parseInt(m[2], 10);
+      const min = m[3].padStart(2, "0");
+      const sec = m[4].padStart(2, "0");
+
+      if ((meridiem === "下午" || meridiem === "PM") && hh < 12) {
+        hh += 12;
+      } else if ((meridiem === "上午" || meridiem === "AM") && hh === 12) {
+        hh = 0;
+      }
+
+      return `${yyyy}-${mm}-${dd} ${String(hh).padStart(2, "0")}:${min}:${sec}`;
+    }
+
+    // Parse a single CSV string (supports both standard 1-row header and 3-row Pen Log header)
+    function parseSingleCSVText(csvString) {
+      const firstLines = csvString.slice(0, 2000).split(/\r\n|\n/).filter(l => l.trim() !== "");
+      const firstLine = firstLines[0] || "";
       const semicolonCount = (firstLine.match(/;/g) || []).length;
       const commaCount = (firstLine.match(/,/g) || []).length;
       const delimiter = semicolonCount >= commaCount ? ";" : ",";
 
-      Papa.parse(csvString, {
+      // Detect 3-row Pen Log format:
+      // Row 0: 日期,時間,Tag1,Tag2,...
+      // Row 1: ,,即時,即時,...
+      // Row 2: ,,Bar,%,...
+      if (firstLines.length >= 4) {
+        const preview = Papa.parse(firstLines.slice(0, 4).join("\n"), {
+          delimiter: delimiter,
+          header: false,
+          skipEmptyLines: true
+        });
+        const pRows = preview.data || [];
+        if (
+          pRows.length >= 3 &&
+          pRows[0].length >= 3 &&
+          /^(日期|date)$/i.test((pRows[0][0] || "").trim()) &&
+          /^(時間|time)$/i.test((pRows[0][1] || "").trim()) &&
+          (pRows[1][0] || "").trim() === "" &&
+          (pRows[1][1] || "").trim() === "" &&
+          (pRows[2][0] || "").trim() === "" &&
+          (pRows[2][1] || "").trim() === ""
+        ) {
+          const parsed = Papa.parse(csvString, {
+            delimiter: delimiter,
+            header: false,
+            dynamicTyping: false,
+            skipEmptyLines: true
+          });
+          const rows = parsed.data || [];
+          if (rows.length <= 3) return [];
+
+          const tagRow = rows[0];
+          const unitRow = rows[2];
+          const colDefs = [];
+          for (let c = 2; c < tagRow.length; c++) {
+            const rawTag = (tagRow[c] || "").replace(/^\uFEFF/, "").trim();
+            if (!rawTag) continue; // Drop trailing empty comma column
+            const rawUnit = (unitRow[c] || "").trim();
+            const colKey = rawUnit ? `${rawTag} (${rawUnit})` : rawTag;
+            colDefs.push({ idx: c, key: colKey });
+          }
+
+          const out = [];
+          for (let r = 3; r < rows.length; r++) {
+            const row = rows[r];
+            if (!row || row.length < 2) continue;
+            const ts = normalizePenTimestamp(row[0], row[1]);
+            if (!ts) continue;
+
+            const obj = { "時間": ts };
+            let hasValidNumeric = false;
+            for (let k = 0; k < colDefs.length; k++) {
+              const def = colDefs[k];
+              const rawCell = row[def.idx];
+              const trimmed = rawCell !== undefined && rawCell !== null ? String(rawCell).trim() : "";
+              if (trimmed === "") {
+                obj[def.key] = null;
+              } else {
+                const num = Number(trimmed);
+                if (!isNaN(num) && isFinite(num)) {
+                  obj[def.key] = num;
+                  hasValidNumeric = true;
+                } else {
+                  obj[def.key] = null;
+                }
+              }
+            }
+            if (hasValidNumeric) {
+              out.push(obj);
+            }
+          }
+          return out;
+        }
+      }
+
+      // Standard single-row header CSV
+      const stdParsed = Papa.parse(csvString, {
         delimiter: delimiter,
         header: true,
         dynamicTyping: true,
         skipEmptyLines: true,
-        transformHeader: (h) => h.replace(/^\uFEFF/, "").replace(/^"|"$/g, "").trim(),
-        complete: function(results) {
-          if (!results.data || results.data.length === 0) {
-            alert("CSV 內容為空或無法解析！");
-            return;
-          }
-          processParsedData(results.data, fileName);
-        },
-        error: function(err) {
-          alert("CSV 解析失敗: " + err.message);
-        }
+        transformHeader: (h) => h.replace(/^\uFEFF/, "").replace(/^"|"$/g, "").trim()
       });
+      return stdParsed.data || [];
+    }
+
+    // Core Single CSV Content Parser
+    function parseCSVContent(csvString, fileName) {
+      try {
+        const data = parseSingleCSVText(csvString);
+        if (!data || data.length === 0) {
+          alert("CSV 內容為空或無法解析！");
+          return;
+        }
+        processParsedData(data, fileName);
+      } catch (err) {
+        alert("CSV 解析失敗: " + err.message);
+      }
+    }
+
+    // Multi-file CSV Parser & Chronological Merger
+    function parseMultipleCSVContents(entries, displayName) {
+      try {
+        const parsedChunks = [];
+        for (const entry of entries) {
+          const rows = parseSingleCSVText(entry.text);
+          if (!rows || rows.length === 0) continue;
+          const headers = Object.keys(rows[0]);
+          const timeKey = headers.find(h => /date|time|時間/i.test(h)) || headers[0];
+          const firstTimeStr = String(rows[0][timeKey] || "");
+          const firstMs = new Date(firstTimeStr.replace(" ", "T")).getTime();
+          parsedChunks.push({
+            name: entry.name,
+            rows: rows,
+            sortMs: isNaN(firstMs) ? Number.MAX_SAFE_INTEGER : firstMs
+          });
+        }
+
+        if (parsedChunks.length === 0) {
+          alert("所有選取的檔案皆無有效數據列！");
+          return;
+        }
+
+        parsedChunks.sort((a, b) => {
+          if (a.sortMs !== b.sortMs) return a.sortMs - b.sortMs;
+          return a.name.localeCompare(b.name);
+        });
+
+        const merged = [];
+        for (const chunk of parsedChunks) {
+          for (let i = 0; i < chunk.rows.length; i++) {
+            merged.push(chunk.rows[i]);
+          }
+        }
+        processParsedData(merged, displayName);
+      } catch (err) {
+        alert("多檔合併解析失敗: " + err.message);
+      }
+    }
+
+    // Single-pass array statistics helper (prevents V8 stack overflow on 300k+ points)
+    function calcArrayStats(values) {
+      if (!values || values.length === 0) {
+        return { min: 0, max: 0, mean: 0, std: 0 };
+      }
+      let min = Infinity;
+      let max = -Infinity;
+      let sum = 0;
+      const n = values.length;
+      for (let i = 0; i < n; i++) {
+        const v = values[i];
+        if (v < min) min = v;
+        if (v > max) max = v;
+        sum += v;
+      }
+      const mean = sum / n;
+      let sqDiffSum = 0;
+      for (let i = 0; i < n; i++) {
+        const d = values[i] - mean;
+        sqDiffSum += d * d;
+      }
+      return { min, max, mean, std: Math.sqrt(sqDiffSum / n) };
     }
 
     // Process Parsed Dataset
@@ -1631,7 +2014,7 @@ License: MIT
 
       // 2. Extract Metadata for each numeric column
       parameterMetadata = [];
-      const headerRegex = /^(?:(.*?)\s*-\s*)?(?:\[RAW\])?\s*([^(]+?)(?:\s*\((.*?)\))?$/;
+      const headerRegex = /^(?:(.*?)\s+-\s+)?(?:\[RAW\])?\s*([^(]+?)(?:\s*\((.*?)\))?$/;
       let detectedModels = new Set();
 
       headers.forEach(h => {
@@ -1660,14 +2043,7 @@ License: MIT
           if (typeof v === "number" && !isNaN(v)) values.push(v);
         }
 
-        let min = 0, max = 0, mean = 0, std = 0;
-        if (values.length > 0) {
-          min = Math.min(...values);
-          max = Math.max(...values);
-          mean = values.reduce((acc, v) => acc + v, 0) / values.length;
-          const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / values.length;
-          std = Math.sqrt(variance);
-        }
+        const { min, max, mean, std } = calcArrayStats(values);
 
         parameterMetadata.push({
           key: h,
@@ -1742,6 +2118,20 @@ License: MIT
       return null;
     }
 
+    function getAdaptiveDefaultFormulas() {
+      const hasPenTags = findColumnKeyByTag("N2T-P") && findColumnKeyByTag("N2M-P");
+      if (hasPenTags) {
+        return [
+          { id: 1, enabled: true, name: "N2 儲槽與 Mixer 壓差 (N2T-P - N2M-P)", tagA: "N2T-P", op: "-", tagB: "N2M-P", unit: "Bar" },
+          { id: 2, enabled: true, name: "O2 儲槽與 Mixer 壓差 (O2T-P - O2M-P)", tagA: "O2T-P", op: "-", tagB: "O2M-P", unit: "Bar" },
+          { id: 3, enabled: false, name: "自訂運算槽位 3", tagA: "", op: "-", tagB: "", unit: "" },
+          { id: 4, enabled: false, name: "自訂運算槽位 4", tagA: "", op: "-", tagB: "", unit: "" },
+          { id: 5, enabled: false, name: "自訂運算槽位 5", tagA: "", op: "-", tagB: "", unit: "" }
+        ];
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_FORMULAS));
+    }
+
     // Load and Apply Custom Calculation Formulas
     function loadStoredFormulas() {
       const stored = localStorage.getItem(`op_formulas_${detectedModel}`);
@@ -1749,10 +2139,10 @@ License: MIT
         try {
           customFormulas = JSON.parse(stored);
         } catch(e) {
-          customFormulas = JSON.parse(JSON.stringify(DEFAULT_FORMULAS));
+          customFormulas = getAdaptiveDefaultFormulas();
         }
       } else {
-        customFormulas = JSON.parse(JSON.stringify(DEFAULT_FORMULAS));
+        customFormulas = getAdaptiveDefaultFormulas();
       }
     }
 
@@ -1787,14 +2177,7 @@ License: MIT
           if (res !== null && !isNaN(res)) values.push(res);
         }
 
-        let min = 0, max = 0, mean = 0, std = 0;
-        if (values.length > 0) {
-          min = Math.min(...values);
-          max = Math.max(...values);
-          mean = values.reduce((acc, v) => acc + v, 0) / values.length;
-          const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / values.length;
-          std = Math.sqrt(variance);
-        }
+        const { min, max, mean, std } = calcArrayStats(values);
 
         // Add calculated parameter at the front of metadata
         parameterMetadata.unshift({
@@ -1896,22 +2279,30 @@ License: MIT
     }
 
     function resetFormulasToDefault() {
-      if (!confirm("確定要將 5 組運算設定重設為預設指標（PT190-PT144、PT144-PT146、TT142-TT145）嗎？")) return;
-      customFormulas = JSON.parse(JSON.stringify(DEFAULT_FORMULAS));
+      if (!confirm("確定要將 5 組運算設定重設為系統依目前機型自動匹配的預設指標嗎？")) return;
+      customFormulas = getAdaptiveDefaultFormulas();
       populateFormulaTable();
     }
 
-    // Run Anomaly Inspection
+    // Run Anomaly Inspection (with max-alert cap protection for 300k+ row logs)
     function runAnomalyInspection() {
       detectedAlerts = [];
+      const MAX_ALERTS = 20000;
+      let isCapped = false;
       const rules = thresholdProfiles[detectedModel] || {};
 
-      parameterMetadata.forEach(meta => {
+      for (let mIdx = 0; mIdx < parameterMetadata.length; mIdx++) {
+        if (isCapped) break;
+        const meta = parameterMetadata[mIdx];
         const rule = rules[meta.tag] || {};
         const key = meta.key;
         let lastVal = null;
 
         for (let i = 0; i < rawDataset.length; i++) {
+          if (detectedAlerts.length >= MAX_ALERTS) {
+            isCapped = true;
+            break;
+          }
           const val = rawDataset[i][key];
           const time = timeSeriesDates[i];
           if (typeof val !== "number" || isNaN(val)) continue;
@@ -1999,12 +2390,14 @@ License: MIT
 
           lastVal = val;
         }
-      });
+      }
 
       // Update Alert Stats
       const totalAlerts = detectedAlerts.length;
-      document.getElementById("valAlertsCount").innerText = `${totalAlerts} 筆`;
-      document.getElementById("valAlertDesc").innerText = totalAlerts > 0 ? "需工程介入複核" : "全部正常運轉";
+      document.getElementById("valAlertsCount").innerText = isCapped ? `${totalAlerts.toLocaleString()}+ 筆` : `${totalAlerts.toLocaleString()} 筆`;
+      document.getElementById("valAlertDesc").innerText = isCapped
+        ? `已達記憶體保護上限 (${MAX_ALERTS.toLocaleString()} 筆)，請調校閾值`
+        : (totalAlerts > 0 ? "需工程介入複核" : "全部正常運轉");
 
       // 1. 方案 A: 標題列 Badge
       updateAlertBadge();
@@ -4189,8 +4582,770 @@ License: MIT
         if (panel && panel.classList.contains("expanded")) {
           toggleInspectorExpand(false);
         }
+        const aModal = document.getElementById("analyticsModal");
+        if (aModal && aModal.style.display !== "none") {
+          closeAnalyticsModal();
+        }
       }
     });
+
+    // =========================================================================
+    // Visual Analytics & AI Diagnostics Studio
+    // =========================================================================
+    let analyticsChartInstance = null;
+    let activeAnalyticsTab = "dualY";
+
+    function openAnalyticsModal() {
+      if (!rawDataset || rawDataset.length === 0 || parameterMetadata.length === 0) {
+        alert("請先載入運轉紀錄檔後，再開啟進階圖形分析工作台！");
+        return;
+      }
+      document.getElementById("analyticsModal").style.display = "flex";
+      loadLLMSettingsFromStorage();
+      refreshActiveAnalyticsTab();
+    }
+
+    function closeAnalyticsModal() {
+      document.getElementById("analyticsModal").style.display = "none";
+    }
+
+    function switchAnalyticsTab(tabId, btnEl) {
+      activeAnalyticsTab = tabId;
+      document.querySelectorAll("#analyticsModal .filter-chip[data-atab]").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      refreshActiveAnalyticsTab();
+    }
+
+    function getAnalyticsRangeIndices() {
+      const scope = document.getElementById("analyticsScopeSelect")?.value || "ALL";
+      const total = rawDataset ? rawDataset.length : 0;
+      if (total === 0) return { startIdx: 0, endIdx: 0, label: "無資料" };
+      if (scope === "VIEWPORT" && typeof getCurrentViewportRange === "function") {
+        const vp = getCurrentViewportRange();
+        if (vp && vp.endIdx > vp.startIdx) {
+          return {
+            startIdx: vp.startIdx,
+            endIdx: vp.endIdx,
+            label: `目前視窗 (${timeSeriesDates[vp.startIdx]} ~ ${timeSeriesDates[vp.endIdx]})`
+          };
+        }
+      }
+      return {
+        startIdx: 0,
+        endIdx: total - 1,
+        label: `全域資料 (${(total).toLocaleString()} 筆)`
+      };
+    }
+
+    function sampleIndices(startIdx, endIdx, maxPoints) {
+      const len = endIdx - startIdx + 1;
+      const out = [];
+      if (len <= maxPoints) {
+        for (let i = startIdx; i <= endIdx; i++) out.push(i);
+        return out;
+      }
+      const step = len / maxPoints;
+      for (let k = 0; k < maxPoints; k++) {
+        out.push(Math.min(endIdx, startIdx + Math.floor(k * step)));
+      }
+      return out;
+    }
+
+    function getNumericValuesInRange(colKey, startIdx, endIdx) {
+      const vals = [];
+      for (let i = startIdx; i <= endIdx; i++) {
+        const v = rawDataset[i][colKey];
+        if (typeof v === "number" && !isNaN(v) && isFinite(v)) {
+          vals.push(v);
+        }
+      }
+      return vals;
+    }
+
+    function computeQuartiles(sortedVals) {
+      const n = sortedVals.length;
+      if (n === 0) return [0, 0, 0, 0, 0];
+      const q = (p) => {
+        const idx = (n - 1) * p;
+        const lo = Math.floor(idx);
+        const hi = Math.ceil(idx);
+        if (lo === hi) return sortedVals[lo];
+        return sortedVals[lo] + (sortedVals[hi] - sortedVals[lo]) * (idx - lo);
+      };
+      return [sortedVals[0], q(0.25), q(0.5), q(0.75), sortedVals[n - 1]];
+    }
+
+    function computePearsonAndRegression(xKey, yKey, startIdx, endIdx) {
+      let n = 0, sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0;
+      for (let i = startIdx; i <= endIdx; i++) {
+        const x = rawDataset[i][xKey];
+        const y = rawDataset[i][yKey];
+        if (typeof x === "number" && typeof y === "number" && !isNaN(x) && !isNaN(y) && isFinite(x) && isFinite(y)) {
+          n++;
+          sumX += x;
+          sumY += y;
+          sumXY += x * y;
+          sumXX += x * x;
+          sumYY += y * y;
+        }
+      }
+      if (n < 2) return { n, r: 0, r2: 0, slope: 0, intercept: 0 };
+      const meanX = sumX / n;
+      const meanY = sumY / n;
+      const sxx = sumXX - n * meanX * meanX;
+      const syy = sumYY - n * meanY * meanY;
+      const sxy = sumXY - n * meanX * meanY;
+      const r = (sxx > 0 && syy > 0) ? sxy / Math.sqrt(sxx * syy) : 0;
+      const slope = sxx > 0 ? sxy / sxx : 0;
+      const intercept = meanY - slope * meanX;
+      return { n, r, r2: r * r, slope, intercept };
+    }
+
+    function buildTagOptionsHtml(selectedKey) {
+      return parameterMetadata.map(m => {
+        const label = m.zhName ? `${m.tag} ${m.zhName} (${m.unit})` : `${m.tag} (${m.unit})`;
+        const sel = m.key === selectedKey ? "selected" : "";
+        return `<option value="${m.key.replace(/"/g, '&quot;')}" ${sel}>${label}</option>`;
+      }).join("");
+    }
+
+    function getMetaByKey(key) {
+      return parameterMetadata.find(m => m.key === key) || parameterMetadata[0];
+    }
+
+    function ensureAnalyticsChart() {
+      const box = document.getElementById("analyticsChartBox");
+      if (!analyticsChartInstance) {
+        analyticsChartInstance = echarts.init(box, "dark");
+      }
+      analyticsChartInstance.clear();
+      return analyticsChartInstance;
+    }
+
+    function refreshActiveAnalyticsTab() {
+      if (!rawDataset || parameterMetadata.length === 0) return;
+      const range = getAnalyticsRangeIndices();
+      document.getElementById("analyticsRangeBadge").innerText = range.label;
+
+      const isAI = activeAnalyticsTab === "ai";
+      document.getElementById("analyticsChartControls").style.display = isAI ? "none" : "flex";
+      document.getElementById("analyticsChartBox").style.display = isAI ? "none" : "block";
+      document.getElementById("analyticsAIPanel").style.display = isAI ? "block" : "none";
+      document.getElementById("btnExportAnalyticsPNG").style.display = isAI ? "none" : "inline-flex";
+
+      if (isAI) {
+        document.getElementById("analyticsMetricStrip").style.display = "none";
+        renderOfflineExpertDiagnostics(range.startIdx, range.endIdx);
+        return;
+      }
+
+      if (activeAnalyticsTab === "dualY") setupDualYControlsAndRender(range);
+      else if (activeAnalyticsTab === "scatter") setupScatterControlsAndRender(range);
+      else if (activeAnalyticsTab === "dist") setupDistControlsAndRender(range);
+      else if (activeAnalyticsTab === "roc") setupRocControlsAndRender(range);
+
+      if (analyticsChartInstance) {
+        setTimeout(() => analyticsChartInstance.resize(), 40);
+      }
+    }
+
+    function setupDualYControlsAndRender(range) {
+      const ctrl = document.getElementById("analyticsChartControls");
+      const defaultLeft = parameterMetadata[0].key;
+      const defaultRight = (parameterMetadata.find(m => m.unit !== parameterMetadata[0].unit) || parameterMetadata[1] || parameterMetadata[0]).key;
+
+      if (!ctrl.dataset.mode || ctrl.dataset.mode !== "dualY") {
+        ctrl.dataset.mode = "dualY";
+        ctrl.innerHTML = `
+          <div><span style="color:#38bdf8;font-weight:600;">左 Y 軸：</span><select id="anaDualLeft1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultLeft)}</select></div>
+          <div><span style="color:#f59e0b;font-weight:600;">右 Y 軸：</span><select id="anaDualRight1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultRight)}</select></div>
+        `;
+      }
+      renderDualYChart(range);
+    }
+
+    function renderDualYChart(rangeOpt) {
+      const range = rangeOpt || getAnalyticsRangeIndices();
+      const leftMeta = getMetaByKey(document.getElementById("anaDualLeft1").value);
+      const rightMeta = getMetaByKey(document.getElementById("anaDualRight1").value);
+      const chart = ensureAnalyticsChart();
+
+      const times = timeSeriesDates.slice(range.startIdx, range.endIdx + 1);
+      const leftData = [];
+      const rightData = [];
+      for (let i = range.startIdx; i <= range.endIdx; i++) {
+        leftData.push(rawDataset[i][leftMeta.key]);
+        rightData.push(rawDataset[i][rightMeta.key]);
+      }
+
+      const strip = document.getElementById("analyticsMetricStrip");
+      const corr = computePearsonAndRegression(leftMeta.key, rightMeta.key, range.startIdx, range.endIdx);
+      strip.style.display = "flex";
+      strip.innerHTML = `
+        <span>左軸：<strong>${leftMeta.tag}</strong> (${leftMeta.unit})</span>
+        <span>右軸：<strong>${rightMeta.tag}</strong> (${rightMeta.unit})</span>
+        <span>同步相關係數 r = <strong style="color:#38bdf8;">${corr.r.toFixed(4)}</strong></span>
+      `;
+
+      chart.setOption({
+        backgroundColor: "transparent",
+        animation: false,
+        tooltip: { trigger: "axis", axisPointer: { type: "cross" } },
+        legend: { top: 6, textStyle: { color: "#cbd5e1" } },
+        grid: { left: "6%", right: "6%", top: "14%", bottom: "16%" },
+        xAxis: { type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } },
+        yAxis: [
+          { type: "value", name: `${leftMeta.tag} (${leftMeta.unit})`, scale: true, nameTextStyle: { color: "#38bdf8" }, axisLabel: { color: "#38bdf8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } },
+          { type: "value", name: `${rightMeta.tag} (${rightMeta.unit})`, scale: true, nameTextStyle: { color: "#f59e0b" }, axisLabel: { color: "#f59e0b" }, splitLine: { show: false } }
+        ],
+        dataZoom: [
+          { type: "inside", xAxisIndex: 0 },
+          { type: "slider", xAxisIndex: 0, height: 18, bottom: 6 }
+        ],
+        series: [
+          { name: `${leftMeta.tag} ${leftMeta.zhName || ""} (${leftMeta.unit})`, type: "line", yAxisIndex: 0, data: leftData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#38bdf8" }, itemStyle: { color: "#38bdf8" } },
+          { name: `${rightMeta.tag} ${rightMeta.zhName || ""} (${rightMeta.unit})`, type: "line", yAxisIndex: 1, data: rightData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#f59e0b" }, itemStyle: { color: "#f59e0b" } }
+        ]
+      });
+    }
+
+    function setupScatterControlsAndRender(range) {
+      const ctrl = document.getElementById("analyticsChartControls");
+      const defaultX = parameterMetadata[0].key;
+      const defaultY = (parameterMetadata[1] || parameterMetadata[0]).key;
+
+      if (!ctrl.dataset.mode || ctrl.dataset.mode !== "scatter") {
+        ctrl.dataset.mode = "scatter";
+        ctrl.innerHTML = `
+          <div><span style="color:#38bdf8;font-weight:600;">X 軸測點：</span><select id="anaScatterX" onchange="renderScatterChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultX)}</select></div>
+          <div><span style="color:#34d399;font-weight:600;">Y 軸測點：</span><select id="anaScatterY" onchange="renderScatterChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultY)}</select></div>
+        `;
+      }
+      renderScatterChart(range);
+    }
+
+    function renderScatterChart(rangeOpt) {
+      const range = rangeOpt || getAnalyticsRangeIndices();
+      const xMeta = getMetaByKey(document.getElementById("anaScatterX").value);
+      const yMeta = getMetaByKey(document.getElementById("anaScatterY").value);
+      const chart = ensureAnalyticsChart();
+
+      const reg = computePearsonAndRegression(xMeta.key, yMeta.key, range.startIdx, range.endIdx);
+      const idxs = sampleIndices(range.startIdx, range.endIdx, 12000);
+      const pts = [];
+      let minX = Infinity, maxX = -Infinity;
+      for (const i of idxs) {
+        const xv = rawDataset[i][xMeta.key];
+        const yv = rawDataset[i][yMeta.key];
+        if (typeof xv === "number" && typeof yv === "number" && !isNaN(xv) && !isNaN(yv)) {
+          pts.push([xv, yv]);
+          if (xv < minX) minX = xv;
+          if (xv > maxX) maxX = xv;
+        }
+      }
+
+      const linePts = (isFinite(minX) && isFinite(maxX))
+        ? [[minX, reg.slope * minX + reg.intercept], [maxX, reg.slope * maxX + reg.intercept]]
+        : [];
+
+      const strip = document.getElementById("analyticsMetricStrip");
+      strip.style.display = "flex";
+      strip.innerHTML = `
+        <span>有效樣本數：<strong>${reg.n.toLocaleString()}</strong></span>
+        <span>皮爾森相關係數 r = <strong style="color:#38bdf8;">${reg.r.toFixed(4)}</strong></span>
+        <span>判定係數 R^2 = <strong style="color:#34d399;">${reg.r2.toFixed(4)}</strong></span>
+        <span>線性迴歸：<strong>Y = ${reg.slope.toFixed(4)} X + (${reg.intercept.toFixed(4)})</strong></span>
+      `;
+
+      chart.setOption({
+        backgroundColor: "transparent",
+        animation: false,
+        tooltip: {
+          trigger: "item",
+          formatter: (p) => `${xMeta.tag}: ${Number(p.value[0]).toFixed(3)} ${xMeta.unit}<br/>${yMeta.tag}: ${Number(p.value[1]).toFixed(3)} ${yMeta.unit}`
+        },
+        legend: { top: 6, textStyle: { color: "#cbd5e1" } },
+        grid: { left: "8%", right: "6%", top: "14%", bottom: "12%" },
+        xAxis: { type: "value", name: `${xMeta.tag} (${xMeta.unit})`, scale: true, nameLocation: "middle", nameGap: 26, axisLabel: { color: "#94a3b8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } },
+        yAxis: { type: "value", name: `${yMeta.tag} (${yMeta.unit})`, scale: true, axisLabel: { color: "#94a3b8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } },
+        series: [
+          { name: "觀測分佈點", type: "scatter", symbolSize: 4, itemStyle: { color: "rgba(56, 189, 248, 0.55)" }, data: pts },
+          { name: `線性趨勢線 (R^2=${reg.r2.toFixed(3)})`, type: "line", showSymbol: false, lineStyle: { color: "#f43f5e", width: 2, type: "dashed" }, data: linePts }
+        ]
+      });
+    }
+
+    function setupDistControlsAndRender(range) {
+      const ctrl = document.getElementById("analyticsChartControls");
+      const defaultTag = parameterMetadata[0].key;
+      if (!ctrl.dataset.mode || ctrl.dataset.mode !== "dist") {
+        ctrl.dataset.mode = "dist";
+        ctrl.innerHTML = `
+          <div><span style="color:#38bdf8;font-weight:600;">直方圖測點：</span><select id="anaDistTag" onchange="renderDistChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultTag)}</select></div>
+          <div><span style="color:#a5b4fc;font-weight:600;">分箱數 (Bins)：</span><select id="anaDistBins" onchange="renderDistChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;"><option value="20">20 組</option><option value="30" selected>30 組</option><option value="50">50 組</option></select></div>
+        `;
+      }
+      renderDistChart(range);
+    }
+
+    function renderDistChart(rangeOpt) {
+      const range = rangeOpt || getAnalyticsRangeIndices();
+      const meta = getMetaByKey(document.getElementById("anaDistTag").value);
+      const binCount = parseInt(document.getElementById("anaDistBins").value, 10) || 30;
+      const chart = ensureAnalyticsChart();
+
+      const vals = getNumericValuesInRange(meta.key, range.startIdx, range.endIdx);
+      const stats = calcArrayStats(vals);
+      const sorted = vals.slice().sort((a, b) => a - b);
+      const [qMin, q1, qMed, q3, qMax] = computeQuartiles(sorted);
+
+      const span = stats.max - stats.min;
+      const bins = new Array(binCount).fill(0);
+      const labels = [];
+      const step = span > 0 ? span / binCount : 1;
+      for (let b = 0; b < binCount; b++) {
+        const lo = stats.min + b * step;
+        const hi = lo + step;
+        labels.push(`${lo.toFixed(2)}~${hi.toFixed(2)}`);
+      }
+      for (let i = 0; i < vals.length; i++) {
+        let idx = span > 0 ? Math.floor((vals[i] - stats.min) / step) : 0;
+        if (idx >= binCount) idx = binCount - 1;
+        if (idx < 0) idx = 0;
+        bins[idx]++;
+      }
+
+      // Also build boxplot for same-unit tags (up to 8)
+      const sameUnitMetas = parameterMetadata.filter(m => m.unit === meta.unit).slice(0, 8);
+      const boxCategories = [];
+      const boxData = [];
+      for (const m of sameUnitMetas) {
+        const vArr = m.key === meta.key ? sorted : getNumericValuesInRange(m.key, range.startIdx, range.endIdx).sort((a, b) => a - b);
+        if (vArr.length > 0) {
+          boxCategories.push(m.tag);
+          boxData.push(computeQuartiles(vArr));
+        }
+      }
+
+      const strip = document.getElementById("analyticsMetricStrip");
+      strip.style.display = "flex";
+      strip.innerHTML = `
+        <span>樣本數：<strong>${vals.length.toLocaleString()}</strong></span>
+        <span>Mean = <strong style="color:#38bdf8;">${stats.mean.toFixed(3)}</strong></span>
+        <span>Std = <strong style="color:#f59e0b;">${stats.std.toFixed(3)}</strong></span>
+        <span>Q1 / Median / Q3 = <strong>${q1.toFixed(2)} / ${qMed.toFixed(2)} / ${q3.toFixed(2)}</strong></span>
+        <span>Min ~ Max = <strong>${qMin.toFixed(2)} ~ ${qMax.toFixed(2)}</strong></span>
+      `;
+
+      chart.setOption({
+        backgroundColor: "transparent",
+        animation: false,
+        tooltip: { trigger: "item" },
+        grid: [
+          { left: "6%", right: "54%", top: "14%", bottom: "18%" },
+          { left: "54%", right: "4%", top: "14%", bottom: "18%" }
+        ],
+        title: [
+          { text: `${meta.tag} 頻次分佈直方圖`, left: "20%", top: "2%", textStyle: { color: "#cbd5e1", fontSize: 13 } },
+          { text: `同單位 (${meta.unit}) 箱型分佈比較`, left: "68%", top: "2%", textStyle: { color: "#cbd5e1", fontSize: 13 } }
+        ],
+        xAxis: [
+          { gridIndex: 0, type: "category", data: labels, axisLabel: { color: "#94a3b8", fontSize: 9, rotate: 30 } },
+          { gridIndex: 1, type: "category", data: boxCategories, axisLabel: { color: "#94a3b8", fontSize: 10 } }
+        ],
+        yAxis: [
+          { gridIndex: 0, type: "value", name: "筆數", axisLabel: { color: "#94a3b8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } },
+          { gridIndex: 1, type: "value", name: meta.unit, scale: true, axisLabel: { color: "#94a3b8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } }
+        ],
+        series: [
+          { name: "頻次", type: "bar", xAxisIndex: 0, yAxisIndex: 0, data: bins, itemStyle: { color: "#38bdf8" } },
+          { name: "五數摘要 [Min,Q1,Med,Q3,Max]", type: "boxplot", xAxisIndex: 1, yAxisIndex: 1, data: boxData, itemStyle: { color: "rgba(129, 140, 248, 0.35)", borderColor: "#818cf8" } }
+        ]
+      });
+    }
+
+    function setupRocControlsAndRender(range) {
+      const ctrl = document.getElementById("analyticsChartControls");
+      const defaultTag = parameterMetadata[0].key;
+      if (!ctrl.dataset.mode || ctrl.dataset.mode !== "roc") {
+        ctrl.dataset.mode = "roc";
+        ctrl.innerHTML = `
+          <div><span style="color:#38bdf8;font-weight:600;">分析測點：</span><select id="anaRocTag" onchange="renderRocChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultTag)}</select></div>
+          <div><span style="color:#f59e0b;font-weight:600;">移動平均視窗：</span><select id="anaRocWin" onchange="renderRocChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;"><option value="10">10 筆</option><option value="60" selected>60 筆</option><option value="300">300 筆</option></select></div>
+        `;
+      }
+      renderRocChart(range);
+    }
+
+    function renderRocChart(rangeOpt) {
+      const range = rangeOpt || getAnalyticsRangeIndices();
+      const meta = getMetaByKey(document.getElementById("anaRocTag").value);
+      const win = parseInt(document.getElementById("anaRocWin").value, 10) || 60;
+      const chart = ensureAnalyticsChart();
+
+      const times = [];
+      const rawArr = [];
+      const maArr = [];
+      const diffArr = [];
+
+      let rollingSum = 0;
+      const q = [];
+      let prevVal = null;
+      let maxAbsDiff = 0;
+      let signFlips = 0;
+      let prevSign = 0;
+
+      for (let i = range.startIdx; i <= range.endIdx; i++) {
+        times.push(timeSeriesDates[i]);
+        const v = rawDataset[i][meta.key];
+        rawArr.push(v);
+
+        if (typeof v === "number" && !isNaN(v)) {
+          q.push(v);
+          rollingSum += v;
+          if (q.length > win) rollingSum -= q.shift();
+          maArr.push(Number((rollingSum / q.length).toFixed(4)));
+
+          if (prevVal !== null) {
+            const d = v - prevVal;
+            diffArr.push(Number(d.toFixed(4)));
+            if (Math.abs(d) > maxAbsDiff) maxAbsDiff = Math.abs(d);
+            const s = d > 0 ? 1 : (d < 0 ? -1 : 0);
+            if (s !== 0 && prevSign !== 0 && s !== prevSign) signFlips++;
+            if (s !== 0) prevSign = s;
+          } else {
+            diffArr.push(0);
+          }
+          prevVal = v;
+        } else {
+          maArr.push(null);
+          diffArr.push(null);
+        }
+      }
+
+      const strip = document.getElementById("analyticsMetricStrip");
+      strip.style.display = "flex";
+      strip.innerHTML = `
+        <span>測點：<strong>${meta.tag}</strong> (${meta.unit})</span>
+        <span>最大單步變化 |dV| = <strong style="color:#f43f5e;">${maxAbsDiff.toFixed(3)} ${meta.unit}</strong></span>
+        <span>正負震盪反轉次數：<strong>${signFlips.toLocaleString()} 次</strong></span>
+      `;
+
+      chart.setOption({
+        backgroundColor: "transparent",
+        animation: false,
+        tooltip: { trigger: "axis", axisPointer: { type: "cross" } },
+        legend: { top: 4, textStyle: { color: "#cbd5e1" } },
+        axisPointer: { link: [{ xAxisIndex: "all" }] },
+        grid: [
+          { left: "6%", right: "4%", top: "12%", height: "38%" },
+          { left: "6%", right: "4%", top: "58%", height: "26%" }
+        ],
+        xAxis: [
+          { gridIndex: 0, type: "category", data: times, boundaryGap: false, axisLabel: { show: false } },
+          { gridIndex: 1, type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } }
+        ],
+        yAxis: [
+          { gridIndex: 0, type: "value", name: meta.unit, scale: true, axisLabel: { color: "#94a3b8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } },
+          { gridIndex: 1, type: "value", name: "變化量 dV", scale: true, axisLabel: { color: "#94a3b8" }, splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } } }
+        ],
+        dataZoom: [
+          { type: "inside", xAxisIndex: [0, 1] },
+          { type: "slider", xAxisIndex: [0, 1], height: 18, bottom: 4 }
+        ],
+        series: [
+          { name: `${meta.tag} 原始值`, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: rawArr, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.2, color: "rgba(56, 189, 248, 0.55)" } },
+          { name: `${win} 筆移動平均`, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: maArr, sampling: "lttb", showSymbol: false, lineStyle: { width: 2, color: "#f59e0b" } },
+          { name: "相鄰點變化率 (dV)", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: diffArr, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.2, color: "#f43f5e" } }
+        ]
+      });
+    }
+
+    function exportAnalyticsPNG() {
+      if (!analyticsChartInstance) return;
+      const url = analyticsChartInstance.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#0f172a" });
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Analytics_${activeAnalyticsTab}_${detectedModel || "Report"}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // -------------------------------------------------------------------------
+    // AI Diagnostics: Tier 1 (Offline Rule Engine) + Tier 2 (Summary) + Tier 3 (LLM)
+    // -------------------------------------------------------------------------
+    function runOfflineExpertDiagnostics(startIdx, endIdx) {
+      const findings = [];
+      const totalRows = endIdx - startIdx + 1;
+      const tagStatsMap = {};
+
+      for (const meta of parameterMetadata) {
+        let count = 0, sum = 0, min = Infinity, max = -Infinity;
+        let firstVal = null, lastVal = null;
+        let prevVal = null, prevSign = 0, signFlips = 0, stepCount = 0;
+        let maxRunSame = 1, curRunSame = 1;
+
+        for (let i = startIdx; i <= endIdx; i++) {
+          const v = rawDataset[i][meta.key];
+          if (typeof v !== "number" || isNaN(v)) continue;
+          if (firstVal === null) firstVal = v;
+          lastVal = v;
+          count++;
+          sum += v;
+          if (v < min) min = v;
+          if (v > max) max = v;
+
+          if (prevVal !== null) {
+            const d = v - prevVal;
+            stepCount++;
+            if (d === 0) {
+              curRunSame++;
+              if (curRunSame > maxRunSame) maxRunSame = curRunSame;
+            } else {
+              curRunSame = 1;
+              const s = d > 0 ? 1 : -1;
+              if (prevSign !== 0 && s !== prevSign) signFlips++;
+              prevSign = s;
+            }
+          }
+          prevVal = v;
+        }
+
+        if (count === 0) continue;
+        const mean = sum / count;
+        let sq = 0;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const v = rawDataset[i][meta.key];
+          if (typeof v === "number" && !isNaN(v)) {
+            const diff = v - mean;
+            sq += diff * diff;
+          }
+        }
+        const std = Math.sqrt(sq / count);
+        const flipRate = stepCount > 0 ? signFlips / stepCount : 0;
+        const delta = lastVal - firstVal;
+
+        tagStatsMap[meta.tag] = { meta, count, mean, std, min, max, firstVal, lastVal, delta, maxRunSame, flipRate };
+
+        // Rule 1: Frozen sensor / communication stall
+        if (maxRunSame >= Math.max(300, Math.floor(count * 0.15)) && count > 100) {
+          findings.push({
+            level: "warn",
+            title: `[訊號凍結/停機嫌疑] ${meta.tag} ${meta.zhName || ""}`,
+            detail: `最長連續 ${maxRunSame.toLocaleString()} 筆數值完全不變（佔總樣本 ${((maxRunSame / count) * 100).toFixed(1)}%）。建議確認感測器通訊或該時段設備是否停機。`
+          });
+        }
+
+        // Rule 2: High-frequency oscillation / hunting
+        if (flipRate > 0.35 && std > 0.05) {
+          findings.push({
+            level: "warn",
+            title: `[高頻震盪偵測] ${meta.tag} ${meta.zhName || ""}`,
+            detail: `相鄰點方向反轉率達 ${(flipRate * 100).toFixed(1)}%（標準差 ${std.toFixed(3)} ${meta.unit}），可能存在控制閥 Hunting 或管壓脈動。`
+          });
+        }
+
+        // Rule 3: Significant net drift
+        if (std > 0 && Math.abs(delta) > std * 2.5) {
+          const dir = delta > 0 ? "上升" : "下降";
+          findings.push({
+            level: "info",
+            title: `[顯著趨勢漂移] ${meta.tag} ${meta.zhName || ""}`,
+            detail: `區間內淨${dir} ${Math.abs(delta).toFixed(2)} ${meta.unit}（起點 ${firstVal.toFixed(2)} -> 終點 ${lastVal.toFixed(2)}），變化幅度超過 2.5 倍標準差。`
+          });
+        }
+      }
+
+      // Rule 4: Pairwise Tank vs Mixer pressure differential check (N2T-P/N2M-P, O2T-P/O2M-P)
+      const pairs = [
+        ["N2T-P", "N2M-P", "N2 儲槽與 Mixer 管線壓差"],
+        ["O2T-P", "O2M-P", "O2 儲槽與 Mixer 管線壓差"]
+      ];
+      for (const [tTag, mTag, label] of pairs) {
+        if (tagStatsMap[tTag] && tagStatsMap[mTag]) {
+          const tKey = tagStatsMap[tTag].meta.key;
+          const mKey = tagStatsMap[mTag].meta.key;
+          let negCount = 0, maxDp = -Infinity, sumDp = 0, nDp = 0;
+          for (let i = startIdx; i <= endIdx; i++) {
+            const tv = rawDataset[i][tKey];
+            const mv = rawDataset[i][mKey];
+            if (typeof tv === "number" && typeof mv === "number" && !isNaN(tv) && !isNaN(mv)) {
+              const dp = tv - mv;
+              nDp++;
+              sumDp += dp;
+              if (dp > maxDp) maxDp = dp;
+              if (dp < -0.05) negCount++;
+            }
+          }
+          if (nDp > 0) {
+            const avgDp = sumDp / nDp;
+            const reg = computePearsonAndRegression(tKey, mKey, startIdx, endIdx);
+            findings.push({
+              level: negCount > 0 ? "danger" : "ok",
+              title: `[${label}] ${tTag} - ${mTag}`,
+              detail: `平均壓差 ${avgDp.toFixed(3)} Bar（最大 ${maxDp.toFixed(3)} Bar），雙點相關係數 r = ${reg.r.toFixed(4)}。${negCount > 0 ? `注意：偵測到 ${negCount} 筆入口壓力高於儲槽壓力的逆差現象！` : "壓力順向傳遞正常。"}`
+            });
+          }
+        }
+      }
+
+      if (findings.length === 0) {
+        findings.push({
+          level: "ok",
+          title: "[整體運轉平穩]",
+          detail: `本次檢視 ${totalRows.toLocaleString()} 筆資料未偵測到訊號凍結、高頻震盪或逆壓差異常。`
+        });
+      }
+
+      return { findings, tagStatsMap, totalRows };
+    }
+
+    function renderOfflineExpertDiagnostics(startIdx, endIdx) {
+      const { findings, totalRows } = runOfflineExpertDiagnostics(startIdx, endIdx);
+      document.getElementById("aiOfflineBadge").innerText = `分析筆數：${totalRows.toLocaleString()} 筆`;
+      const container = document.getElementById("aiOfflineFindings");
+      const palette = {
+        danger: { border: "#ef4444", bg: "rgba(239, 68, 68, 0.12)", title: "#fca5a5" },
+        warn: { border: "#f59e0b", bg: "rgba(245, 158, 11, 0.12)", title: "#fcd34d" },
+        info: { border: "#38bdf8", bg: "rgba(56, 189, 248, 0.10)", title: "#7dd3fc" },
+        ok: { border: "#10b981", bg: "rgba(16, 185, 129, 0.10)", title: "#6ee7b7" }
+      };
+      container.innerHTML = findings.map(f => {
+        const p = palette[f.level] || palette.info;
+        return `
+          <div style="border-left: 3px solid ${p.border}; background: ${p.bg}; padding: 8px 12px; border-radius: 4px;">
+            <div style="font-weight: 700; font-size: 0.82rem; color: ${p.title}; margin-bottom: 3px;">${f.title}</div>
+            <div style="font-size: 0.78rem; color: #e2e8f0; line-height: 1.45;">${f.detail}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function buildAISummaryPrompt(startIdx, endIdx) {
+      const { findings, tagStatsMap, totalRows } = runOfflineExpertDiagnostics(startIdx, endIdx);
+      const sTime = timeSeriesDates[startIdx] || "";
+      const eTime = timeSeriesDates[endIdx] || "";
+
+      let prompt = `請以資深工業氣體製程與設備維運工程師角色，依據以下運轉參數統計摘要進行深度異常判讀、因果推論與點檢建議（請使用繁體中文）：\n\n`;
+      prompt += `1. 基本資訊\n`;
+      prompt += `- 檔案/機型：${detectedModel}\n`;
+      prompt += `- 分析時段：${sTime} 至 ${eTime}（共 ${totalRows.toLocaleString()} 筆採樣）\n\n`;
+      prompt += `2. 各測點統計摘要\n`;
+      for (const tag of Object.keys(tagStatsMap)) {
+        const s = tagStatsMap[tag];
+        prompt += `- ${tag} ${s.meta.zhName || ""} (${s.meta.unit}): Min=${s.min.toFixed(2)}, Max=${s.max.toFixed(2)}, Avg=${s.mean.toFixed(2)}, Std=${s.std.toFixed(3)}, Delta=${s.delta.toFixed(2)}\n`;
+      }
+      prompt += `\n3. 離線規則引擎預警\n`;
+      findings.forEach(f => {
+        prompt += `- ${f.title}: ${f.detail}\n`;
+      });
+      if (detectedAlerts && detectedAlerts.length > 0) {
+        prompt += `\n4. 門檻警報摘要（總計 ${detectedAlerts.length} 筆，列舉前 10 筆）\n`;
+        detectedAlerts.slice(0, 10).forEach(a => {
+          prompt += `- [${a.time}] ${a.tag}=${a.val} ${a.unit} (${a.rule})\n`;
+        });
+      }
+      return prompt;
+    }
+
+    function copyAISummaryPrompt() {
+      const range = getAnalyticsRangeIndices();
+      const prompt = buildAISummaryPrompt(range.startIdx, range.endIdx);
+      navigator.clipboard.writeText(prompt).then(() => {
+        alert("已複製濃縮診斷 Prompt 至剪貼簿！您可直接貼上至任何 AI 工具進行深度判讀。");
+      }).catch(() => {
+        document.getElementById("llmOutputBox").innerText = prompt;
+        alert("剪貼簿權限受限，已將濃縮 Prompt 顯示於右側結果框供手動複製。");
+      });
+    }
+
+    function onLLMProviderChange() {
+      const p = document.getElementById("llmProviderSelect").value;
+      const ep = document.getElementById("llmEndpointInput");
+      const md = document.getElementById("llmModelInput");
+      if (p === "ollama") {
+        ep.value = "http://localhost:11434/api/chat";
+        if (!md.value || md.value.startsWith("gpt-") || md.value.startsWith("gemini-")) md.value = "qwen2.5:14b";
+      } else if (p === "openai") {
+        ep.value = "https://api.openai.com/v1/chat/completions";
+        if (!md.value || md.value.includes(":")) md.value = "gpt-4o-mini";
+      } else if (p === "gemini") {
+        ep.value = "https://generativelanguage.googleapis.com/v1beta/models";
+        if (!md.value || md.value.startsWith("gpt-") || md.value.includes(":")) md.value = "gemini-2.5-flash";
+      }
+    }
+
+    function loadLLMSettingsFromStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("op_llm_cfg") || "{}");
+        if (saved.provider) document.getElementById("llmProviderSelect").value = saved.provider;
+        if (saved.endpoint) document.getElementById("llmEndpointInput").value = saved.endpoint;
+        if (saved.model) document.getElementById("llmModelInput").value = saved.model;
+        if (!saved.endpoint) onLLMProviderChange();
+      } catch (e) {
+        onLLMProviderChange();
+      }
+    }
+
+    async function runLLMDiagnostics() {
+      const provider = document.getElementById("llmProviderSelect").value;
+      const endpoint = document.getElementById("llmEndpointInput").value.trim();
+      const model = document.getElementById("llmModelInput").value.trim();
+      const apiKey = document.getElementById("llmApiKeyInput").value.trim();
+      const outBox = document.getElementById("llmOutputBox");
+
+      localStorage.setItem("op_llm_cfg", JSON.stringify({ provider, endpoint, model }));
+
+      if (!endpoint || !model) {
+        alert("請填寫 API 端點 URL 與模型名稱！");
+        return;
+      }
+      if (provider !== "ollama" && !apiKey) {
+        alert("雲端 API 模式請先輸入您的個人 API Key！");
+        return;
+      }
+
+      const range = getAnalyticsRangeIndices();
+      const prompt = buildAISummaryPrompt(range.startIdx, range.endIdx);
+      outBox.innerText = "正在連線模型進行深度工程判讀，請稍候...";
+
+      try {
+        let replyText = "";
+        if (provider === "ollama") {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model, stream: false, messages: [{ role: "user", content: prompt }] })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          replyText = data.message?.content || data.response || JSON.stringify(data);
+        } else if (provider === "openai") {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+            body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }] })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          replyText = data.choices?.[0]?.message?.content || JSON.stringify(data);
+        } else if (provider === "gemini") {
+          const url = `${endpoint.replace(/\/$/, "")}/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data);
+        }
+        outBox.innerText = replyText || "模型未回傳有效內容。";
+      } catch (err) {
+        outBox.innerText = `連線判讀失敗：${err.message}\n\n提示：若使用本機 Ollama，請確認已設定 OLLAMA_ORIGINS="*" 以允許本機 HTML 跨域呼叫；或改用「複製 AI 判讀 Prompt」貼至外部 AI 工具。`;
+      }
+    }
 
   </script>
 </body>
