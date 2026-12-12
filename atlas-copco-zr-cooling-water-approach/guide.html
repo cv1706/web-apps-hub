@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Copco ZR 300-425 冷卻水趨近溫度試算工具 — 工程師操作介紹</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* === MANDATORY VIEWPORT BASE === */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* === ELEKTRONIKON HMI INDUSTRIAL CONSOLE THEME === */
+        :root {
+            --stage-bg: #040810;
+            --slide-bg: #0b1320;
+            --panel-surface: rgba(16, 28, 46, 0.90);
+            --panel-inner: rgba(10, 17, 30, 0.85);
+            --panel-border: rgba(0, 210, 255, 0.22);
+            --coolant-cyan: #00d2ff;
+            --safe-emerald: #10b981;
+            --warn-amber: #ffb020;
+            --danger-red: #ef4444;
+            --text-main: #f1f5f9;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .slide {
+            background:
+                radial-gradient(circle at 82% 22%, rgba(0, 210, 255, 0.14), transparent 42%),
+                radial-gradient(circle at 18% 82%, rgba(16, 185, 129, 0.10), transparent 45%),
+                linear-gradient(160deg, #070d17 0%, #0b1320 55%, #0f1b2d 100%);
+            color: var(--text-main);
+            font-family: 'Noto Sans TC', 'Rajdhani', sans-serif;
+        }
+
+        .blueprint-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 210, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 210, 255, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        .hmi-frame {
+            position: relative;
+            z-index: 2;
+            width: 1920px;
+            height: 1080px;
+            padding: 44px 64px;
+            display: grid;
+            grid-template-rows: 74px 1fr 168px;
+            gap: 28px;
+        }
+
+        /* === HEADER BAR === */
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-surface);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 0 28px;
+        }
+
+        .hmi-id {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 19px;
+            color: var(--coolant-cyan);
+            font-weight: 700;
+        }
+
+        .pulse-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--safe-emerald);
+            box-shadow: 0 0 12px var(--safe-emerald);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .hmi-badge {
+            padding: 7px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.65);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            color: var(--text-dim);
+        }
+
+        .launch-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: var(--coolant-cyan);
+            color: #04101a;
+            font-weight: 700;
+            font-size: 16px;
+            text-decoration: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .launch-tool-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 18px rgba(0, 210, 255, 0.45);
+        }
+
+        /* === MAIN BODY === */
+        .console-main {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 36px;
+            min-height: 0;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .hero-block {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 6px 14px;
+            border-radius: 6px;
+            background: rgba(0, 210, 255, 0.12);
+            border: 1px solid rgba(0, 210, 255, 0.35);
+            color: var(--coolant-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        .console-title {
+            font-size: 56px;
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 0;
+        }
+
+        .console-title span {
+            color: var(--coolant-cyan);
+        }
+
+        .console-desc {
+            font-size: 21px;
+            line-height: 1.55;
+            color: var(--text-dim);
+            margin: 0;
+        }
+
+        /* === 4-STEP SOP GRID === */
+        .sop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .sop-card {
+            background: var(--panel-surface);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sop-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sop-step {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--coolant-cyan);
+        }
+
+        .sop-axis {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--warn-amber);
+            background: rgba(255, 176, 32, 0.12);
+            padding: 3px 9px;
+            border-radius: 4px;
+        }
+
+        .sop-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .sop-text {
+            font-size: 17px;
+            line-height: 1.48;
+            color: var(--text-dim);
+        }
+
+        /* === FORMULA BAR === */
+        .formula-strip {
+            background: var(--panel-inner);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--warn-amber);
+            border-radius: 10px;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .formula-label {
+            font-size: 16px;
+            color: var(--warn-amber);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .formula-expr {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            color: var(--text-main);
+        }
+
+        .formula-note {
+            font-size: 15px;
+            color: var(--text-dim);
+            text-align: right;
+            line-height: 1.45;
+        }
+
+        /* === RIGHT INTERACTIVE SIMULATOR PANEL === */
+        .sim-panel {
+            background: var(--panel-surface);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 28px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .sim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 14px;
+        }
+
+        .sim-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--coolant-cyan);
+        }
+
+        .preset-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: var(--text-dim);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Noto Sans TC', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .preset-btn.active,
+        .preset-btn:hover {
+            border-color: var(--coolant-cyan);
+            color: var(--coolant-cyan);
+            background: rgba(0, 210, 255, 0.12);
+        }
+
+        .sim-inputs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .sim-field {
+            background: var(--panel-inner);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+
+        .sim-field-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .sim-field-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--coolant-cyan);
+        }
+
+        .sim-field input[type="range"] {
+            width: 100%;
+            accent-color: var(--coolant-cyan);
+            cursor: pointer;
+        }
+
+        .sim-outputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .out-box {
+            background: var(--panel-inner);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .out-label {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .out-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .diag-banner {
+            border-radius: 10px;
+            padding: 16px 20px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .diag-banner.overcool {
+            background: rgba(0, 210, 255, 0.12);
+            border-color: rgba(0, 210, 255, 0.45);
+        }
+
+        .diag-banner.overheat {
+            background: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .diag-state {
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .diag-copy {
+            font-size: 16px;
+            color: var(--text-main);
+            line-height: 1.45;
+        }
+
+        /* === BOTTOM VALVE MATRIX === */
+        .bottom-console {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .zone-card {
+            background: var(--panel-surface);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 20px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .zone-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .zone-tag.cold { color: var(--coolant-cyan); }
+        .zone-tag.ok { color: var(--safe-emerald); }
+        .zone-tag.hot { color: var(--danger-red); }
+
+        .zone-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .zone-action {
+            font-size: 17px;
+            color: var(--text-dim);
+            line-height: 1.45;
+        }
+
+        /* === EDIT MODE AFFORDANCE === */
+        .edit-indicator {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 1200;
+            background: rgba(15, 23, 42, 0.85);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+
+        body:hover .edit-indicator,
+        .edit-indicator.active {
+            opacity: 1;
+        }
+
+        .edit-indicator.active {
+            color: #10b981;
+            border-color: #10b981;
+        }
+
+        /* === REVEAL ANIMATION === */
+        @keyframes hmiReveal {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            animation: hmiReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .d1 { animation-delay: 0.05s; }
+        .d2 { animation-delay: 0.14s; }
+        .d3 { animation-delay: 0.24s; }
+        .d4 { animation-delay: 0.34s; }
+    </style>
+</head>
+<body>
+    <button class="edit-indicator" id="editToggle" title="按 E 鍵切換文字編輯模式">EDIT MODE: OFF (E)</button>
+
+    <div class="deck-viewport">
+        <div class="deck-stage" id="deckStage">
+            <section class="slide active">
+                <div class="blueprint-overlay"></div>
+                <div class="hmi-frame">
+
+                    <!-- 頂部狀態列 -->
+                    <header class="status-header reveal d1">
+                        <div class="hmi-id">
+                            <span class="pulse-dot"></span>
+                            <span>ELEKTRONIKON // ZR 300-425 COOLING APPROACH GUIDE</span>
+                        </div>
+                        <div class="header-right">
+                            <span class="hmi-badge">CHART 52024PEN</span>
+                            <span class="hmi-badge">DOC 9829 3253 16 (2022-06)</span>
+                            <a href="./index.html" class="launch-tool-btn">開啟完整試算工具 →</a>
+                        </div>
+                    </header>
+
+                    <!-- 主操作介紹與即時互動沙盒 -->
+                    <div class="console-main">
+                        <div class="left-column">
+                            <div class="hero-block reveal d2">
+                                <div class="hero-tag">FIELD ENGINEER QUICK START SOP</div>
+                                <h1 class="console-title">
+                                    ZR 300-425 <span>冷卻水趨近溫度</span><br>現場操作 4 步驟指南
+                                </h1>
+                                <p class="console-desc">
+                                    依據原廠圖表 52024PEN 與 Magnus 飽和水蒸氣壓算式，協助現場工程師快速算出理論凝結露點，精準控制中間冷卻器水流量，杜絕第二段轉子水擊與高溫跳機。
+                                </p>
+                            </div>
+
+                            <div class="sop-grid reveal d3">
+                                <div class="sop-card">
+                                    <div class="sop-head">
+                                        <span class="sop-step">STEP 01</span>
+                                        <span class="sop-axis">INPUT A / D / C</span>
+                                    </div>
+                                    <div class="sop-title">量測三項現場工況</div>
+                                    <div class="sop-text">記錄機房進氣溫度 A（0~50 °C）、相對濕度 D（20~100%）與實際工作壓力 C（6~20 bar(g)）。</div>
+                                </div>
+
+                                <div class="sop-card">
+                                    <div class="sop-head">
+                                        <span class="sop-step">STEP 02</span>
+                                        <span class="sop-axis">AXIS B ÷ 2</span>
+                                    </div>
+                                    <div class="sop-title">讀取理論露點溫度</div>
+                                    <div class="sop-text">右側縱軸 Axis B 為 2:1 雙倍刻度。工具自動換算為攝氏與華氏凝結露點溫度 B。</div>
+                                </div>
+
+                                <div class="sop-card">
+                                    <div class="sop-head">
+                                        <span class="sop-step">STEP 03</span>
+                                        <span class="sop-axis">B + 2 ~ 7 °C</span>
+                                    </div>
+                                    <div class="sop-title">確認目標出口溫度帶</div>
+                                    <div class="sop-text">加載運轉時，第二段轉子出口空氣溫度必須維持在比露點 B 高出 2 至 7 °C 的安全帶。</div>
+                                </div>
+
+                                <div class="sop-card">
+                                    <div class="sop-head">
+                                        <span class="sop-step">STEP 04</span>
+                                        <span class="sop-axis">VALVE CONTROL</span>
+                                    </div>
+                                    <div class="sop-title">比對實測並微調水閥</div>
+                                    <div class="sop-text">於 Elektronikon 螢幕讀取實測出口空氣溫度並輸入，依診斷結果開大或關小進水手動閥。</div>
+                                </div>
+                            </div>
+
+                            <div class="formula-strip reveal d4">
+                                <div>
+                                    <div class="formula-label">原廠手冊核心換算準則</div>
+                                    <div class="formula-expr">T_dew (°C) = Axis B ÷ 2  ｜  目標區間 = (B + 2 °C) ~ (B + 7 °C)</div>
+                                </div>
+                                <div class="formula-note">
+                                    範例：A = 20 °C、D = 80%、C = 7.0 bar(g)<br>
+                                    Axis B = 55.0 → 露點 27.5 °C → 目標 29.5 ~ 34.5 °C
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右側互動預演面板 -->
+                        <aside class="sim-panel reveal d3">
+                            <div class="sim-header">
+                                <span class="sim-title">INTERACTIVE SOP SIMULATOR</span>
+                                <div class="preset-tabs">
+                                    <button class="preset-btn active" data-preset="standard">原廠範例</button>
+                                    <button class="preset-btn" data-preset="summer">夏季高濕</button>
+                                    <button class="preset-btn" data-preset="winter">冬季乾燥</button>
+                                </div>
+                            </div>
+
+                            <div class="sim-inputs">
+                                <div class="sim-field">
+                                    <div class="sim-field-top">
+                                        <span>進氣溫度 (A)</span>
+                                        <span class="sim-field-val" id="lblA">20 °C</span>
+                                    </div>
+                                    <input type="range" id="simA" min="0" max="50" step="1" value="20">
+                                </div>
+                                <div class="sim-field">
+                                    <div class="sim-field-top">
+                                        <span>相對濕度 (D)</span>
+                                        <span class="sim-field-val" id="lblD">80 %</span>
+                                    </div>
+                                    <input type="range" id="simD" min="20" max="100" step="1" value="80">
+                                </div>
+                                <div class="sim-field">
+                                    <div class="sim-field-top">
+                                        <span>工作壓力 (C)</span>
+                                        <span class="sim-field-val" id="lblC">7.0 bar</span>
+                                    </div>
+                                    <input type="range" id="simC" min="6" max="20" step="0.5" value="7">
+                                </div>
+                                <div class="sim-field">
+                                    <div class="sim-field-top">
+                                        <span>實測出口溫度</span>
+                                        <span class="sim-field-val" id="lblM" style="color: var(--warn-amber);">32.0 °C</span>
+                                    </div>
+                                    <input type="range" id="simM" min="10" max="75" step="0.5" value="32">
+                                </div>
+                            </div>
+
+                            <div class="sim-outputs">
+                                <div class="out-box">
+                                    <div class="out-label">Axis B 雙倍刻度</div>
+                                    <div class="out-val" id="outB" style="color: var(--warn-amber);">55.0</div>
+                                </div>
+                                <div class="out-box">
+                                    <div class="out-label">理論露點 B</div>
+                                    <div class="out-val" id="outDew" style="color: var(--coolant-cyan);">27.5 °C</div>
+                                </div>
+                                <div class="out-box">
+                                    <div class="out-label">最適出口區間</div>
+                                    <div class="out-val" id="outBand" style="color: var(--safe-emerald); font-size: 22px;">29.5~34.5°C</div>
+                                </div>
+                            </div>
+
+                            <div class="diag-banner" id="simDiag">
+                                <div class="diag-state" id="simDiagTitle">狀態：最適散熱區間</div>
+                                <div class="diag-copy" id="simDiagBody">實測出口空氣溫度位於 29.5 ~ 34.5 °C 安全帶，無凝結水擊風險且散熱良好，維持現有冷卻水閥門開度即可。</div>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <!-- 底部三區段閥門決策矩陣 -->
+                    <footer class="bottom-console reveal d4">
+                        <div class="zone-card">
+                            <div class="zone-tag cold">OVERCOOL // &lt; B + 2 °C</div>
+                            <div class="zone-title">過冷凝結風險</div>
+                            <div class="zone-action">冷卻水流量過大導致空氣低於露點，水滴恐吸入高壓轉子造成塗層剝落。動作：適度關小進水閥。</div>
+                        </div>
+                        <div class="zone-card">
+                            <div class="zone-tag ok">OPTIMAL // B + 2 ~ B + 7 °C</div>
+                            <div class="zone-title">最適散熱區間</div>
+                            <div class="zone-action">兼顧防凝結安全餘裕與壓縮熱交換效率，轉子元件處於最佳工況。動作：維持目前進水閥開度。</div>
+                        </div>
+                        <div class="zone-card">
+                            <div class="zone-tag hot">OVERHEAT // &gt; B + 7 °C</div>
+                            <div class="zone-title">冷卻不足警示</div>
+                            <div class="zone-action">冷卻水流量不足導致排氣溫度偏高，壓縮效率下降且恐觸發高溫跳機。動作：適度開大進水閥。</div>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        /* === FIXED 16:9 STAGE SCALING === */
+        function scaleStage() {
+            const stage = document.getElementById('deckStage');
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const scale = Math.min(vw / 1920, vh / 1080);
+            const left = (vw - 1920 * scale) / 2;
+            const top = (vh - 1080 * scale) / 2;
+            stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+        }
+        window.addEventListener('resize', scaleStage);
+        scaleStage();
+
+        /* === INTERACTIVE THERMODYNAMIC SIMULATOR === */
+        const simA = document.getElementById('simA');
+        const simD = document.getElementById('simD');
+        const simC = document.getElementById('simC');
+        const simM = document.getElementById('simM');
+
+        const lblA = document.getElementById('lblA');
+        const lblD = document.getElementById('lblD');
+        const lblC = document.getElementById('lblC');
+        const lblM = document.getElementById('lblM');
+
+        const outB = document.getElementById('outB');
+        const outDew = document.getElementById('outDew');
+        const outBand = document.getElementById('outBand');
+        const simDiag = document.getElementById('simDiag');
+        const simDiagTitle = document.getElementById('simDiagTitle');
+        const simDiagBody = document.getElementById('simDiagBody');
+
+        const presets = {
+            standard: { a: 20, d: 80, c: 7.0, m: 32.0 },
+            summer: { a: 32, d: 85, c: 7.5, m: 42.0 },
+            winter: { a: 12, d: 60, c: 6.5, m: 17.5 }
+        };
+
+        function updateSim() {
+            const A = parseFloat(simA.value);
+            const D = parseFloat(simD.value);
+            const C = parseFloat(simC.value);
+            const M = parseFloat(simM.value);
+
+            lblA.textContent = `${A} °C`;
+            lblD.textContent = `${D} %`;
+            lblC.textContent = `${C.toFixed(1)} bar`;
+            lblM.textContent = `${M.toFixed(1)} °C`;
+
+            const pSat = 6.112 * Math.exp((17.67 * A) / (A + 243.5));
+            const pV = (D / 100.0) * pSat;
+            const pRatio = (C + 1.01325) / 1.01325;
+            const pVComp = pV * pRatio;
+            const val = Math.log(pVComp / 6.112);
+            const tPdp = (243.5 * val) / (17.67 - val);
+
+            const bScale = 55.0 * (tPdp / 53.56);
+            const tDew = bScale / 2.0;
+            const minT = tDew + 2.0;
+            const maxT = tDew + 7.0;
+
+            outB.textContent = bScale.toFixed(1);
+            outDew.textContent = `${tDew.toFixed(1)} °C`;
+            outBand.textContent = `${minT.toFixed(1)}~${maxT.toFixed(1)}°C`;
+
+            simDiag.className = 'diag-banner';
+            if (M < minT) {
+                simDiag.classList.add('overcool');
+                simDiagTitle.textContent = '狀態：過冷風險（低於最低目標）';
+                simDiagBody.textContent = `實測出口溫度 ${M.toFixed(1)} °C 低於下限 ${minT.toFixed(1)} °C，恐產生凝結水滴吸入轉子。請適度關小冷卻水進水閥門。`;
+            } else if (M > maxT) {
+                simDiag.classList.add('overheat');
+                simDiagTitle.textContent = '狀態：冷卻不足（高於最高目標）';
+                simDiagBody.textContent = `實測出口溫度 ${M.toFixed(1)} °C 高於上限 ${maxT.toFixed(1)} °C，散熱不足恐觸發高溫跳機。請適度開大冷卻水進水閥門。`;
+            } else {
+                simDiagTitle.textContent = '狀態：最適散熱區間';
+                simDiagBody.textContent = `實測出口溫度 ${M.toFixed(1)} °C 位於 ${minT.toFixed(1)} ~ ${maxT.toFixed(1)} °C 安全帶，無凝結水擊風險且散熱良好，維持現狀即可。`;
+            }
+        }
+
+        [simA, simD, simC, simM].forEach(el => el.addEventListener('input', () => {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            updateSim();
+        }));
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const p = presets[btn.dataset.preset];
+                simA.value = p.a;
+                simD.value = p.d;
+                simC.value = p.c;
+                simM.value = p.m;
+                updateSim();
+            });
+        });
+
+        /* === INLINE EDIT MODE === */
+        let editMode = false;
+        const editToggle = document.getElementById('editToggle');
+        const editableNodes = document.querySelectorAll('h1, .console-desc, .sop-title, .sop-text, .zone-title, .zone-action, .formula-label, .formula-note');
+
+        function toggleEdit() {
+            editMode = !editMode;
+            editableNodes.forEach(n => { n.contentEditable = editMode ? 'true' : 'false'; });
+            editToggle.textContent = editMode ? 'EDIT MODE: ON (E)' : 'EDIT MODE: OFF (E)';
+            editToggle.classList.toggle('active', editMode);
+        }
+
+        editToggle.addEventListener('click', toggleEdit);
+        window.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && document.activeElement.tagName !== 'INPUT' && !document.activeElement.isContentEditable) {
+                toggleEdit();
+            }
+        });
+
+        updateSim();
+    </script>
+</body>
+</html>
