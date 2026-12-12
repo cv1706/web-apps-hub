@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COTSN 儲槽工程維護與年度工檢巡檢管理系統 v3.0 — 工程師操作指南</title>
+
+    <!-- Google Fonts: Newsreader + Hanken Grotesk + DM Mono + Noto Serif TC + Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           THEME VARIABLES — COBALT GRID (STRICT 2-COLOR)
+           =========================================== */
+        :root {
+            --paper: #F0EBDE;
+            --paper-2: #E6E0CE;
+            --ink: #1F2BE0;
+            --ink-soft: #5560E5;
+            --grid: rgba(31, 43, 224, 0.10);
+            --ink-faint: rgba(31, 43, 224, 0.18);
+
+            --stage-bg: #171923;
+            --slide-bg: var(--paper);
+
+            --font-display: "Newsreader", "Noto Serif TC", Georgia, serif;
+            --font-body: "Hanken Grotesk", "Noto Sans TC", sans-serif;
+            --font-mono: "DM Mono", ui-monospace, monospace;
+
+            --edge: 72px;
+            --pad-top: 94px;
+            --pad-bottom: 112px;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.55s;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           =========================================== */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+            transition: opacity 0.28s ease;
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+            .deck-controls, .edit-hotzone, .edit-toggle, .edit-status {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           COBALT GRID PERMANENT GRAPH-PAPER CANVAS
+           =========================================== */
+        .deck-stage::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, var(--grid) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .slide {
+            background: transparent;
+            color: var(--ink);
+            font-family: var(--font-body);
+        }
+
+        /* Universal Hairlines & Chrome */
+        .hairlines::before,
+        .hairlines::after {
+            content: '';
+            position: absolute;
+            left: var(--edge);
+            right: var(--edge);
+            height: 1.5px;
+            background: var(--ink);
+            z-index: 5;
+            pointer-events: none;
+        }
+        .hairlines::before { top: 28px; }
+        .hairlines::after { bottom: 24px; }
+
+        .chrome-bar-top {
+            position: absolute;
+            top: 40px;
+            left: var(--edge);
+            right: var(--edge);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            letter-spacing: 0.06em;
+            color: var(--ink);
+            z-index: 4;
+        }
+
+        .pagenum {
+            position: absolute;
+            right: var(--edge);
+            bottom: 44px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--ink);
+            letter-spacing: 0.06em;
+            z-index: 5;
+        }
+
+        .nav-hint {
+            position: absolute;
+            left: var(--edge);
+            bottom: 44px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--ink);
+            letter-spacing: 0.06em;
+            opacity: 0.45;
+            z-index: 5;
+        }
+
+        .frame {
+            position: absolute;
+            inset: var(--pad-top) var(--edge) var(--pad-bottom) var(--edge);
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===========================================
+           SHARED COBALT GRID COMPONENTS
+           =========================================== */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1.5px solid var(--ink);
+            padding-bottom: 18px;
+            margin-bottom: 34px;
+            flex-shrink: 0;
+        }
+        .topbar h2 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 62px;
+            line-height: 1.08;
+            letter-spacing: -0.005em;
+            color: var(--ink);
+        }
+        .topbar .lab-tag {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            letter-spacing: 0.06em;
+            color: var(--ink);
+            padding-bottom: 8px;
+        }
+
+        .micro {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink);
+        }
+        .micro-zh {
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 0;
+            color: var(--ink);
+        }
+
+        .mono-tag {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            letter-spacing: 0.05em;
+            color: var(--ink);
+        }
+
+        .ink-badge {
+            display: inline-block;
+            background: var(--ink);
+            color: var(--paper);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            padding: 4px 12px;
+            letter-spacing: 0.05em;
+        }
+
+        /* QR-Block 8x8 Mosaic */
+        .qr-block {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 2px;
+            width: 84px;
+            height: 84px;
+            background: var(--paper);
+            padding: 5px;
+            box-shadow: 0 0 0 2px var(--paper);
+        }
+        .qr-cell { background: transparent; }
+        .qr-cell.on { background: var(--ink); }
+
+        /* Pixel-Glitch SVG */
+        .pixel-glitch {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .pixel-glitch.right { right: 0; width: 420px; }
+        .pixel-glitch.left { left: 0; width: 340px; }
+
+        /* Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .slide.visible .reveal.d1 { transition-delay: 0.06s; }
+        .slide.visible .reveal.d2 { transition-delay: 0.14s; }
+        .slide.visible .reveal.d3 { transition-delay: 0.22s; }
+        .slide.visible .reveal.d4 { transition-delay: 0.30s; }
+        .slide.visible .reveal.d5 { transition-delay: 0.38s; }
+
+        /* ===========================================
+           SLIDE 01: COVER
+           =========================================== */
+        .cover-layout {
+            display: grid;
+            grid-template-columns: 1.32fr 0.68fr;
+            gap: 64px;
+            align-items: center;
+            flex: 1;
+        }
+        .cover-title {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 86px;
+            line-height: 1.15;
+            letter-spacing: -0.008em;
+            margin: 22px 0 30px;
+        }
+        .cover-title em {
+            font-style: italic;
+            font-family: "Newsreader", "Noto Serif TC", serif;
+        }
+        .cover-lede {
+            font-size: 25px;
+            line-height: 1.7;
+            border-left: 3px solid var(--ink);
+            padding-left: 28px;
+            max-width: 940px;
+        }
+        .cover-ledger {
+            background: rgba(230, 224, 206, 0.85);
+            border: 1.5px solid var(--ink);
+            padding: 34px;
+            position: relative;
+        }
+        .cover-ledger-head {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1.5px solid var(--ink);
+            padding-bottom: 14px;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+            font-size: 15px;
+        }
+        .cover-ledger-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--ink-faint);
+            font-size: 21px;
+        }
+        .cover-ledger-row:last-child { border-bottom: none; }
+        .vbig-stat {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 46px;
+            line-height: 1;
+        }
+        .cover-bottom-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 28px;
+            border-top: 1.5px solid var(--ink);
+            padding-top: 20px;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        .cover-bottom-strip .mono-tag {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        /* ===========================================
+           SLIDE 02: DUAL-TRACK INDEX (2x3 GRID)
+           =========================================== */
+        .track-banner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 34px;
+        }
+        .track-box {
+            border: 1.5px solid var(--ink);
+            background: rgba(230, 224, 206, 0.55);
+            padding: 24px 28px;
+        }
+        .track-box-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--ink);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .track-box h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 32px;
+        }
+        .flow-chain {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .index-grid-2x3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 56px;
+            flex: 1;
+        }
+        .index-row {
+            display: grid;
+            grid-template-columns: 64px 1fr;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--ink-faint);
+            align-items: start;
+        }
+        .index-row h4 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 28px;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        .index-row p {
+            font-size: 19px;
+            line-height: 1.6;
+        }
+
+        /* ===========================================
+           SLIDE 03: TRACK 1 — 31-COL MASTER & RULES
+           =========================================== */
+        .cols-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 34px;
+        }
+        .col-card {
+            border: 1.5px solid var(--ink);
+            padding: 24px;
+            background: rgba(240, 235, 222, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .col-card-range {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            border-bottom: 1px solid var(--ink);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .col-card h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 30px;
+            margin-bottom: 12px;
+            line-height: 1.25;
+        }
+        .col-card ul {
+            list-style: none;
+            font-size: 18px;
+            line-height: 1.65;
+        }
+        .col-card li {
+            padding: 5px 0;
+            border-bottom: 1px solid var(--ink-faint);
+        }
+        .col-card li:last-child { border-bottom: none; }
+
+        .rules-strip {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 36px;
+            flex: 1;
+        }
+        .rule-panel {
+            border-top: 1.5px solid var(--ink);
+            padding-top: 20px;
+        }
+        .rule-panel h4 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .rule-panel p {
+            font-size: 20px;
+            line-height: 1.68;
+        }
+        .formula-box {
+            margin-top: 14px;
+            background: var(--paper-2);
+            border: 1px solid var(--ink);
+            padding: 14px 18px;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            line-height: 1.55;
+        }
+
+        /* ===========================================
+           SLIDE 04: TRACK 2 — MOD ENGINE & BL1 SWITCH
+           =========================================== */
+        .mod-layout {
+            display: grid;
+            grid-template-columns: 1.18fr 0.82fr;
+            gap: 48px;
+            flex: 1;
+        }
+        .formula-hero {
+            border: 1.5px solid var(--ink);
+            background: var(--paper-2);
+            padding: 22px 26px;
+            font-family: var(--font-mono);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .layer-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .layer-item {
+            display: grid;
+            grid-template-columns: 92px 1fr;
+            gap: 18px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--ink-faint);
+        }
+        .layer-item:last-child { border-bottom: none; }
+        .layer-item h4 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+        .layer-item p {
+            font-size: 19px;
+            line-height: 1.58;
+        }
+
+        .right-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .switch-card {
+            border: 1.5px solid var(--ink);
+            padding: 26px;
+            background: rgba(240, 235, 222, 0.9);
+        }
+        .switch-card h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .switch-card p {
+            font-size: 19px;
+            line-height: 1.65;
+        }
+        .warning-box {
+            border: 1.5px solid var(--ink);
+            background: var(--ink);
+            color: var(--paper);
+            padding: 26px;
+        }
+        .warning-box .mono-tag,
+        .warning-box h3,
+        .warning-box p {
+            color: var(--paper);
+        }
+        .warning-box h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 30px;
+            margin: 8px 0 10px;
+        }
+        .warning-box p {
+            font-size: 19px;
+            line-height: 1.65;
+        }
+
+        /* ===========================================
+           SLIDE 05: WORKLOAD MATRIX & PIXEL-STACK CHART
+           =========================================== */
+        .workload-layout {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 52px;
+            flex: 1;
+            align-items: stretch;
+        }
+        .dict-card {
+            border: 1.5px solid var(--ink);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            background: rgba(230, 224, 206, 0.55);
+        }
+        .dict-card h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .dict-card p {
+            font-size: 19px;
+            line-height: 1.62;
+        }
+        .eng-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .eng-table th {
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            padding: 12px 10px;
+            border-bottom: 1.5px solid var(--ink);
+        }
+        .eng-table td {
+            padding: 16px 10px;
+            border-bottom: 1px solid var(--ink-faint);
+            font-size: 20px;
+        }
+        .eng-table .num-cell {
+            font-family: var(--font-display);
+            font-size: 34px;
+        }
+
+        /* Pixel-Stack Bar Chart */
+        .chart-panel {
+            border: 1.5px solid var(--ink);
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: rgba(240, 235, 222, 0.85);
+        }
+        .chart-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 16px;
+        }
+        .chart-head h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 34px;
+        }
+        .pixel-chart {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 14px;
+            height: 360px;
+            align-items: end;
+            padding-top: 20px;
+        }
+        .stack-col {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 4px;
+            height: 100%;
+        }
+        .p-cell {
+            height: 22px;
+            width: 100%;
+            background: var(--grid);
+        }
+        .p-cell.on {
+            background: var(--ink);
+        }
+        .chart-axis {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 14px;
+            border-top: 1.5px solid var(--ink);
+            padding-top: 12px;
+            margin-top: 12px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 15px;
+        }
+        .chart-caption {
+            margin-top: 18px;
+            font-size: 18px;
+            line-height: 1.6;
+            border-top: 1px solid var(--ink-faint);
+            padding-top: 14px;
+        }
+
+        /* ===========================================
+           SLIDE 06: MOBILE WEB APP WAR ROOM
+           =========================================== */
+        .webapp-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 0.92fr;
+            gap: 32px;
+            flex: 1;
+        }
+        .wa-col {
+            border: 1.5px solid var(--ink);
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: rgba(240, 235, 222, 0.85);
+        }
+        .wa-col.shaded {
+            background: rgba(230, 224, 206, 0.72);
+        }
+        .wa-col h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 34px;
+            margin: 10px 0 18px;
+            line-height: 1.22;
+        }
+        .wa-step {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--ink-faint);
+            font-size: 19px;
+            line-height: 1.6;
+        }
+        .wa-step:last-child { border-bottom: none; }
+        .wa-step strong {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .stat-group-box {
+            border: 1px solid var(--ink);
+            padding: 18px 20px;
+            margin-top: 14px;
+            background: var(--paper);
+        }
+        .stat-group-box .mono-tag { display: block; margin-bottom: 6px; }
+        .stat-group-box p { font-size: 18px; line-height: 1.58; }
+
+        /* ===========================================
+           SLIDE 07: LEDGER TABLE (BEFORE VS AFTER)
+           =========================================== */
+        .ledger-table {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .ledger-grid-row {
+            display: grid;
+            grid-template-columns: 76px 0.85fr 1.25fr 1.25fr 0.95fr;
+            gap: 28px;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--ink-faint);
+            align-items: center;
+        }
+        .ledger-grid-row.header {
+            border-bottom: 1.5px solid var(--ink);
+            padding: 0 0 14px 0;
+            font-family: var(--font-mono);
+            font-size: 15px;
+        }
+        .ledger-grid-row:last-child { border-bottom: none; }
+        .l-name {
+            font-family: var(--font-display);
+            font-size: 28px;
+            line-height: 1.22;
+        }
+        .l-body {
+            font-size: 19px;
+            line-height: 1.55;
+        }
+        .l-body.dim { opacity: 0.72; }
+        .l-delta {
+            font-family: var(--font-mono);
+            font-size: 20px;
+            line-height: 1.4;
+        }
+        .l-delta::before { content: "↑ "; }
+        .l-delta.down::before { content: "↓ "; }
+
+        /* ===========================================
+           SLIDE 08: MENUS, DEPLOY SOP & CLOSING
+           =========================================== */
+        .sop-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 56px;
+            flex: 1;
+        }
+        .menu-card {
+            border: 1.5px solid var(--ink);
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            background: rgba(240, 235, 222, 0.9);
+        }
+        .menu-card h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 30px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--ink);
+            padding-bottom: 10px;
+        }
+        .menu-card ul {
+            list-style: none;
+            font-size: 18px;
+            line-height: 1.65;
+        }
+        .menu-card li {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--ink-faint);
+        }
+        .menu-card li:last-child { border-bottom: none; }
+        .menu-card code {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            background: var(--paper-2);
+            padding: 2px 6px;
+        }
+
+        .deploy-col {
+            border-left: 1.5px solid var(--ink);
+            padding-left: 44px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .deploy-step {
+            display: grid;
+            grid-template-columns: 56px 1fr;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--ink-faint);
+            font-size: 20px;
+            line-height: 1.55;
+        }
+        .deploy-step:last-child { border-bottom: none; }
+        .colophon-sign {
+            border-top: 1.5px solid var(--ink);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .colophon-sign h3 {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-size: 46px;
+            line-height: 1.08;
+        }
+
+        /* ===========================================
+           OUTSIDE-STAGE CONTROLS & INLINE EDITING
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(23, 25, 35, 0.82);
+            border: 1px solid rgba(240, 235, 222, 0.25);
+            padding: 7px 14px;
+            backdrop-filter: blur(8px);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--paper);
+        }
+        .ctrl-btn {
+            background: transparent;
+            border: 1px solid rgba(240, 235, 222, 0.35);
+            color: var(--paper);
+            padding: 4px 10px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+        .ctrl-btn:hover { background: var(--ink); border-color: var(--ink); }
+        .ctrl-dots { display: flex; gap: 6px; }
+        .ctrl-dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(240, 235, 222, 0.3);
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+        .ctrl-dot.active { background: var(--paper); width: 20px; }
+
+        /* Inline Editing (JS-based 400ms grace period) */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10001;
+            background: var(--ink);
+            color: var(--paper);
+            border: 1.5px solid var(--paper);
+            padding: 7px 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        body.edit-mode [contenteditable="true"] {
+            outline: 1.5px dashed var(--ink);
+            background: rgba(255, 255, 255, 0.45);
+        }
+        .edit-status {
+            position: fixed;
+            top: 16px;
+            left: 156px;
+            z-index: 10001;
+            background: var(--paper);
+            color: var(--ink);
+            border: 1.5px solid var(--ink);
+            padding: 7px 14px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            display: none;
+        }
+        body.edit-mode .edit-status { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Inline Edit Controls -->
+    <div class="edit-hotzone" title="點擊或按 E 進入文字編輯模式"></div>
+    <button class="edit-toggle" id="editToggle" title="切換編輯模式 (E)">EDIT MODE</button>
+    <div class="edit-status" id="editStatus">EDITING ON · 點擊文字直接修改 · Ctrl+S 匯出儲存</div>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ===================================================
+                 SLIDE 01: COVER
+                 =================================================== -->
+            <section class="slide active visible hairlines" data-slide="1">
+                <!-- Pixel-Glitch Right Column Decoration -->
+                <svg class="pixel-glitch right" viewBox="0 0 420 1080" fill="none" aria-hidden="true">
+                    <defs>
+                        <pattern id="scanlines1" width="8" height="1080" patternUnits="userSpaceOnUse">
+                            <line x1="2" y1="0" x2="2" y2="1080" stroke="#1F2BE0" stroke-width="2" opacity="0.28"/>
+                        </pattern>
+                    </defs>
+                    <rect x="260" y="0" width="160" height="240" fill="url(#scanlines1)"/>
+                    <rect x="300" y="240" width="120" height="210" fill="url(#scanlines1)"/>
+                    <rect x="220" y="450" width="200" height="180" fill="url(#scanlines1)"/>
+                    <rect x="320" y="630" width="100" height="240" fill="url(#scanlines1)"/>
+                    <rect x="280" y="870" width="140" height="210" fill="url(#scanlines1)"/>
+                </svg>
+
+                <div class="chrome-bar-top">
+                    <div><span class="ink-badge">COTSN // V3.0</span> 北區客戶端儲槽全方位維運體系</div>
+                    <div>FIELD ENGINEER OPERATIONS MONOGRAPH · 2026.11</div>
+                </div>
+
+                <div class="frame">
+                    <div class="cover-layout">
+                        <div>
+                            <div class="mono-tag reveal d1" style="display:flex;align-items:center;gap:14px;">
+                                <div class="qr-block" style="width:42px;height:42px;padding:3px;" aria-hidden="true">
+                                    <div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div>
+                                    <div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell on"></div>
+                                </div>
+                                雙軌維護決策流 × 同餘模運算排程引擎
+                            </div>
+                            <h1 class="cover-title reveal d2">
+                                COTSN 儲槽工程維護與<br>
+                                年度工檢巡檢<em>管理系統</em>
+                            </h1>
+                            <p class="cover-lede reveal d3">
+                                專為現場與排程工程師打造的一頁式操作指南。整合 31 欄方案 A 主檔、Apps Script 行動戰情室、以及 BL1 跨年度單鍵切換排程，徹底根除跨年調表、#VALUE! 錯誤與責任工程師逐槽修改痛點。
+                            </p>
+                        </div>
+
+                        <aside class="cover-ledger reveal d3">
+                            <div class="cover-ledger-head">
+                                <span>SYSTEM TELEMETRY</span>
+                                <span>162 VESSELS / 108 CLIENTS</span>
+                            </div>
+                            <div class="cover-ledger-row">
+                                <span>跨年度排程工時縮減</span>
+                                <span class="vbig-stat">99.9%</span>
+                            </div>
+                            <div class="cover-ledger-row">
+                                <span>月度人工填寫格數</span>
+                                <span class="vbig-stat">0 格</span>
+                            </div>
+                            <div class="cover-ledger-row">
+                                <span>報表公式錯誤率</span>
+                                <span class="vbig-stat">0.0%</span>
+                            </div>
+                            <div class="cover-ledger-row">
+                                <span>年度預算執行達成率</span>
+                                <span class="vbig-stat">100%</span>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <div class="cover-bottom-strip reveal d4">
+                        <div>
+                            <span class="mono-tag">01 // 軌道一決策流</span>
+                            31 欄主檔、洗桶連動油漆與 eMOC 展延
+                        </div>
+                        <div>
+                            <span class="mono-tag">02 // 軌道二模運算</span>
+                            BL1 跨年切換與雙層型態防護
+                        </div>
+                        <div>
+                            <span class="mono-tag">03 // 負荷量化看板</span>
+                            108 家客戶字典與出勤尖峰監控
+                        </div>
+                        <div>
+                            <span class="mono-tag">04 // 行動戰情室</span>
+                            Web App 單槽與一鍵批次回報
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">01 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 02: DUAL-TRACK SSOT ARCHITECTURE
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="2">
+                <div class="chrome-bar-top">
+                    <div>COTSN V3.0 // ARCHITECTURE</div>
+                    <div>SSOT DUAL-TRACK DATA FLOW</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>雙軌並行資料流與六大核心模組</h2>
+                        <span class="lab-tag">TRACK 01 &amp; TRACK 02 // OVERVIEW</span>
+                    </div>
+
+                    <div class="track-banner reveal d2">
+                        <div class="track-box">
+                            <div class="track-box-head">
+                                <h3>軌道一：儲槽工程維護決策流</h3>
+                                <span class="mono-tag">WASH / PAINT / DR</span>
+                            </div>
+                            <div class="flow-chain">
+                                01_RAW_工檢主檔 → [A 欄序號比對] → 02_儲槽主檔_Master (31欄)<br>
+                                行動戰情室 Web App → 03_施工紀錄_Logs → MAXIFS 動態滾動<br>
+                                → 產出：04_今年度待執行清單 &amp; 05_下年度詢價清單
+                            </div>
+                        </div>
+                        <div class="track-box">
+                            <div class="track-box-head">
+                                <h3>軌道二：年度工檢與巡檢排程流</h3>
+                                <span class="mono-tag">MOD ENGINE / BL1</span>
+                            </div>
+                            <div class="flow-chain">
+                                00_客戶工程師對照表 (108家) → XLOOKUP → 工檢日期排定表 (AZ欄)<br>
+                                BL1 排程年度 (2026/2027) → SWITCH 映射 → BF 動態工檢基準日<br>
+                                + V 欄頻率 + 型態防護 → 1~12 月模運算 → 工程師出勤負荷看板
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="index-grid-2x3 reveal d3">
+                        <div class="index-row">
+                            <span class="mono-tag">01</span>
+                            <div>
+                                <h4>雙向模運算排程引擎</h4>
+                                <p>以預計受檢月為單一錨點，依 V 欄頻率自動雙向鋪排 1 至 12 月自主巡檢「V」，告別 585 格人工輸入。</p>
+                            </div>
+                        </div>
+                        <div class="index-row">
+                            <span class="mono-tag">02</span>
+                            <div>
+                                <h4>BL1 單表跨年度動態切換</h4>
+                                <p>切換表頭下拉選單（2025–2028），全表 162 座儲槽工檢日、月度排程與負荷看板 0.1 秒同步更新。</p>
+                            </div>
+                        </div>
+                        <div class="index-row">
+                            <span class="mono-tag">03</span>
+                            <div>
+                                <h4>責任工程師獨立對照字典</h4>
+                                <p>108 家客戶唯一鍵與工程師綁定，轄區交接只需修改對照表一次，主表透過 XLOOKUP 即時同步。</p>
+                            </div>
+                        </div>
+                        <div class="index-row">
+                            <span class="mono-tag">04</span>
+                            <div>
+                                <h4>全防護型態過濾與拆桶隔離</h4>
+                                <p>精準識別「拆桶、未安裝、NA、換桶、遷移」，結合 NOT(ISNUMBER) 與 IFERROR 實現 0 報錯。</p>
+                            </div>
+                        </div>
+                        <div class="index-row">
+                            <span class="mono-tag">05</span>
+                            <div>
+                                <h4>工程師出勤負荷量化看板</h4>
+                                <p>交叉統計法定工檢與自主巡檢場次，提前識別 4 月、9 月人力尖峰，協助主管進行動態排班。</p>
+                            </div>
+                        </div>
+                        <div class="index-row">
+                            <span class="mono-tag">06</span>
+                            <div>
+                                <h4>儲槽維護決策閉環</h4>
+                                <p>確立油漆完工自動連動洗桶日，並打通狀態良好展延 1 年與核可預算替代施作的現場調度機制。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">02 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 03: TRACK 1 — 31-COLUMN MASTER & CLOSED LOOP
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="3">
+                <div class="chrome-bar-top">
+                    <div>TRACK 01 // MASTER SCHEMA</div>
+                    <div>02_儲槽主檔_MASTER (方案 A · 31 欄)</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>軌道一：31 欄主檔架構與維護決策閉環</h2>
+                        <span class="lab-tag">PRIMARY KEY: COL A (設備序號)</span>
+                    </div>
+
+                    <div class="cols-grid reveal d2">
+                        <div class="col-card">
+                            <div>
+                                <div class="col-card-range"><span>COLS A — L</span><span>12 欄</span></div>
+                                <h3>基本維護參數欄</h3>
+                                <ul>
+                                    <li>設備序號（不可變主鍵）、代檢編號</li>
+                                    <li>客戶名稱、裝設地址、聯絡電話</li>
+                                    <li>內容物氣體、型式、分類、容積、MAWP</li>
+                                    <li>K 欄自定義洗桶頻率 / L 欄油漆頻率</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-card">
+                            <div>
+                                <div class="col-card-range"><span>COLS M — R</span><span>6 欄</span></div>
+                                <h3>洗桶與油漆運算欄</h3>
+                                <ul>
+                                    <li>M 欄：最新洗桶日（取洗桶/油漆最大值）</li>
+                                    <li>N 欄：最新油漆日（自 Logs 抓取）</li>
+                                    <li>O / P 欄：下次洗桶與油漆執行年份</li>
+                                    <li>Q / R 欄：狀態判定（整合拆桶與展延）</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-card">
+                            <div>
+                                <div class="col-card-range"><span>COLS U — Z</span><span>6 欄</span></div>
+                                <h3>破裂片生命週期欄</h3>
+                                <ul>
+                                    <li>破裂片規格與耐壓水壓（barg）</li>
+                                    <li>自定義換片週期與最新換片日期</li>
+                                    <li>下次換片年份自動推算</li>
+                                    <li>Z 欄：破裂片狀態（綁定 AB 欄 eMOC）</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-card">
+                            <div>
+                                <div class="col-card-range"><span>COLS AB — AE</span><span>4 欄</span></div>
+                                <h3>展延與預算替代欄</h3>
+                                <ul>
+                                    <li>AB 欄：破裂片 eMOC 展延核准文號</li>
+                                    <li>AC 欄：洗桶外觀良好展延核准年份</li>
+                                    <li>AD 欄：油漆塗裝完好展延核准年份</li>
+                                    <li>AE 欄：預算替代施作承接來源備註</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rules-strip reveal d3">
+                        <div class="rule-panel">
+                            <h4>核心定義：洗桶即桶身清潔，油漆自動連動洗桶</h4>
+                            <p>
+                                現場確立「洗桶」實質為「桶身清潔（外觀清洗）」。施作油漆時前置道次必包含全槽高壓清洗，因此系統鎖定「最新油漆日」視同「洗桶完成日」，M 欄公式自動取兩者較大值並推進下次洗桶年，消除重複發包支出。
+                            </p>
+                            <div class="formula-box">
+                                M4 = MAX(MAXIFS(Logs!D:D, B:B, A4, C:C, "洗桶"), MAXIFS(Logs!D:D, B:B, A4, C:C, "油漆"))
+                            </div>
+                        </div>
+                        <div class="rule-panel">
+                            <h4>三合一黃金排程與預算替代調度</h4>
+                            <p>
+                                <strong>聯合施作判定（AA 欄）：</strong>洗桶、油漆、破裂片同年到期時自動提示「三大工程同梯施作」，共用大型吊車進場並免除二次排氣損耗，節省 30% 至 40% 成本。<br><br>
+                                <strong>預算替代閉環：</strong>槽體狀態良好核准展延 1 年後，原核可預算立即標註「釋出」，改由替補儲槽承接並寫入 AE 欄，確保年度資本支出 100% 達成。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">03 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 04: TRACK 2 — MOD ENGINE & BL1 YEAR SWITCH
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="4">
+                <div class="chrome-bar-top">
+                    <div>TRACK 02 // SCHEDULING ENGINE</div>
+                    <div>COTSN-工檢日期排定表 (BL:BW 模運算)</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>軌道二：MOD 雙向排程引擎與跨年度切換</h2>
+                        <span class="lab-tag">ZERO #VALUE! · 4-LAYER DEFENSE</span>
+                    </div>
+
+                    <div class="mod-layout">
+                        <div class="reveal d2">
+                            <div class="formula-hero">
+                                <span class="ink-badge" style="margin-bottom:10px;">BL5 標準公式（向右向下自動鋪排 1–12 月）</span><br>
+                                =IF(OR($V5="", NOT(ISNUMBER($V5)), $V5&lt;=0, $BF5="", $BF5="NA", NOT(ISNUMBER($BF5)), ISNUMBER(SEARCH("拆桶",$G5)), ...), "", IFERROR(IF(BL$4=MONTH($BF5), "工檢", IF(MOD(BL$4-MONTH($BF5), $V5)=0, "V", "")), ""))
+                            </div>
+
+                            <div class="layer-list">
+                                <div class="layer-item">
+                                    <span class="mono-tag">LAYER 01</span>
+                                    <div>
+                                        <h4>型態與特殊狀態防禦</h4>
+                                        <p>檢查 V 欄頻率非數值/空值/≤0、BF 欄為 NA 或非日期，以及包含「拆桶、未安裝、換桶、遷移」字串者，一律安全輸出空白。</p>
+                                    </div>
+                                </div>
+                                <div class="layer-item">
+                                    <span class="mono-tag">LAYER 02</span>
+                                    <div>
+                                        <h4>法定工檢基準月標定</h4>
+                                        <p>當欄位月份 BL$4 等於動態工檢基準月 MONTH($BF5) 時，自動標註「工檢」（紅底深紅字顯示）。</p>
+                                    </div>
+                                </div>
+                                <div class="layer-item">
+                                    <span class="mono-tag">LAYER 03</span>
+                                    <div>
+                                        <h4>同餘模運算雙向推移</h4>
+                                        <p>若 (目標月份 − 工檢月份) 可被 V 欄頻率整除 (MOD = 0)，無論工檢前後皆自動標註自主巡檢「V」。</p>
+                                    </div>
+                                </div>
+                                <div class="layer-item">
+                                    <span class="mono-tag">LAYER 04</span>
+                                    <div>
+                                        <h4>IFERROR 全局防護罩</h4>
+                                        <p>捕捉任何潛在型態例外並靜默轉為空白，徹底根除舊版 12 至 15 處 #VALUE! 崩潰問題。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="right-stack reveal d3">
+                            <div class="switch-card">
+                                <span class="mono-tag">SINGLE-CELL YEAR CONTROL // BK1 &amp; BL1</span>
+                                <h3>單表跨年度動態切換機制</h3>
+                                <p>
+                                    表頭 BL1 設為年度下拉選單（2025 / 2026 / 2027 / 2028）。BF 欄動態工檢基準日透過 <strong>SWITCH($BL$1)</strong> 自動切換取值對象：切至 2026 取 AL 欄，切至 2027 取 AK 欄（保留人工自訂規劃）。全表 162 座儲槽排程與負荷看板瞬間重算。
+                                </p>
+                            </div>
+
+                            <div class="warning-box">
+                                <span class="mono-tag">CRITICAL SOP // DO NOT DELETE COLUMNS</span>
+                                <h3>輔助推移欄 BB:BK 嚴禁整欄刪除</h3>
+                                <p>
+                                    BB 至 BK 原為舊版人工推移輔助欄，新版僅保留位於其中的 <strong>BF 欄（第 58 欄，工檢基準日）</strong>。若整批刪除 BB:BK 將抹除 BF 欄並引發全表 #REF!。<br>
+                                    <strong>標準操作：</strong>選取 BB 至 BK 欄 → 右鍵「群組資料欄」或「隱藏資料欄」，使 BA 欄無縫銜接 BL 欄（1 月）。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">04 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 05: DECOUPLED DICT & WORKLOAD MATRIX
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="5">
+                <div class="chrome-bar-top">
+                    <div>MODULE 03 // WORKLOAD ANALYTICS</div>
+                    <div>工程師出勤負荷量化監控看板</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>客戶工程師解耦字典與出勤負荷看板</h2>
+                        <span class="lab-tag">108 CLIENTS → 162 VESSELS</span>
+                    </div>
+
+                    <div class="workload-layout">
+                        <div class="reveal d2">
+                            <div class="dict-card">
+                                <span class="mono-tag">00_客戶工程師對照表 // XLOOKUP</span>
+                                <h3>單點維護，全表即時同步</h3>
+                                <p>
+                                    將 162 座儲槽收斂為 108 家獨立客戶唯一鍵。主表 AZ 欄透過 <code>=IFERROR(XLOOKUP(G5, 對照表!$A:$A, 對照表!$B:$B, "未指派"), "未指派")</code> 自動抓人。轄區交接只需改對照表 1 處，維護次數縮減 66%。
+                                </p>
+                            </div>
+
+                            <table class="eng-table">
+                                <thead>
+                                    <tr>
+                                        <th>責任工程師</th>
+                                        <th>管轄儲槽數</th>
+                                        <th>監控項目</th>
+                                        <th>營運管理重點</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Gino.HSU</strong></td>
+                                        <td class="num-cell">92 座</td>
+                                        <td>法定工檢 + 巡檢</td>
+                                        <td>主力重載區，需留意 4/9 月尖峰協調</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Lance</strong></td>
+                                        <td class="num-cell">64 座</td>
+                                        <td>法定工檢 + 巡檢</td>
+                                        <td>次高負荷區，跨廠區路線合併調度</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Kevin.YANG</strong></td>
+                                        <td class="num-cell">6 座</td>
+                                        <td>法定工檢 + 巡檢</td>
+                                        <td>機動支援與系統維運核心負責人</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>全體合計</strong></td>
+                                        <td class="num-cell">162 座</td>
+                                        <td>年度總工時基準</td>
+                                        <td>即時交叉加總，杜絕現場過勞風險</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="chart-panel reveal d3">
+                            <div>
+                                <div class="chart-head">
+                                    <h3>全區月度出勤尖峰分佈示意</h3>
+                                    <span class="mono-tag">PIXEL-STACK MONITOR</span>
+                                </div>
+                                <div class="pixel-chart" aria-label="1至12月出勤負荷像素堆疊圖">
+                                    <!-- 12 months: Apr (38) and Sep (40) highlighted as peak -->
+                                    <div class="stack-col" title="1月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="2月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="3月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="4月: 38場受檢尖峰"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="5月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="6月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="7月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="8月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="9月: 40場受檢尖峰"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div></div>
+                                    <div class="stack-col" title="10月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="11月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                    <div class="stack-col" title="12月"><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell on"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div><div class="p-cell"></div></div>
+                                </div>
+                                <div class="chart-axis">
+                                    <span>01</span><span>02</span><span>03</span><span><strong>04★</strong></span>
+                                    <span>05</span><span>06</span><span>07</span><span>08</span>
+                                    <span><strong>09★</strong></span><span>10</span><span>11</span><span>12</span>
+                                </div>
+                            </div>
+                            <div class="chart-caption">
+                                <strong>尖峰預警：</strong>看板於年初即精準辨識 <strong>4 月（受檢 38 場）</strong> 與 <strong>9 月（受檢 40 場）</strong> 兩大業務尖峰，供主管提前調節休假與協力廠商支援人力。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">05 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 06: MOBILE WEB APP WAR ROOM
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="6">
+                <div class="chrome-bar-top">
+                    <div>FIELD MOBILE OPS // APPS SCRIPT WEB APP</div>
+                    <div>COTSN 儲槽工程行動戰情室操作指引</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>行動端 Web App 戰情室與一鍵批次回報</h2>
+                        <span class="lab-tag">SINGLE / BATCH / PROGRESS STATS</span>
+                    </div>
+
+                    <div class="webapp-grid reveal d2">
+                        <div class="wa-col">
+                            <div>
+                                <span class="ink-badge">MODE A // 單槽快速回報</span>
+                                <h3>即時規格展開與雙工單連動</h3>
+                                <div class="wa-step">
+                                    <strong>STEP 01 · 選取儲槽</strong>
+                                    下拉選擇序號後，即時顯示客戶地址、氣體、容積、壓力、破裂片規格與目前展延/替代狀態。
+                                </div>
+                                <div class="wa-step">
+                                    <strong>STEP 02 · 油漆自動寫入雙工單</strong>
+                                    選取「油漆」完工送出時，後端自動寫入「油漆」與「洗桶」雙紀錄，主檔 M 欄與 N 欄同步更新。
+                                </div>
+                                <div class="wa-step">
+                                    <strong>STEP 03 · 展延與預算釋出</strong>
+                                    選取「洗桶/油漆展延評估」時，預設帶入 +1 年並開啟預算釋出與指定替補儲槽選單。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wa-col shaded">
+                            <div>
+                                <span class="ink-badge">MODE B // 批次多選回報</span>
+                                <h3>三大途徑一鍵處理同廠多槽</h3>
+                                <div class="wa-step">
+                                    <strong>途徑 A · 同廠一鍵全選</strong>
+                                    點擊頂部快捷膠囊（如 +全選 卓越光纖 (2)），瞬間勾選該客戶名下全部儲槽。
+                                </div>
+                                <div class="wa-step">
+                                    <strong>途徑 B · 清單檢索勾選</strong>
+                                    依客戶關鍵字、地址或設備序號即時過濾，自由勾選多座儲槽。
+                                </div>
+                                <div class="wa-step">
+                                    <strong>途徑 C · 從待辦一鍵帶入</strong>
+                                    在「今年度待辦」分頁勾選卡片後，點擊底部浮動列「帶入批次完工回報」自動跳轉並帶入。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wa-col">
+                            <div>
+                                <span class="ink-badge">TAB 04 // 進度統計分頁</span>
+                                <h3>雙群組完成百分比儀表板</h3>
+                                <p style="font-size:19px;line-height:1.6;">
+                                    依工程性質拆分為兩大獨立統計模組，同時顯示「現場實體完工率」與「管理達成率（含展延核准）」：
+                                </p>
+                                <div class="stat-group-box">
+                                    <span class="mono-tag">GROUP 01 // 桶體維護組</span>
+                                    <p>合併統計全年度「洗桶清洗」與「外觀油漆」雙軌執行率（已完工數 / 年度應執行數）。</p>
+                                </div>
+                                <div class="stat-group-box">
+                                    <span class="mono-tag">GROUP 02 // 破裂片獨立保安組</span>
+                                    <p>獨立追蹤高壓氣體超壓洩放裝置更換進度，與 eMOC 變更管理展延受控比率。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">06 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 07: QUANTITATIVE IMPACT LEDGER TABLE
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="7">
+                <div class="chrome-bar-top">
+                    <div>IMPACT ASSESSMENT // BEFORE VS. AFTER</div>
+                    <div>V3.0 系統架構重構量化效益對照表</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>系統改善效益全景對照表</h2>
+                        <span class="lab-tag">6 DIMENSIONS · VERIFIED METRICS</span>
+                    </div>
+
+                    <div class="ledger-table reveal d2">
+                        <div class="ledger-grid-row header">
+                            <span>NO.</span>
+                            <span>評估維度</span>
+                            <span>改善前（舊版人工維護）</span>
+                            <span>改善後（v3.0 自動體系）</span>
+                            <span>量化改善成效</span>
+                        </div>
+
+                        <div class="ledger-grid-row">
+                            <span class="mono-tag">01</span>
+                            <span class="l-name">跨年度排程工時</span>
+                            <span class="l-body dim">年底逐欄剪貼與手動修改公式，耗時 3 至 4 小時</span>
+                            <span class="l-body">表頭 BL1 一鍵切換年度，162 座儲槽瞬時重算</span>
+                            <span class="l-delta down">工時縮減 99.9% (4h→1s)</span>
+                        </div>
+
+                        <div class="ledger-grid-row">
+                            <span class="mono-tag">02</span>
+                            <span class="l-name">月度巡檢手動輸入</span>
+                            <span class="l-body dim">1 至 12 月共 585 格人工輸入「V」，易漏抓偏移</span>
+                            <span class="l-body">MOD 同餘模運算自動週期推算，人工鍵入歸零</span>
+                            <span class="l-delta down">手動格數減少 100% (0格)</span>
+                        </div>
+
+                        <div class="ledger-grid-row">
+                            <span class="mono-tag">03</span>
+                            <span class="l-name">工程師交接維護</span>
+                            <span class="l-body dim">主表逐列搜尋修改，平均需更動 162 處</span>
+                            <span class="l-body">獨立對照字典單點修改 1 次，XLOOKUP 同步</span>
+                            <span class="l-delta down">維護次數縮減 66%</span>
+                        </div>
+
+                        <div class="ledger-grid-row">
+                            <span class="mono-tag">04</span>
+                            <span class="l-name">報表公式錯誤率</span>
+                            <span class="l-body dim">NA、未安裝導致 MONTH 崩潰，約 12–15 處 #VALUE!</span>
+                            <span class="l-body">NOT(ISNUMBER) + IFERROR 雙層防護安全轉空白</span>
+                            <span class="l-delta down">錯誤率降至 0%</span>
+                        </div>
+
+                        <div class="ledger-grid-row">
+                            <span class="mono-tag">05</span>
+                            <span class="l-name">年度預算執行率</span>
+                            <span class="l-body dim">槽體展延後原編列預算閒置，執行率約 82%–87%</span>
+                            <span class="l-body">建立預算替代施作機制，閒置額度即時轉移承接</span>
+                            <span class="l-delta">預算執行率 100%</span>
+                        </div>
+
+                        <div class="ledger-grid-row">
+                            <span class="mono-tag">06</span>
+                            <span class="l-name">吊車與進場成本</span>
+                            <span class="l-body dim">各工程分散發包獨立進場，重複產生吊裝排空費</span>
+                            <span class="l-body">三合一 / 二合一黃金排程提示，促成同梯聯合施作</span>
+                            <span class="l-delta down">進場成本節省 30%–40%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">07 / 08</div>
+            </section>
+
+            <!-- ===================================================
+                 SLIDE 08: CUSTOM MENUS, DEPLOY SOP & COLOPHON
+                 =================================================== -->
+            <section class="slide hairlines" data-slide="8">
+                <!-- Left-edge Pixel-Glitch Decoration (Colophon Mirror) -->
+                <svg class="pixel-glitch left" viewBox="0 0 340 1080" fill="none" aria-hidden="true">
+                    <defs>
+                        <pattern id="scanlines2" width="8" height="1080" patternUnits="userSpaceOnUse">
+                            <line x1="2" y1="0" x2="2" y2="1080" stroke="#1F2BE0" stroke-width="2" opacity="0.22"/>
+                        </pattern>
+                    </defs>
+                    <rect x="0" y="0" width="140" height="260" fill="url(#scanlines2)"/>
+                    <rect x="0" y="260" width="90" height="220" fill="url(#scanlines2)"/>
+                    <rect x="0" y="480" width="170" height="200" fill="url(#scanlines2)"/>
+                    <rect x="0" y="680" width="110" height="400" fill="url(#scanlines2)"/>
+                </svg>
+
+                <div class="chrome-bar-top">
+                    <div>OPERATIONS &amp; DEPLOYMENT // SOP</div>
+                    <div>專屬功能選單與 APPS SCRIPT 發布標準作業</div>
+                </div>
+
+                <div class="frame">
+                    <div class="topbar reveal d1">
+                        <h2>試算表專屬選單與線上部署 SOP</h2>
+                        <span class="lab-tag">GOVERNANCE &amp; RELEASE</span>
+                    </div>
+
+                    <div class="sop-layout">
+                        <div class="reveal d2">
+                            <div class="menu-card">
+                                <h3>【工檢與巡檢排程優化】選單（排程專用）</h3>
+                                <ul>
+                                    <li><code>1. 建立/更新「客戶與工程師對照表」</code>：自動抽取 108 家客戶唯一字典</li>
+                                    <li><code>2. 一鍵套用動態公式</code>：全表注入 BL1 年度切換、MOD 排程與抗錯公式</li>
+                                    <li><code>3. 建立/更新「工程師出勤負荷統計表」</code>：刷新月度出勤交叉分析</li>
+                                    <li><code>★ 全系統一鍵優化</code>：3 秒內自動依序執行上述全部步驟</li>
+                                </ul>
+                            </div>
+
+                            <div class="menu-card">
+                                <h3>【桶槽工程決策系統】選單（維護工程專用）</h3>
+                                <ul>
+                                    <li><code>刷新今年度與下年度清單</code>：觸發動態篩選範圍即時計算</li>
+                                    <li><code>修復主檔公式</code>：重填 Master M / O / P / Q / R / Z 全列公式</li>
+                                    <li><code>匯出下年度詢價表</code>：一鍵產出 05_下年度詢價清單招標標單</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="deploy-col reveal d3">
+                            <div>
+                                <span class="ink-badge" style="margin-bottom:14px;">APPS SCRIPT 發布更新 6 步驟 SOP</span>
+                                <div class="deploy-step">
+                                    <span class="mono-tag">01</span>
+                                    <span>於 Google 試算表頂部點擊「擴充功能」→「Apps Script」。</span>
+                                </div>
+                                <div class="deploy-step">
+                                    <span class="mono-tag">02</span>
+                                    <span>將最新後端程式與前端 HTML 覆蓋貼上並儲存（Ctrl + S）。</span>
+                                </div>
+                                <div class="deploy-step">
+                                    <span class="mono-tag">03</span>
+                                    <span>點選右上角「部署」→「管理部署作業」→ 點擊鉛筆圖示編輯。</span>
+                                </div>
+                                <div class="deploy-step">
+                                    <span class="mono-tag">04</span>
+                                    <span>版本下拉選單務必選取「新版本（New version）」以使變更生效。</span>
+                                </div>
+                                <div class="deploy-step">
+                                    <span class="mono-tag">05</span>
+                                    <span>確認執行身分為「我」，存取權限為「任何人」。</span>
+                                </div>
+                                <div class="deploy-step">
+                                    <span class="mono-tag">06</span>
+                                    <span>點擊「部署」完成線上發布，現場手機重新整理即同步新版。</span>
+                                </div>
+                            </div>
+
+                            <div class="colophon-sign">
+                                <div>
+                                    <span class="mono-tag" style="display:block;margin-bottom:8px;">END OF BRIEFING // COTSN v3.0</span>
+                                    <h3>現場實務與數位排程<br>單一真實來源閉環</h3>
+                                </div>
+                                <div class="qr-block" aria-hidden="true">
+                                    <div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+                                    <div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell on"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell"></div>
+                                    <div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div><div class="qr-cell on"></div><div class="qr-cell"></div><div class="qr-cell on"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nav-hint">KEYS: ← → / SPACE / SCROLL · PRESS E TO EDIT</div>
+                <div class="pagenum">08 / 08</div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Presentation Navigation Controls (Outside Stage) -->
+    <nav class="deck-controls" aria-label="投影片導覽控制列">
+        <button class="ctrl-btn" id="prevBtn" title="上一頁 (←)">← PREV</button>
+        <div class="ctrl-dots" id="ctrlDots"></div>
+        <span id="ctrlCounter">01 / 08</span>
+        <button class="ctrl-btn" id="nextBtn" title="下一頁 (→)">NEXT →</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.currentSlide = 0;
+                this.stage = document.getElementById('deckStage');
+                this.wheelLock = false;
+                this.touchStartX = 0;
+                this.touchStartY = 0;
+
+                this.setupStageScale();
+                this.setupControls();
+                this.setupKeyboardNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupControls() {
+                const dotsWrap = document.getElementById('ctrlDots');
+                this.dots = this.slides.map((_, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'ctrl-dot';
+                    btn.setAttribute('aria-label', `跳至第 ${i + 1} 頁`);
+                    btn.addEventListener('click', () => this.showSlide(i));
+                    dotsWrap.appendChild(btn);
+                    return btn;
+                });
+
+                document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+                document.getElementById('nextBtn').addEventListener('click', () => this.next());
+            }
+
+            setupKeyboardNav() {
+                window.addEventListener('keydown', (e) => {
+                    if (document.activeElement && document.activeElement.isContentEditable) return;
+                    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock) return;
+                    if (Math.abs(e.deltaY) < 25) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLock = false; }, 420);
+                }, { passive: true });
+            }
+
+            setupTouchNav() {
+                window.addEventListener('touchstart', (e) => {
+                    this.touchStartX = e.changedTouches[0].screenX;
+                    this.touchStartY = e.changedTouches[0].screenY;
+                }, { passive: true });
+
+                window.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].screenX - this.touchStartX;
+                    const dy = e.changedTouches[0].screenY - this.touchStartY;
+                    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+                        if (dx < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            next() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.showSlide(this.currentSlide + 1);
+                }
+            }
+
+            prev() {
+                if (this.currentSlide > 0) {
+                    this.showSlide(this.currentSlide - 1);
+                }
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const active = i === this.currentSlide;
+                    slide.classList.toggle('active', active);
+                    slide.classList.toggle('visible', active);
+                });
+                this.dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === this.currentSlide);
+                });
+                const counter = document.getElementById('ctrlCounter');
+                counter.textContent = `${String(this.currentSlide + 1).padStart(2, '0')} / ${String(this.slides.length).padStart(2, '0')}`;
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITOR CONTROLLER (LOCALSTORAGE + EXPORT)
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'cotsn-tank-guide-edits-v1';
+                this.editableSelector = 'h1, h2, h3, h4, p, li, .mono-tag, .vbig-stat, .l-name, .l-body, .l-delta, .flow-chain';
+                this.restoreEdits();
+                this.setupUI();
+            }
+
+            setupUI() {
+                const hotzone = document.querySelector('.edit-hotzone');
+                const editToggle = document.getElementById('editToggle');
+                let hideTimeout = null;
+
+                editToggle.addEventListener('click', () => this.toggleEditMode());
+
+                hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(hideTimeout);
+                    editToggle.classList.add('show');
+                });
+                hotzone.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (!this.isActive) editToggle.classList.remove('show');
+                    }, 400);
+                });
+                editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+                editToggle.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (!this.isActive) editToggle.classList.remove('show');
+                    }, 400);
+                });
+                hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                window.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && !(document.activeElement && document.activeElement.isContentEditable)) {
+                        e.preventDefault();
+                        this.toggleEditMode();
+                    }
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.saveEdits();
+                        this.exportHtml();
+                    }
+                });
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('edit-mode', this.isActive);
+                const btn = document.getElementById('editToggle');
+                btn.classList.toggle('active', this.isActive);
+                btn.textContent = this.isActive ? 'EXIT EDIT' : 'EDIT MODE';
+
+                document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                    el.dataset.editId = `ed-${idx}`;
+                    el.contentEditable = this.isActive ? 'true' : 'false';
+                });
+
+                if (!this.isActive) {
+                    this.saveEdits();
+                }
+            }
+
+            saveEdits() {
+                const data = {};
+                document.querySelectorAll('[data-edit-id]').forEach((el) => {
+                    data[el.dataset.editId] = el.innerHTML;
+                });
+                localStorage.setItem(this.storageKey, JSON.stringify(data));
+            }
+
+            restoreEdits() {
+                const raw = localStorage.getItem(this.storageKey);
+                if (!raw) return;
+                try {
+                    const data = JSON.parse(raw);
+                    document.querySelectorAll(this.editableSelector).forEach((el, idx) => {
+                        const id = `ed-${idx}`;
+                        if (data[id] !== undefined) el.innerHTML = data[id];
+                    });
+                } catch (_) { /* ignore malformed storage */ }
+            }
+
+            exportHtml() {
+                const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'cotsn-tank-guide.html';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        new SlidePresentation();
+        new InlineEditor();
+    </script>
+</body>
+</html>
