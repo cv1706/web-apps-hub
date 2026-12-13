@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旅遊隨身指南總覽與封存中心 · Travel Guides Hub</title>
+  <meta name="description" content="集中管理無錫上海、富國島、北海道札幌、東京自由行隨身指南與全球自由行智慧導航平台，支援進行中與已完成旅遊封存管理。">
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('hub-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 0%, #eef2ff 0%, #f8fafc 60%, #f1f5f9 100%);
+      --body-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --card-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+      --card-hover-border: #818cf8;
+      --card-hover-shadow: 0 18px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(99, 102, 241, 0.14);
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --primary-border: #c7d2fe;
+      --text-title: #0f172a;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-sub: #475569;
+      --surface: #f1f5f9;
+      --btn-bg: #f8fafc;
+      --btn-border: #cbd5e1;
+      --btn-text: #1e293b;
+      --divider: #e2e8f0;
+      --badge-active-bg: #d1fae5;
+      --badge-active-border: #a7f3d0;
+      --badge-active-text: #047857;
+      --badge-done-bg: #f1f5f9;
+      --badge-done-border: #cbd5e1;
+      --badge-done-text: #475569;
+    }
+
+    [data-theme="dark"] {
+      --bg-gradient: radial-gradient(circle at 50% 0%, #1e2538 0%, #0f131f 100%);
+      --body-bg: #0f131f;
+      --card-bg: rgba(26, 32, 50, 0.88);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
+      --card-hover-border: rgba(129, 140, 248, 0.6);
+      --card-hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 0 20px 0 rgba(99, 102, 241, 0.2);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.35);
+      --text-title: #f8fafc;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --surface: rgba(255, 255, 255, 0.06);
+      --btn-bg: rgba(255, 255, 255, 0.08);
+      --btn-border: rgba(255, 255, 255, 0.15);
+      --btn-text: #f8fafc;
+      --divider: rgba(255, 255, 255, 0.1);
+      --badge-active-bg: rgba(16, 185, 129, 0.18);
+      --badge-active-border: rgba(16, 185, 129, 0.35);
+      --badge-active-text: #34d399;
+      --badge-done-bg: rgba(148, 163, 184, 0.16);
+      --badge-done-border: rgba(148, 163, 184, 0.3);
+      --badge-done-text: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      background-color: var(--body-bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      padding: 28px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .container { width: 100%; max-width: 1120px; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--btn-border);
+      color: var(--btn-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .pill-btn.primary:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3.6vw, 2.35rem);
+      font-weight: 800;
+      color: var(--text-title);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* 控制列：狀態分頁 + 搜尋 + 地區篩選 */
+    .controls-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.12);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-control {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* 行程卡片網格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 20px;
+    }
+
+    .trip-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: all 0.22s ease;
+    }
+
+    .trip-card:hover {
+      border-color: var(--card-hover-border);
+      box-shadow: var(--card-hover-shadow);
+      transform: translateY(-2px);
+    }
+
+    .trip-card.is-completed {
+      opacity: 0.9;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+    }
+
+    .status-active {
+      background: var(--badge-active-bg);
+      border-color: var(--badge-active-border);
+      color: var(--badge-active-text);
+    }
+
+    .status-completed {
+      background: var(--badge-done-bg);
+      border-color: var(--badge-done-border);
+      color: var(--badge-done-text);
+    }
+
+    .region-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .trip-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-title);
+      line-height: 1.35;
+      margin-top: 8px;
+    }
+
+    .trip-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .trip-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      padding-top: 8px;
+      border-top: 1px dashed var(--divider);
+    }
+
+    .highlights li::before {
+      content: "• ";
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .memo-box {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .memo-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .action-launch {
+      flex: 1;
+      min-width: 150px;
+      text-align: center;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+
+    .action-launch:hover {
+      background: var(--primary-hover);
+    }
+
+    .action-secondary {
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      color: var(--btn-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--card-bg);
+      border: 1px dashed var(--card-border);
+      border-radius: 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .backup-bar {
+      margin-top: 28px;
+      padding: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-title);
+      margin-bottom: 12px;
+    }
+
+    .modal-card label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .modal-card textarea, .modal-card input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a href="../index.html" class="pill-btn">← 返回 Web Apps Hub 總入口</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <a href="../travel-planner/" class="pill-btn primary">開啟智慧導航平台 (Travel Planner) ➔</a>
+        <button id="theme-toggle-btn" class="pill-btn" onclick="toggleTheme()">深色模式</button>
+      </div>
+    </div>
+
+    <header>
+      <div class="header-badge">Travel Guides Hub · 單一入口彙總與生命週期管理</div>
+      <h1>旅遊隨身指南總覽與封存中心</h1>
+      <p class="subtitle">集中管理所有獨立自由行隨身手冊與智慧導航平台。進行中行程預設優先顯示；已完成旅遊可一鍵封存歸檔，保留完整圖卡與離線頁面隨時查閱。</p>
+    </header>
+
+    <section class="controls-panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="active" onclick="setStatusTab('active')">
+          進行中 / 規劃中 <span class="tab-count" id="count-active">0</span>
+        </button>
+        <button class="tab-btn" data-tab="completed" onclick="setStatusTab('completed')">
+          已完成封存 <span class="tab-count" id="count-completed">0</span>
+        </button>
+        <button class="tab-btn" data-tab="all" onclick="setStatusTab('all')">
+          全部行程 <span class="tab-count" id="count-all">0</span>
+        </button>
+      </div>
+
+      <div class="filters">
+        <select id="region-filter" class="input-control" onchange="renderTrips()">
+          <option value="ALL">全部地區</option>
+          <option value="中國大陸">中國大陸</option>
+          <option value="日本">日本</option>
+          <option value="東南亞">東南亞</option>
+        </select>
+        <input type="text" id="search-input" class="input-control" placeholder="搜尋城市、天數或關鍵字..." oninput="renderTrips()">
+      </div>
+    </section>
+
+    <main id="trips-grid" class="grid"></main>
+
+    <section class="backup-bar">
+      <div>
+        封存狀態與個人備忘自動儲存於瀏覽器本機（LocalStorage），不影響原指南網址書籤。
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="action-secondary" onclick="exportBackup()">匯出狀態備份 (.json)</button>
+        <button class="action-secondary" onclick="document.getElementById('import-file').click()">匯入還原</button>
+        <button class="action-secondary" onclick="resetDefaultStatus()">重設為預設分類</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </section>
+  </div>
+
+  <!-- 編輯心得與相簿連結彈窗 -->
+  <div id="memo-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 id="modal-trip-name">編輯旅遊備忘與回憶連結</h3>
+      <input type="hidden" id="modal-trip-id">
+      <label for="modal-memo-text">行程備註 / 旅遊心得</label>
+      <textarea id="modal-memo-text" rows="3" placeholder="例如：已訂妥機票與飯店、帶孩子最推薦的景點或消費心得..."></textarea>
+      <label for="modal-album-url">雲端相簿 / 遊記連結（選填）</label>
+      <input type="url" id="modal-album-url" placeholder="https://photos.google.com/...">
+      <div class="modal-footer">
+        <button class="action-secondary" onclick="closeMemoModal()">取消</button>
+        <button class="pill-btn primary" onclick="saveMemo()">儲存備忘</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'travel_guides_hub_state_v1';
+
+    // 預設行程資料庫（SSOT）：無錫 × 上海預設為進行中，其餘預設為已完成封存
+    const DEFAULT_TRIPS = [
+      {
+        id: 'wuxi-shanghai',
+        title: '無錫 × 上海 · 6天5夜親子自由行隨身指南',
+        region: '中國大陸',
+        duration: '6天5夜',
+        travelers: '2大1小（12歲）',
+        period: '2026-02',
+        defaultStatus: 'active',
+        url: '../wuxi-shanghai-guide/',
+        desc: '專為 2 大 1 小（12 歲）量身打造之江浙文旅互動手帳。收錄 2/1 浦東機場極速公共運輸（機場聯絡線＋高鐵＋地鐵 3 號線）與專車直達指引、惠山古鎮寄暢園、三國水滸景區大秀、上海千古情立體街區與 2 月吃蟹名店卡。',
+        highlights: [
+          '浦東機場 ➔ 無錫極速接駁（聯絡線 + 高鐵 + 地鐵）',
+          '惠山古鎮、三國水滸景區與上海千古情大秀時刻',
+          '2 月吃蟹名店卡（憶秦園、熙盛源、成隆行、老吉士）',
+          '景點門票預約、12 歲台胞證優惠與滴滴司機大字卡'
+        ]
+      },
+      {
+        id: 'phu-quoc',
+        title: '富國島 · 4天3夜海島自由行隨身指南',
+        region: '東南亞',
+        duration: '4天3夜',
+        travelers: '親子海島度假',
+        period: '已封存歷史行程',
+        defaultStatus: 'completed',
+        url: '../phu-quoc-guide/',
+        desc: '富國島海島度假隨身互動手帳。收錄直飛免簽證入境通關、海關換匯技巧、瑞享五星度假酒店私人沙灘與巧克力歡樂時光、珍珠水陸樂園巨龜水族館與 ONCE 秀、富國大世界威尼斯水舞秀與金剛超市伴手禮。',
+        highlights: [
+          '台灣直飛 30 天免簽證與機場換匯防偽重點',
+          '瑞享度假酒店私人沙灘、無邊際泳池與巧克力時光',
+          '珍珠水陸樂園、富國大世界威尼斯水舞秀時刻表',
+          '金剛超市特產掃貨、Sonasea 夜市與越語司機定位卡'
+        ]
+      },
+      {
+        id: 'sapporo',
+        title: '北海道札幌 · 7天6夜雪季浪漫隨身指南',
+        region: '日本',
+        duration: '7天6夜',
+        travelers: '札幌・小樽・美瑛旭川',
+        period: '已封存歷史行程',
+        defaultStatus: 'completed',
+        url: '../sapporo-guide/',
+        desc: '札幌、小樽、美瑛與旭川初冬雪季隨身手帳。收錄白色燈樹節、電視塔展望台夜景、小樽三角市場海鮮丼與蒸氣鐘、藻岩山夜景、白色戀人公園、旭山動物園企鵝、美瑛青池與森林精靈露台、薄野燒肉與湯咖哩定位卡。',
+        highlights: [
+          '白色燈樹節、小樽運河蒸氣鐘與藻岩山百萬夜景',
+          '美瑛旭山一日遊（動物園 + 青池 + 白須瀑布 + 精靈露台）',
+          'GAJA 燒肉、成吉思汗羊座、KING 湯咖哩定位卡',
+          '新千歲機場國內線 2F 採買清單與日語司機導航卡'
+        ]
+      },
+      {
+        id: 'tokyo',
+        title: '日本東京 · 5天4夜都會時尚與美食自由行隨身指南',
+        region: '日本',
+        duration: '5天4夜',
+        travelers: '東京都會自由行',
+        period: '已封存歷史行程',
+        defaultStatus: 'completed',
+        url: '../tokyo-guide/',
+        desc: '日本東京 5 天 4 夜都會時尚與美食互動式自由行隨身手冊，離線支援司機導航卡、每日時間軸、美食購物清單與行前檢核表。',
+        highlights: [
+          '離線支援司機大字導航卡與時間軸檢視',
+          '東京都會交通、美食餐廳與購物清單整合',
+          '行前檢核與證件票券提醒'
+        ]
+      }
+    ];
+
+    let currentTab = 'active';
+    let userState = loadUserState();
+
+    function loadUserState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveUserState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+    }
+
+    function getTripState(trip) {
+      const custom = userState[trip.id] || {};
+      return {
+        status: custom.status || trip.defaultStatus,
+        memo: custom.memo || '',
+        albumUrl: custom.albumUrl || '',
+        archivedAt: custom.archivedAt || ''
+      };
+    }
+
+    function setStatusTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderTrips();
+    }
+
+    function toggleTripStatus(tripId) {
+      const trip = DEFAULT_TRIPS.find(t => t.id === tripId);
+      if (!trip) return;
+      const cur = getTripState(trip);
+      const nextStatus = cur.status === 'active' ? 'completed' : 'active';
+      const today = new Date().toISOString().slice(0, 10);
+
+      userState[tripId] = {
+        ...cur,
+        status: nextStatus,
+        archivedAt: nextStatus === 'completed' ? today : ''
+      };
+      saveUserState();
+      renderTrips();
+      showToast(nextStatus === 'completed' ? `已將「${trip.title.split('·')[0].trim()}」移至已完成封存` : `已將「${trip.title.split('·')[0].trim()}」移回進行中`);
+    }
+
+    function updateCounts() {
+      let activeCount = 0;
+      let completedCount = 0;
+      DEFAULT_TRIPS.forEach(t => {
+        const st = getTripState(t).status;
+        if (st === 'active') activeCount++;
+        else completedCount++;
+      });
+      document.getElementById('count-active').textContent = activeCount;
+      document.getElementById('count-completed').textContent = completedCount;
+      document.getElementById('count-all').textContent = DEFAULT_TRIPS.length;
+    }
+
+    function renderTrips() {
+      updateCounts();
+      const grid = document.getElementById('trips-grid');
+      const regionVal = document.getElementById('region-filter').value;
+      const keyword = (document.getElementById('search-input').value || '').trim().toLowerCase();
+
+      const filtered = DEFAULT_TRIPS.filter(trip => {
+        const st = getTripState(trip);
+        if (currentTab !== 'all' && st.status !== currentTab) return false;
+        if (regionVal !== 'ALL' && trip.region !== regionVal) return false;
+        if (keyword) {
+          const hay = [trip.title, trip.region, trip.duration, trip.travelers, trip.desc, st.memo, ...trip.highlights].join(' ').toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">目前沒有符合條件的旅遊指南，請切換上方狀態分頁或清除搜尋條件。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(trip => {
+        const st = getTripState(trip);
+        const isDone = st.status === 'completed';
+        const statusLabel = isDone ? (st.archivedAt ? `已完成封存 (${st.archivedAt})` : '已完成封存') : '進行中 / 規劃中';
+
+        return `
+          <article class="trip-card ${isDone ? 'is-completed' : ''}">
+            <div>
+              <div class="card-header">
+                <div class="card-meta-row">
+                  <span class="status-badge ${isDone ? 'status-completed' : 'status-active'}">${statusLabel}</span>
+                  <span class="region-tag">${trip.region}</span>
+                </div>
+              </div>
+              <h2 class="trip-title">${trip.title}</h2>
+              <div class="trip-sub">${trip.duration} · ${trip.travelers} · ${trip.period}</div>
+              <p class="trip-desc" style="margin-top:10px;">${trip.desc}</p>
+            </div>
+
+            <ul class="highlights">
+              ${trip.highlights.map(h => `<li>${h}</li>`).join('')}
+            </ul>
+
+            ${(st.memo || st.albumUrl) ? `
+              <div class="memo-box">
+                <div class="memo-box-header">
+                  <span>旅遊備忘與回憶</span>
+                </div>
+                ${st.memo ? `<div style="margin-bottom:4px;">${escapeHtml(st.memo)}</div>` : ''}
+                ${st.albumUrl ? `<a href="${escapeHtml(st.albumUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;text-decoration:none;">開啟雲端相簿 / 遊記 ↗</a>` : ''}
+              </div>
+            ` : ''}
+
+            <div class="card-actions">
+              <a href="${trip.url}" class="action-launch">開啟隨身手冊 ➔</a>
+              <button class="action-secondary" onclick="openMemoModal('${trip.id}')">備忘 / 相簿</button>
+              <button class="action-secondary" onclick="toggleTripStatus('${trip.id}')">
+                ${isDone ? '移回進行中' : '標記已完成'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openMemoModal(tripId) {
+      const trip = DEFAULT_TRIPS.find(t => t.id === tripId);
+      if (!trip) return;
+      const st = getTripState(trip);
+      document.getElementById('modal-trip-id').value = tripId;
+      document.getElementById('modal-trip-name').textContent = `編輯備忘：${trip.title.split('·')[0].trim()}`;
+      document.getElementById('modal-memo-text').value = st.memo;
+      document.getElementById('modal-album-url').value = st.albumUrl;
+      document.getElementById('memo-modal').classList.add('open');
+    }
+
+    function closeMemoModal() {
+      document.getElementById('memo-modal').classList.remove('open');
+    }
+
+    function saveMemo() {
+      const tripId = document.getElementById('modal-trip-id').value;
+      const trip = DEFAULT_TRIPS.find(t => t.id === tripId);
+      if (!trip) return;
+      const cur = getTripState(trip);
+      userState[tripId] = {
+        ...cur,
+        memo: document.getElementById('modal-memo-text').value.trim(),
+        albumUrl: document.getElementById('modal-album-url').value.trim()
+      };
+      saveUserState();
+      closeMemoModal();
+      renderTrips();
+      showToast('已儲存旅遊備忘與連結');
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: 'TRAVEL_GUIDES_HUB',
+        exportedAt: new Date().toISOString(),
+        state: userState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `travel_guides_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載旅遊封存狀態備份檔');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed.state !== 'object') throw new Error('Invalid');
+          userState = parsed.state;
+          saveUserState();
+          renderTrips();
+          showToast('已成功還原旅遊封存狀態與備忘');
+        } catch (err) {
+          showToast('匯入失敗：請確認選擇正確的 JSON 備份檔');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefaultStatus() {
+      userState = {};
+      saveUserState();
+      renderTrips();
+      showToast('已重設為預設分類（無錫 × 上海進行中，其餘封存）');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('hub-theme', next);
+      updateToggleBtn(next);
+    }
+
+    function updateToggleBtn(theme) {
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = theme === 'dark' ? '淺色模式' : '深色模式';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateToggleBtn(document.documentElement.getAttribute('data-theme') || 'light');
+      renderTrips();
+    });
+  </script>
+</body>
+</html>
