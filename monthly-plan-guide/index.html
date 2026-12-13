@@ -957,6 +957,7 @@
                             <span class="bp-chip primary">每日工時快填 (0 ms)</span>
                             <span class="bp-chip">即時戰情室 (1250×850)</span>
                             <span class="bp-chip">跨年度展算 (2026+)</span>
+                            <a href="../highway-toll-guide/" class="bp-chip" style="text-decoration:none; color:#38BDF8; border-color:rgba(56,189,248,0.45);">🚗 交通費申報操作指南 →</a>
                         </div>
                     </div>
 
@@ -1050,7 +1051,7 @@
                     <div class="bp-card reveal d4">
                         <div class="bp-card-title">
                             <span>Google Sheets 自訂選單功能對照</span>
-                            <span class="code-pill">9 項指令</span>
+                            <span class="code-pill">11 項指令</span>
                         </div>
                         <table class="menu-table">
                             <thead>
@@ -1065,6 +1066,16 @@
                                     <td>每日工時快速填報 (獨立視窗)</td>
                                     <td class="fn">showDailyEntryDialog()</td>
                                     <td class="desc">每日下班前填報</td>
+                                </tr>
+                                <tr>
+                                    <td>產出本月交通費申報單 (帶入月計劃)</td>
+                                    <td class="fn">openHighwayExpenseFromPlan()</td>
+                                    <td class="desc">月底請款 (Enter 直達)</td>
+                                </tr>
+                                <tr>
+                                    <td>設定交通費系統 Web App 網址</td>
+                                    <td class="fn">configureHighwayExpenseUrl()</td>
+                                    <td class="desc">初次設定／更換網址</td>
                                 </tr>
                                 <tr>
                                     <td>打開即時戰情室 (彈出大視窗)</td>
@@ -1470,7 +1481,7 @@
                         <h3>稽核與匯出</h3>
                         <ul class="rule-list">
                             <li>執行「工時平衡與防呆稽核」</li>
-                            <li>開啟即時戰情室檢視 A2/D 占比</li>
+                            <li>執行「產出本月交通費申報單」(Enter 直達)</li>
                             <li>匯出 A4 橫向無格線 PDF 報告</li>
                         </ul>
                     </div>
@@ -1479,14 +1490,14 @@
                         <h3>封存與展算</h3>
                         <ul class="rule-list">
                             <li>執行「檢查 Q4 待補登任務」</li>
-                            <li>執行「切換新年度」封存舊年</li>
+                            <li>先建立副本封存後再「切換新年度」</li>
                             <li>確認新年度 Dashboard 標頭同步</li>
                         </ul>
                     </div>
                 </div>
 
                 <footer class="bp-footer reveal d5">
-                    <span>系統版本：v2.8.0-WarRoomMax ｜ CTS / Air Liquide Engineering Operations</span>
+                    <span>系統版本：v2.8.0-WarRoomMax ｜ <a href="../highway-toll-guide/" style="color:#38BDF8; text-decoration:none;">交通費申報系統操作介紹</a> ｜ <a href="./TEAM_ROLLOUT_MANUAL.md" style="color:#10B981; text-decoration:none;">20人團隊共用部署手冊</a></span>
                     <span class="bp-page">07 / 07</span>
                 </footer>
             </section>
