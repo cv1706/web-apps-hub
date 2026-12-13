@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BEYBLADE X | 零件組合・最強 3on3 自動配裝・FB 賽事行事曆工具 v10.1</title>
+    <title>BEYBLADE X | 零件組合・最強 3on3 自動配裝・FB 賽事行事曆工具 v11.1</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -66,12 +66,12 @@
                         <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-wider bg-gradient-to-r from-cyan-400 via-white to-orange-400 bg-clip-text text-transparent">
                             BEYBLADE X
                         </h1>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">v10.1 手動存檔 & JSON 備份版</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">v11.1 phstudy 完整圖鑑修正版</span>
                         <span id="save-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
                             已儲存 (初始化中...)
                         </span>
                     </div>
-                    <p class="text-xs text-gray-400">7×7×8 預設庫存 · 手動存檔 & 檔案備份 · 最強 3on3 自動演算 · FB 賽事行事曆</p>
+                    <p class="text-xs text-gray-400">收錄 98 上蓋 × 42 固鎖盤 × 53 軸心全圖鑑 · 預設 7×7×8 庫存 · 最強 3on3 自動配裝 · FB 賽事行事曆</p>
                 </div>
             </div>
 
@@ -138,10 +138,10 @@
                     <div class="text-xs text-gray-400 font-medium">鋼鐵戰刃 (BLADE)</div>
                     <div class="mt-1 flex items-baseline gap-2">
                         <span id="stat-owned-blades" class="font-display font-extrabold text-2xl text-cyan-400">7</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-blades">26</span> 款收錄</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-blades">98</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-blades" class="bg-cyan-400 h-full transition-all duration-300" style="width: 27%"></div>
+                        <div id="bar-blades" class="bg-cyan-400 h-full transition-all duration-300" style="width: 7%"></div>
                     </div>
                 </div>
 
@@ -149,10 +149,10 @@
                     <div class="text-xs text-gray-400 font-medium">固鎖盤 (RATCHET)</div>
                     <div class="mt-1 flex items-baseline gap-2">
                         <span id="stat-owned-ratchets" class="font-display font-extrabold text-2xl text-purple-400">7</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-ratchets">16</span> 款收錄</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-ratchets">42</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-ratchets" class="bg-purple-400 h-full transition-all duration-300" style="width: 44%"></div>
+                        <div id="bar-ratchets" class="bg-purple-400 h-full transition-all duration-300" style="width: 17%"></div>
                     </div>
                 </div>
 
@@ -160,10 +160,10 @@
                     <div class="text-xs text-gray-400 font-medium">軸心 (BIT)</div>
                     <div class="mt-1 flex items-baseline gap-2">
                         <span id="stat-owned-bits" class="font-display font-extrabold text-2xl text-emerald-400">8</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-bits">21</span> 款收錄</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-bits">53</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-bits" class="bg-emerald-400 h-full transition-all duration-300" style="width: 38%"></div>
+                        <div id="bar-bits" class="bg-emerald-400 h-full transition-all duration-300" style="width: 15%"></div>
                     </div>
                 </div>
 
@@ -205,7 +205,7 @@
                         </button>
                         <button onclick="copyDeckToClipboard()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-gray-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-cyan-500/20 transition-all">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
                             </svg>
                             <span>複製出賽與發射清單</span>
                         </button>
@@ -313,13 +313,13 @@
                     <!-- 三大分類頁籤 -->
                     <div class="grid grid-cols-3 gap-1.5 bg-gray-900 p-1 rounded-xl border border-gray-800 mb-3">
                         <button onclick="switchInventoryTab('blades')" id="tab-btn-blades" class="py-2 px-1.5 rounded-lg text-xs font-bold transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
-                            鋼鐵戰刃 (<span id="tab-count-blades">7/26</span>)
+                            鋼鐵戰刃 (<span id="tab-count-blades">7/98</span>)
                         </button>
                         <button onclick="switchInventoryTab('ratchets')" id="tab-btn-ratchets" class="py-2 px-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-gray-200 transition-all border border-transparent">
-                            固鎖盤 (<span id="tab-count-ratchets">7/16</span>)
+                            固鎖盤 (<span id="tab-count-ratchets">7/42</span>)
                         </button>
                         <button onclick="switchInventoryTab('bits')" id="tab-btn-bits" class="py-2 px-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-gray-200 transition-all border border-transparent">
-                            軸心 (<span id="tab-count-bits">8/21</span>)
+                            軸心 (<span id="tab-count-bits">8/53</span>)
                         </button>
                     </div>
 
@@ -504,7 +504,7 @@
                             <span class="text-[11px] font-mono text-gray-400">fb_auto_scroll_scraper.js</span>
                             <button onclick="copyFbScraperScript()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-400 hover:to-cyan-400 text-gray-950 text-xs font-extrabold shadow-lg shadow-cyan-500/20 transition-all">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 0 012 2"></path>
                                 </svg>
                                 <span>一鍵複製 FB 擷取腳本</span>
                             </button>
@@ -750,77 +750,257 @@
 
     <script>
         // =========================================================================
-        // 1. 完整戰鬥陀螺 X (BEYBLADE X) 圖鑑資料庫 (`RAW_SCRAPED_DATA`)
+        // 1. 完整戰鬥陀螺 X (BEYBLADE X) 圖鑑資料庫 (`RAW_SCRAPED_DATA` - 整合 beyblade.phstudy.org 全系列)
         // =========================================================================
         const RAW_SCRAPED_DATA = {
             blades: [
-                { id: "b_wizard_rod", name: "魔導神杖", rawName: "魔導神杖 (UX-03 黃 / BX-35 綠)", type: "Stamina", weight: 35.6, score: 99, variants: ["UX-03", "BX-35-04", "UX-10"] },
-                { id: "b_phoenix_wing", name: "鳳凰飛翼", rawName: "鳳凰飛翼 (BX-23 紅塗裝 / BX-35 藍)", type: "Attack", weight: 38.8, score: 98, variants: ["BX-23", "BX-35-05", "BX-00"] },
-                { id: "b_roar_tyranno", name: "暴龍咆哮", rawName: "暴龍咆哮 (UX-15-02 / 隨機包)", type: "Attack", weight: 37.2, score: 95, variants: ["UX-15-02", "BX-36"] },
-                { id: "b_tyranno_beat", name: "翼龍神翼", rawName: "翼龍神翼 / 暴龍霸擊 (UX-10-03 / BX-31)", type: "Attack", weight: 36.8, score: 94, variants: ["UX-10-03", "BX-31-01", "BX-31-02"] },
-                { id: "b_knight_mail", name: "騎士堡壘 GV", rawName: "騎士堡壘 GV (CX 客製防禦系列 / UX-10)", type: "Defense", weight: 36.5, score: 93, variants: ["CX-騎士堡壘", "UX-10-01"] },
+                // --- 使用者預設擁有 7 款戰刃 ---
+                { id: "b_wizard_rod", name: "魔導神杖", rawName: "魔導神杖 (UX-03 / BX-35-04 / UX-10)", type: "Stamina", weight: 35.6, score: 99, variants: ["UX-03", "BX-35-04", "UX-10"] },
+                { id: "b_phoenix_wing", name: "鳳凰飛翼", rawName: "鳳凰飛翼 (BX-23 / BX-35-05 / BX-00)", type: "Attack", weight: 38.8, score: 98, variants: ["BX-23", "BX-35-05", "BX-00"] },
+                { id: "b_roar_tyranno", name: "暴龍咆哮", rawName: "暴龍咆哮 (UX-15-02 / BX-36)", type: "Attack", weight: 37.2, score: 95, variants: ["UX-15-02", "BX-36"] },
+                { id: "b_tyranno_beat", name: "翼龍神翼", rawName: "翼龍神翼 / 暴龍霸擊 (UX-10-03 / UX-10-01 / BX-31 / CX-17-05)", type: "Attack", weight: 36.8, score: 94, variants: ["UX-10-03", "UX-10-01", "BX-31", "CX-17-05"] },
+                { id: "b_knight_mail", name: "騎士堡壘 GV", rawName: "騎士堡壘 GV (CX 客製防禦系列 / UX-10)", type: "Defense", weight: 36.5, score: 93, variants: ["CX-騎士堡壘", "UX-10"] },
                 { id: "b_hells_reaper_b", name: "魔犬獵魂 B", rawName: "魔犬獵魂 B (BX-50-06 / CX-05)", type: "Balance", weight: 35.2, score: 90, variants: ["BX-50-06", "CX-05"] },
-                { id: "b_knight_lance", name: "騎士長槍", rawName: "騎士長槍 (BX-13 / BX-24)", type: "Defense", weight: 33.1, score: 85, variants: ["BX-13", "BX-24-04"] },
-                { id: "b_hells_reaper_t", name: "魔犬獵魂 T", rawName: "魔犬獵魂 T (CX-05-01 迴轉輔助輪)", type: "Balance", weight: 35.5, score: 91, variants: ["CX-05-01"] },
-                { id: "b_cobalt_dragoon", name: "蒼穹龍騎士", rawName: "蒼穹龍騎士 (BX-34 左迴旋)", type: "Attack", weight: 37.8, score: 97, variants: ["BX-34"] },
-                { id: "b_silver_wolf", name: "霜輝銀狼", rawName: "霜輝銀狼 (UX-08 自由旋轉外環)", type: "Stamina", weight: 36.7, score: 97, variants: ["UX-08"] },
-                { id: "b_aero_pegasus", name: "天馬飛翼", rawName: "天馬飛翼 (UX-00 限定金屬藍綠)", type: "Attack", weight: 38.2, score: 98, variants: ["UX-00"] },
-                { id: "b_whale_wave", name: "白鯨波濤", rawName: "白鯨波濤 (BX-36-01)", type: "Balance", weight: 38.1, score: 94, variants: ["BX-36-01"] },
-                { id: "b_dran_buster", name: "蒼龍烈斬", rawName: "蒼龍烈斬 (UX-01 一擊偏重心)", type: "Attack", weight: 36.6, score: 93, variants: ["UX-01", "UX-04"] },
-                { id: "b_dran_dagger", name: "蒼龍利刃", rawName: "蒼龍利刃 (BX-20 六連擊)", type: "Attack", weight: 35.0, score: 89, variants: ["BX-20"] },
-                { id: "b_dran_sword", name: "蒼龍神劍", rawName: "蒼龍神劍 (BX-01 / BX-07)", type: "Attack", weight: 34.8, score: 87, variants: ["BX-01", "BX-07"] },
-                { id: "b_hells_hammer", name: "惡魔重錘", rawName: "惡魔重錘 (UX-02 下壓重擊)", type: "Balance", weight: 33.4, score: 86, variants: ["UX-02"] },
-                { id: "b_hells_scythe", name: "地獄魔鐮", rawName: "地獄魔鐮 (BX-02 / BX-14)", type: "Balance", weight: 33.0, score: 88, variants: ["BX-02", "BX-14-02"] },
-                { id: "b_hells_chain", name: "地獄鎖鏈", rawName: "地獄鎖鏈 (BX-21 連擊防禦)", type: "Balance", weight: 33.3, score: 87, variants: ["BX-21"] },
-                { id: "b_shark_edge", name: "巨鯊利齒", rawName: "巨鯊利齒 (BX-14-01 上挑奇襲)", type: "Attack", weight: 34.5, score: 90, variants: ["BX-14-01", "BX-20"] },
-                { id: "b_unicorn_sting", name: "獨角獸刺擊", rawName: "獨角獸刺擊 (BX-26 雙重結構)", type: "Balance", weight: 33.6, score: 88, variants: ["BX-26"] },
-                { id: "b_samurai_saber", name: "武士軍刀", rawName: "武士軍刀 (UX-09 展開式副刃)", type: "Attack", weight: 36.4, score: 92, variants: ["UX-09"] },
+                { id: "b_knight_lance", name: "騎士長槍", rawName: "騎士長槍 (BX-13 / BX-24-04)", type: "Defense", weight: 33.1, score: 85, variants: ["BX-13", "BX-24-04"] },
+
+                // --- BX 系列全圖鑑 (BX-01 ~ BX-55) ---
+                { id: "b_dran_sword", name: "蒼龍神劍", rawName: "蒼龍神劍 (BX-01 / BX-07 / BXG-49)", type: "Attack", weight: 34.8, score: 87, variants: ["BX-01", "BX-07", "BXG-49"] },
+                { id: "b_wizard_arrow", name: "魔導幻箭", rawName: "魔導幻箭 (BX-02 / BX-05 / BX-53-02)", type: "Stamina", weight: 31.8, score: 81, variants: ["BX-02", "BX-05", "BX-53-02"] },
+                { id: "b_knight_shield", name: "騎士重盾", rawName: "騎士重盾 (BX-03 / BX-04 / BX-53-03)", type: "Defense", weight: 32.5, score: 82, variants: ["BX-03", "BX-04", "BX-53-03"] },
+                { id: "b_hells_scythe", name: "地獄魔鐮", rawName: "地獄魔鐮 / 惡魔紅鐮 (BX-02 / BX-14-02 / BX-48-04)", type: "Balance", weight: 33.0, score: 88, variants: ["BX-02", "BX-14-02", "BX-48-04"] },
+                { id: "b_leon_claw", name: "雄獅爪牙", rawName: "雄獅爪牙 (BX-15)", type: "Balance", weight: 31.6, score: 82, variants: ["BX-15"] },
+                { id: "b_viper_tail", name: "毒蛇神尾", rawName: "毒蛇神尾 (BX-16)", type: "Stamina", weight: 32.8, score: 83, variants: ["BX-16"] },
+                { id: "b_shark_edge", name: "鮫鯊鋒鰭", rawName: "鮫鯊鋒鰭 (BX-14-01 / BX-48-02 / BXG-55)", type: "Attack", weight: 34.5, score: 90, variants: ["BX-14-01", "BX-48-02", "BXG-55"] },
+                { id: "b_wyvern_gale", name: "飛龍凌空", rawName: "飛龍凌空 (BX-24 / UX-21-03 / BXG-39)", type: "Stamina", weight: 32.2, score: 84, variants: ["BX-24", "UX-21-03", "BXG-39"] },
+                { id: "b_dran_dagger", name: "蒼龍利刃", rawName: "蒼龍利刃 (BX-20 / UX-18-05)", type: "Attack", weight: 35.0, score: 89, variants: ["BX-20", "UX-18-05"] },
+                { id: "b_hells_chain", name: "地獄鎖鏈", rawName: "地獄鎖鏈 (BX-21)", type: "Balance", weight: 33.3, score: 87, variants: ["BX-21"] },
+                { id: "b_rhino_horn", name: "犀牛重角", rawName: "犀牛重角 (BX-19)", type: "Defense", weight: 32.9, score: 81, variants: ["BX-19"] },
+                { id: "b_unicorn_sting", name: "獨角獸刺擊", rawName: "獨角獸刺擊 (BX-26)", type: "Balance", weight: 33.6, score: 88, variants: ["BX-26"] },
+                { id: "b_sphinx_cowl", name: "獅身人面", rawName: "獅身人面 / 斯芬克斯 (BX-27)", type: "Defense", weight: 32.7, score: 83, variants: ["BX-27"] },
+                { id: "b_nine_tails", name: "極狐九尾", rawName: "極狐九尾 (BX-31 / 隨機包)", type: "Balance", weight: 34.2, score: 86, variants: ["BX-31"] },
+                { id: "b_kirin_spear", name: "麒麟長矛", rawName: "麒麟長矛 (BX 系列)", type: "Balance", weight: 33.8, score: 85, variants: ["BX-麒麟"] },
+                { id: "b_goat_block", name: "戰羊阻截", rawName: "戰羊阻截 (BX-46-02)", type: "Defense", weight: 34.1, score: 86, variants: ["BX-46-02"] },
+                { id: "b_weiss_tiger", name: "白虎急襲", rawName: "白虎急襲 (BX-33)", type: "Balance", weight: 34.6, score: 88, variants: ["BX-33"] },
+                { id: "b_griffin_wing", name: "獅鷲之翼", rawName: "獅鷲之翼 (BX 系列)", type: "Balance", weight: 33.9, score: 85, variants: ["BX-獅鷲"] },
+                { id: "b_cobalt_dragoon", name: "蒼穹龍騎士", rawName: "蒼穹龍騎士 (BX-34 / BX-48-01 / BXG-53 左迴旋)", type: "Attack", weight: 37.8, score: 97, variants: ["BX-34", "BX-48-01", "BXG-53"] },
+                { id: "b_black_shell", name: "黑甲玄武", rawName: "黑甲玄武 (BX-35-01)", type: "Defense", weight: 33.0, score: 84, variants: ["BX-35-01"] },
+                { id: "b_whale_wave", name: "巨鯨怒濤", rawName: "巨鯨怒濤 (BX-36-01 / BXG-56)", type: "Balance", weight: 38.1, score: 94, variants: ["BX-36-01", "BXG-56"] },
+                { id: "b_bear_scratch", name: "巨熊利爪", rawName: "巨熊利爪 (BX-37)", type: "Attack", weight: 30.2, score: 79, variants: ["BX-37"] },
                 { id: "b_crimson_garuda", name: "赤紅迦樓羅", rawName: "赤紅迦樓羅 (BX-38)", type: "Balance", weight: 35.1, score: 88, variants: ["BX-38"] },
-                { id: "b_leon_crest", name: "雄獅冠冕", rawName: "雄獅冠冕 (BX-33 厚重防禦壁)", type: "Defense", weight: 34.9, score: 87, variants: ["BX-33"] },
-                { id: "b_knight_shield", name: "騎士神盾", rawName: "騎士神盾 (BX-04 / BX-20)", type: "Defense", weight: 32.5, score: 82, variants: ["BX-04", "BX-20"] },
-                { id: "b_wizard_arrow", name: "魔導神箭", rawName: "魔導神箭 (BX-03 / BX-05)", type: "Stamina", weight: 31.8, score: 81, variants: ["BX-03", "BX-05"] },
-                { id: "b_viper_tail", name: "毒蛇神尾", rawName: "毒蛇神尾 (BX-16 下壓連擊)", type: "Stamina", weight: 32.8, score: 83, variants: ["BX-16"] }
+                { id: "b_abyss_black_dragon", name: "深淵黑龍", rawName: "深淵黑龍 (BX 系列)", type: "Attack", weight: 36.2, score: 90, variants: ["BX-黑龍"] },
+                { id: "b_cobalt_drake", name: "蒼穹龍神", rawName: "蒼穹龍神 (BX-00 / BX-46-01)", type: "Attack", weight: 38.0, score: 96, variants: ["BX-00", "BX-46-01"] },
+                { id: "b_triceratops_strike", name: "三角強襲", rawName: "三角強襲 (BX-44 / BX-55-05)", type: "Attack", weight: 36.4, score: 91, variants: ["BX-44", "BX-55-05"] },
+                { id: "b_samurai_caliber", name: "武士魂斬", rawName: "武士魂斬 (BX-45)", type: "Balance", weight: 35.7, score: 90, variants: ["BX-45"] },
+                { id: "b_dran_buster_bx", name: "蒼龍爆刃", rawName: "蒼龍爆刃 (BX-48-05)", type: "Attack", weight: 36.5, score: 92, variants: ["BX-48-05"] },
+                { id: "b_mammoth_tusk", name: "猛瑪長牙", rawName: "猛瑪長牙 (BX-48-03 / BX-00)", type: "Balance", weight: 32.8, score: 83, variants: ["BX-48-03", "BX-00"] },
+                { id: "b_dran_strike", name: "蒼龍突擊", rawName: "蒼龍突擊 (BX-49 / BXH-25)", type: "Attack", weight: 36.3, score: 92, variants: ["BX-49", "BXH-25"] },
+                { id: "b_heaven_sol", name: "天國日輪", rawName: "天國日輪 (BX-50-01 / BX-50-02)", type: "Balance", weight: 36.0, score: 91, variants: ["BX-50-01", "BX-50-02"] },
+                { id: "b_impact_drake", name: "衝擊龍神", rawName: "衝擊龍神 (UX-11 / BX-50-03 橡膠刃)", type: "Attack", weight: 39.1, score: 97, variants: ["UX-11", "BX-50-03"] },
+                { id: "b_ghost_circle", name: "幽靈元魂", rawName: "幽靈元魂 (UX-12 / BX-50-04)", type: "Stamina", weight: 27.5, score: 82, variants: ["UX-12", "BX-50-04"] },
+                { id: "b_silver_wolf_blaze", name: "銀狼烈焰", rawName: "銀狼烈焰 (BX-50-05)", type: "Stamina", weight: 36.6, score: 94, variants: ["BX-50-05"] },
+                { id: "b_radiant_dragoon", name: "輝耀龍騎士", rawName: "輝耀龍騎士 (BX-52)", type: "Attack", weight: 37.4, score: 94, variants: ["BX-52"] },
+                { id: "b_aero_pegasus", name: "空力天馬", rawName: "空力天馬 / 天馬飛翼 (UX-00 / BX-53-01 / BXG-24)", type: "Attack", weight: 38.2, score: 98, variants: ["UX-00", "BX-53-01", "BXG-24"] },
+                { id: "b_triumph_god", name: "凱旋極神", rawName: "凱旋極神 (BX-54)", type: "Balance", weight: 36.9, score: 93, variants: ["BX-54"] },
+                { id: "b_horus_smash", name: "荷魯斯粉碎", rawName: "荷魯斯粉碎 (BX-55-01 / BX-55-02)", type: "Attack", weight: 36.7, score: 92, variants: ["BX-55-01", "BX-55-02"] },
+                { id: "b_leon_fang_t", name: "雄獅獠牙 T", rawName: "雄獅獠牙 T (BX-55-03 / BXG-38)", type: "Attack", weight: 35.8, score: 90, variants: ["BX-55-03", "BXG-38"] },
+                { id: "b_fox_blast_r", name: "極狐爆擊 R", rawName: "極狐爆擊 R (BX-55-04)", type: "Attack", weight: 35.6, score: 90, variants: ["BX-55-04"] },
+
+                // --- UX 系列全圖鑑 (UX-01 ~ UX-22) ---
+                { id: "b_dran_buster", name: "蒼龍破壞", rawName: "蒼龍破壞 / 蒼龍烈斬 (UX-01 / UX-04)", type: "Attack", weight: 36.6, score: 93, variants: ["UX-01", "UX-04"] },
+                { id: "b_hells_hammer", name: "惡魔重錘", rawName: "惡魔重錘 (UX-02)", type: "Balance", weight: 33.4, score: 86, variants: ["UX-02"] },
+                { id: "b_dran_holy", name: "蒼龍神聖", rawName: "蒼龍神聖 (UX 系列)", type: "Attack", weight: 36.1, score: 91, variants: ["UX-神聖"] },
+                { id: "b_phoenix_rudder", name: "鳳凰烈焰", rawName: "鳳凰烈焰 / 鳳凰舵翼 (UX-07)", type: "Stamina", weight: 34.8, score: 89, variants: ["UX-07"] },
+                { id: "b_silver_wolf", name: "白銀孤狼", rawName: "白銀孤狼 (UX-08 自由旋轉外環)", type: "Stamina", weight: 36.7, score: 97, variants: ["UX-08"] },
+                { id: "b_samurai_saber", name: "武士星劍", rawName: "武士星劍 (UX-09 / BXG-54 展開式副刃)", type: "Attack", weight: 36.4, score: 92, variants: ["UX-09", "BXG-54"] },
+                { id: "b_knight_round", name: "騎士圓甲", rawName: "騎士圓甲 (BXG-42 / UX 防禦系列)", type: "Defense", weight: 35.4, score: 89, variants: ["BXG-42"] },
+                { id: "b_meteor_dragoon", name: "隕星龍騎士", rawName: "隕星龍騎士 (UX-17)", type: "Attack", weight: 37.5, score: 94, variants: ["UX-17"] },
+                { id: "b_clock_mirage", name: "時鐘幻象", rawName: "時鐘幻象 (UX-16 / BX-55-06 / BXC-20)", type: "Stamina", weight: 34.9, score: 91, variants: ["UX-16", "BX-55-06", "BXC-20"] },
+                { id: "b_mummy_curse", name: "古屍詛咒", rawName: "古屍詛咒 (UX-18-01 / UX-18-02)", type: "Defense", weight: 35.7, score: 90, variants: ["UX-18-01", "UX-18-02"] },
+                { id: "b_pegasus_tails_m", name: "天馬九尾 M", rawName: "天馬九尾 M (UX-18-03)", type: "Balance", weight: 36.1, score: 91, variants: ["UX-18-03"] },
+                { id: "b_flame_brave_c", name: "焰神勇氣 C", rawName: "焰神勇氣 C (UX-18-04)", type: "Attack", weight: 36.5, score: 92, variants: ["UX-18-04"] },
+                { id: "b_white_tiger_ux", name: "皓戰猛虎", rawName: "皓戰猛虎 (UX-18-06)", type: "Balance", weight: 35.3, score: 89, variants: ["UX-18-06"] },
+                { id: "b_bullet_griffin", name: "彈丸獅鷲", rawName: "彈丸獅鷲 (UX-19)", type: "Attack", weight: 36.0, score: 91, variants: ["UX-19"] },
+                { id: "b_glory_valkyrie", name: "榮耀武神", rawName: "榮耀武神 (UX-20 / BXG-63)", type: "Attack", weight: 37.1, score: 94, variants: ["UX-20", "BXG-63"] },
+                { id: "b_hells_underworld_z", name: "惡魔冥界 Z", rawName: "惡魔冥界 Z (UX-21-01)", type: "Balance", weight: 35.9, score: 91, variants: ["UX-21-01"] },
+                { id: "b_frost_silver_wolf", name: "霜輝銀狼", rawName: "霜輝銀狼 (UX-21-02)", type: "Stamina", weight: 36.8, score: 95, variants: ["UX-21-02"] },
+                { id: "b_vanish_lucifer", name: "消逝路西法", rawName: "消逝路西法 (UX-22 橡膠防禦壁)", type: "Defense", weight: 37.6, score: 95, variants: ["UX-22"] },
+
+                // --- CX 系列客製三層戰刃全圖鑑 (CX-01 ~ CX-20) ---
+                { id: "b_hells_reaper_t", name: "魔犬獵魂 T", rawName: "魔犬獵魂 T (CX-05-01 迴轉輔助輪)", type: "Balance", weight: 35.5, score: 91, variants: ["CX-05-01"] },
+                { id: "b_fox_brush_j", name: "極狐九尾 J", rawName: "極狐九尾 J (CX-06)", type: "Balance", weight: 35.4, score: 90, variants: ["CX-06"] },
+                { id: "b_pegasus_blast_a", name: "天馬爆擊 A", rawName: "天馬爆擊 A (CX-07 / BXG-45)", type: "Attack", weight: 37.3, score: 94, variants: ["CX-07", "BXG-45"] },
+                { id: "b_cerberus_flame_w", name: "魔犬烈焰 W", rawName: "魔犬烈焰 W (CX-08-01)", type: "Balance", weight: 36.2, score: 91, variants: ["CX-08-01"] },
+                { id: "b_whale_flame_m", name: "巨鯨烈焰 M", rawName: "巨鯨烈焰 M (CX-08-02)", type: "Balance", weight: 36.8, score: 92, variants: ["CX-08-02"] },
+                { id: "b_cerberus_dark_w", name: "魔犬幽冥 W", rawName: "魔犬幽冥 W (CX-08-03)", type: "Defense", weight: 36.0, score: 90, variants: ["CX-08-03"] },
+                { id: "b_xuanming_armor", name: "玄冥戰甲", rawName: "玄冥戰甲 (CX-08-05)", type: "Defense", weight: 36.4, score: 91, variants: ["CX-08-05"] },
+                { id: "b_cobalt_dragoon_cx", name: "蒼穹龍騎士 CX", rawName: "蒼穹龍騎士 CX (CX-08-06)", type: "Attack", weight: 37.2, score: 93, variants: ["CX-08-06"] },
+                { id: "b_sol_eclipse_d", name: "焰神滅世 D", rawName: "焰神滅世 D (CX-09)", type: "Balance", weight: 36.7, score: 92, variants: ["CX-09"] },
+                { id: "b_wolf_hunt_f", name: "銀狼狩獵 F", rawName: "銀狼狩獵 F (CX-10)", type: "Stamina", weight: 36.3, score: 92, variants: ["CX-10"] },
+                { id: "b_emperor_might_h", name: "帝王威能 H", rawName: "帝王威能 H (CX-11-01)", type: "Balance", weight: 37.5, score: 94, variants: ["CX-11-01"] },
+                { id: "b_golem_rock", name: "魔像奇岩", rawName: "魔像奇岩 (CX-11-02 / UX-13)", type: "Defense", weight: 35.1, score: 89, variants: ["CX-11-02", "UX-13"] },
+                { id: "b_shark_ripper", name: "鮫鯊撕裂", rawName: "鮫鯊撕裂 (CX-11-03)", type: "Attack", weight: 36.4, score: 92, variants: ["CX-11-03"] },
+                { id: "b_phoenix_flare_z", name: "鳳凰閃焰 Z", rawName: "鳳凰閃焰 Z (CX-12)", type: "Attack", weight: 37.9, score: 95, variants: ["CX-12"] },
+                { id: "b_bahamut_blitz_bk", name: "龍王閃擊 BK", rawName: "龍王閃擊 BK (CX-13 / CX-16 / BXC-19 / BXG-64)", type: "Attack", weight: 38.0, score: 95, variants: ["CX-13", "CX-16", "BXC-19", "BXG-64"] },
+                { id: "b_rage_longinus_fe", name: "邪神狂怒 FE", rawName: "邪神狂怒 FE (CX-15 / BXH-22)", type: "Attack", weight: 38.3, score: 96, variants: ["CX-15", "BXH-22"] },
+                { id: "b_unicorn_shift_po", name: "獨角極變 PO", rawName: "獨角極變 PO (CX-17-01 / CX-17-02)", type: "Balance", weight: 36.2, score: 91, variants: ["CX-17-01", "CX-17-02"] },
+                { id: "b_samurai_saber_cx", name: "武士星劍 CX", rawName: "武士星劍 CX (CX-17-03)", type: "Attack", weight: 36.5, score: 92, variants: ["CX-17-03"] },
+                { id: "b_hells_hammer_cx", name: "惡魔重錘 CX", rawName: "惡魔重錘 CX (CX-17-04)", type: "Balance", weight: 35.8, score: 90, variants: ["CX-17-04"] },
+                { id: "b_crimson_phoenix_cx", name: "赫燃天鳳", rawName: "赫燃天鳳 (CX-17-06)", type: "Attack", weight: 37.6, score: 94, variants: ["CX-17-06"] },
+                { id: "b_brachio_whip_ow", name: "腕龍鞭打 OW", rawName: "腕龍鞭打 OW (CX-18)", type: "Balance", weight: 36.9, score: 92, variants: ["CX-18"] },
+                { id: "b_croc_armor_tq", name: "鱷魚裂甲 TQ", rawName: "鱷魚裂甲 TQ (CX-19)", type: "Attack", weight: 36.7, score: 92, variants: ["CX-19"] },
+                { id: "b_phoenix_force_wh", name: "鳳凰原力 WH", rawName: "鳳凰原力 WH (CX-20-01)", type: "Attack", weight: 38.1, score: 96, variants: ["CX-20-01"] },
+                { id: "b_shark_scale_cx", name: "鮫鯊狂鱗 CX", rawName: "鮫鯊狂鱗 CX (CX-20-02)", type: "Attack", weight: 37.4, score: 94, variants: ["CX-20-02"] },
+                { id: "b_wizard_rod_cx", name: "魔導神杖 CX", rawName: "魔導神杖 CX (CX-20-03)", type: "Stamina", weight: 36.5, score: 96, variants: ["CX-20-03"] },
+
+                // --- BXG / BXC / BXH 復刻與限定系列全圖鑑 ---
+                { id: "b_rock_leone", name: "巨岩雄獅", rawName: "巨岩雄獅 (BXG-20 鋼鐵奇兵復刻)", type: "Defense", weight: 33.5, score: 85, variants: ["BXG-20"] },
+                { id: "b_storm_spriggan", name: "暴風巨神", rawName: "暴風巨神 (BXG-21 爆裂世代復刻)", type: "Balance", weight: 34.0, score: 86, variants: ["BXG-21"] },
+                { id: "b_dragoon_s", name: "龍騎士 S", rawName: "龍騎士 S (BXG-22 爆轉世代復刻)", type: "Attack", weight: 32.6, score: 83, variants: ["BXG-22"] },
+                { id: "b_wizard_supreme_r", name: "魔導至尊 R", rawName: "魔導至尊 R (BXG-43)", type: "Stamina", weight: 35.8, score: 92, variants: ["BXG-43"] },
+                { id: "b_storm_pegasis", name: "暴風天馬", rawName: "暴風天馬 (BXG-47 鋼鐵奇兵復刻)", type: "Attack", weight: 34.4, score: 87, variants: ["BXG-47"] },
+                { id: "b_dran_brave_s", name: "蒼龍勇氣 S", rawName: "蒼龍勇氣 S (BXG-51 / CX-01)", type: "Attack", weight: 36.8, score: 93, variants: ["BXG-51", "CX-01"] },
+                { id: "b_scorpio_spear", name: "天蠍長矛", rawName: "天蠍長矛 (BXG-61 / UX-14 變形重刃)", type: "Balance", weight: 39.5, score: 97, variants: ["BXG-61", "UX-14"] },
+                { id: "b_valkyrie_volt_s", name: "戰神伏特 S", rawName: "戰神伏特 S (BXG-65 / BXH-14 / CX-00)", type: "Attack", weight: 38.4, score: 96, variants: ["BXG-65", "BXH-14", "CX-00"] },
+                { id: "b_diablo_rage_ft", name: "迪卡狂怒 FT", rawName: "迪卡狂怒 FT (BXG-70)", type: "Attack", weight: 37.2, score: 93, variants: ["BXG-70"] },
+                { id: "b_bison_brave", name: "野牛豪勇", rawName: "野牛豪勇 (BXG-71)", type: "Defense", weight: 36.3, score: 90, variants: ["BXG-71"] },
+                { id: "b_wasp_fortress_r", name: "黃蜂要塞 R", rawName: "黃蜂要塞 R (BXG-79)", type: "Defense", weight: 35.7, score: 89, variants: ["BXG-79"] },
+                { id: "b_kraken_wobble_s", name: "海怪扭擺 S", rawName: "海怪扭擺 S (BXG-80)", type: "Stamina", weight: 35.5, score: 89, variants: ["BXG-80"] },
+                { id: "b_stag_horn_b", name: "雄鹿戰角 B", rawName: "雄鹿戰角 B (BXG-81)", type: "Balance", weight: 36.0, score: 90, variants: ["BXG-81"] },
+                { id: "b_drake_brave_g", name: "龍神勇氣 G", rawName: "龍神勇氣 G (BXH-23)", type: "Attack", weight: 37.5, score: 94, variants: ["BXH-23"] },
+                { id: "b_kid_hunt_k", name: "基德狩獵 K", rawName: "基德狩獵 K (BXC-21)", type: "Balance", weight: 35.6, score: 90, variants: ["BXC-21"] },
+                { id: "b_orochi_cluster", name: "大蛇簇擁", rawName: "大蛇簇擁 (BXC-15)", type: "Balance", weight: 35.9, score: 90, variants: ["BXC-15"] },
+                { id: "b_dran_dagger_cx", name: "蒼龍利刃 CX", rawName: "蒼龍利刃 CX (CX-02 客製系列)", type: "Attack", weight: 36.1, score: 91, variants: ["CX-02"] },
+                { id: "b_hells_arc_b", name: "地獄魔弧 B", rawName: "地獄魔弧 B (CX-03 客製系列)", type: "Balance", weight: 35.7, score: 91, variants: ["CX-03"] },
+                { id: "b_wizard_arc_r", name: "魔導神弧 R", rawName: "魔導神弧 R (CX-04 客製系列)", type: "Stamina", weight: 35.9, score: 93, variants: ["CX-04"] },
+                { id: "b_driger_s", name: "白虎 S", rawName: "白虎 S (BXG-23 爆轉世代復刻)", type: "Balance", weight: 33.2, score: 84, variants: ["BXG-23"] },
+                { id: "b_draciel_s", name: "玄武 S", rawName: "玄武 S (BXG-25 爆轉世代復刻)", type: "Defense", weight: 33.4, score: 84, variants: ["BXG-25"] },
+                { id: "b_dranzer_s", name: "朱雀 S", rawName: "朱雀 S (BX-00 / BXG-26 爆轉復刻)", type: "Balance", weight: 32.9, score: 83, variants: ["BX-00", "BXG-26"] },
+                { id: "b_l_drago_destroy", name: "毀滅天龍", rawName: "毀滅天龍 (BXG-48 / BXA 左迴旋復刻)", type: "Attack", weight: 35.4, score: 89, variants: ["BXG-48", "BXA-01"] },
+                { id: "b_victory_valkyrie", name: "勝利武神", rawName: "勝利武神 (BXA-02 爆裂世代復刻)", type: "Attack", weight: 34.9, score: 88, variants: ["BXA-02"] },
+                { id: "b_xeno_xcalibur", name: "聖劍王者", rawName: "聖劍王者 (BXA-03 爆裂世代復刻)", type: "Attack", weight: 35.8, score: 90, variants: ["BXA-03"] },
+                { id: "b_lightning_l_drago", name: "雷霆天龍", rawName: "雷霆天龍 (BX-00 鋼鐵奇兵左迴旋復刻)", type: "Attack", weight: 34.7, score: 88, variants: ["BX-00"] },
+                { id: "b_shinobi_shadow", name: "暗影忍者", rawName: "暗影忍者 (UX-05 / 輕量高速系列)", type: "Defense", weight: 28.6, score: 83, variants: ["UX-05"] },
+                { id: "b_leon_crest", name: "雄獅王冠", rawName: "雄獅王冠 (UX-06 厚壁防禦重刃)", type: "Defense", weight: 35.2, score: 90, variants: ["UX-06"] }
             ],
             ratchets: [
-                { id: "r_9_60", code: "9-60", name: "9-60", rawName: "9-60 (BX-23 / 頂級九刃防爆低重心)", height: 60, weight: 6.2, score: 99, variants: ["BX-23", "BX-35"] },
+                // --- 使用者預設擁有 7 款固鎖輪盤 ---
+                { id: "r_9_60", code: "9-60", name: "9-60", rawName: "9-60 (頂級九刃防爆低重心)", height: 60, weight: 6.2, score: 99, variants: ["BX-23", "BX-35"] },
                 { id: "r_4_50", code: "4-50", name: "4-50", rawName: "4-50 (超低重心搶攻下盤專用)", height: 50, weight: 5.8, score: 95, variants: ["UX-15", "CX-05"] },
-                { id: "r_5_70", code: "5-70", name: "5-70", rawName: "5-70 (UX-03 魔導神杖原裝厚重穩盤)", height: 70, weight: 6.7, score: 93, variants: ["UX-03", "BX-33"] },
-                { id: "r_0_80", code: "0-80", name: "0-80", rawName: "0-80 (BX-50 無外露尖角極致圓滑防爆)", height: 80, weight: 6.9, score: 91, variants: ["BX-50-06", "CX-02"] },
+                { id: "r_5_70", code: "5-70", name: "5-70", rawName: "5-70 (五刃厚重中高穩盤)", height: 70, weight: 6.7, score: 93, variants: ["UX-03", "BX-33"] },
+                { id: "r_0_80", code: "0-80", name: "0-80", rawName: "0-80 (無外露尖角極致圓滑防爆高盤)", height: 80, weight: 6.9, score: 91, variants: ["BX-50-06", "CX-02"] },
                 { id: "r_9_80", code: "9-80", name: "9-80", rawName: "9-80 (九刃高重心防爆下壓盤)", height: 80, weight: 6.6, score: 88, variants: ["BX-36", "UX-10"] },
                 { id: "r_3_80", code: "3-80", name: "3-80", rawName: "3-80 (三刃高重心重擊盤)", height: 80, weight: 6.4, score: 84, variants: ["BX-02", "BX-08"] },
                 { id: "r_4_80", code: "4-80", name: "4-80", rawName: "4-80 (四刃高重心平衡盤)", height: 80, weight: 6.3, score: 82, variants: ["BX-03", "BX-13"] },
-                { id: "r_3_60", code: "3-60", name: "3-60", rawName: "3-60 (BX-01 經典三刃低重心)", height: 60, weight: 6.3, score: 96, variants: ["BX-01", "BX-14"] },
-                { id: "r_5_60", code: "5-60", name: "5-60", rawName: "5-60 (BX-21 五刃厚實低重心)", height: 60, weight: 6.6, score: 97, variants: ["BX-21", "BX-26"] },
-                { id: "r_1_60", code: "1-60", name: "1-60", rawName: "1-60 (UX-01 偏重心強化一擊爆發)", height: 60, weight: 6.0, score: 94, variants: ["UX-01", "UX-10"] },
+
+                // --- 45 / 50 / 55 超低重心全系列 ---
+                { id: "r_4_45", code: "4-45", name: "4-45", rawName: "4-45 (極限超薄貼地固鎖盤)", height: 45, weight: 5.6, score: 94, variants: ["CX / UX 新規"] },
+                { id: "r_1_50", code: "1-50", name: "1-50", rawName: "1-50 (單刃偏重心超低爆發盤)", height: 50, weight: 5.7, score: 95, variants: ["UX / CX 新規"] },
+                { id: "r_3_50", code: "3-50", name: "3-50", rawName: "3-50 (三刃超低重心速攻盤)", height: 50, weight: 5.9, score: 96, variants: ["UX / CX 新規"] },
+                { id: "r_4_55", code: "4-55", name: "4-55", rawName: "4-55 (無卡榫一體式低重心盤)", height: 55, weight: 5.7, score: 91, variants: ["CX-03"] },
+                { id: "r_7_55", code: "7-55", name: "7-55", rawName: "7-55 (七刃超重低重心穩定盤)", height: 55, weight: 6.8, score: 96, variants: ["CX-11"] },
+
+                // --- 60 標準低重心全系列 (0-60 ~ 7-60) ---
+                { id: "r_0_60", code: "0-60", name: "0-60", rawName: "0-60 (無尖角全圓周防爆低重心)", height: 60, weight: 6.6, score: 98, variants: ["CX / UX 新規"] },
+                { id: "r_1_60", code: "1-60", name: "1-60", rawName: "1-60 (偏重心強化一擊爆發)", height: 60, weight: 6.0, score: 94, variants: ["UX-01", "UX-10"] },
+                { id: "r_2_60", code: "2-60", name: "2-60", rawName: "2-60 (雙刃低重心盤)", height: 60, weight: 6.1, score: 85, variants: ["BX-34"] },
+                { id: "r_3_60", code: "3-60", name: "3-60", rawName: "3-60 (經典三刃低重心平衡盤)", height: 60, weight: 6.3, score: 96, variants: ["BX-01", "BX-14"] },
+                { id: "r_4_60", code: "4-60", name: "4-60", rawName: "4-60 (標準四刃低重心盤)", height: 60, weight: 6.2, score: 88, variants: ["BX-02", "BX-04"] },
+                { id: "r_5_60", code: "5-60", name: "5-60", rawName: "5-60 (五刃厚實低重心穩定盤)", height: 60, weight: 6.6, score: 97, variants: ["BX-21", "BX-26"] },
+                { id: "r_6_60", code: "6-60", name: "6-60", rawName: "6-60 (六刃對稱低重心盤)", height: 60, weight: 6.4, score: 93, variants: ["CX-01"] },
                 { id: "r_7_60", code: "7-60", name: "7-60", rawName: "7-60 (七刃超重低重心穩定盤)", height: 60, weight: 7.0, score: 96, variants: ["BX-35", "UX-10"] },
-                { id: "r_3_70", code: "3-70", name: "3-70", rawName: "3-70 (UX-02 三刃中高重心)", height: 70, weight: 6.4, score: 90, variants: ["UX-02", "UX-08"] },
-                { id: "r_4_70", code: "4-70", name: "4-70", rawName: "4-70 (CX-05 四刃中高重心)", height: 70, weight: 6.4, score: 86, variants: ["CX-05-01", "BX-31"] },
-                { id: "r_7_70", code: "7-70", name: "7-70", rawName: "7-70 (UX-10 七刃重裝中高盤)", height: 70, weight: 7.1, score: 92, variants: ["UX-10"] },
-                { id: "r_8_70", code: "8-70", name: "8-70", rawName: "8-70 (CX 八刃均衡防禦盤)", height: 70, weight: 6.7, score: 88, variants: ["CX-騎士堡壘"] },
-                { id: "r_2_60", code: "2-60", name: "2-60", rawName: "2-60 (BX-34 雙刃低重心)", height: 60, weight: 6.1, score: 85, variants: ["BX-34"] }
+
+                // --- 65 中低重心全系列 ---
+                { id: "r_9_65", code: "9-65", name: "9-65", rawName: "9-65 (九刃中低重心防爆盤)", height: 65, weight: 6.3, score: 94, variants: ["UX-16"] },
+                { id: "r_m_65", code: "M-65", name: "M-65", rawName: "M-65 (金屬強化中低重心盤)", height: 65, weight: 8.2, score: 96, variants: ["CX / UX 金屬系列"] },
+
+                // --- 70 中高重心全系列 (0-70 ~ 9-70) ---
+                { id: "r_0_70", code: "0-70", name: "0-70", rawName: "0-70 (無尖角圓滑中高重心盤)", height: 70, weight: 6.8, score: 93, variants: ["UX-08"] },
+                { id: "r_1_70", code: "1-70", name: "1-70", rawName: "1-70 (單刃偏重心下壓盤)", height: 70, weight: 6.2, score: 89, variants: ["BX-38"] },
+                { id: "r_2_70", code: "2-70", name: "2-70", rawName: "2-70 (雙刃中高重心盤)", height: 70, weight: 6.2, score: 84, variants: ["BX-36"] },
+                { id: "r_3_70", code: "3-70", name: "3-70", rawName: "3-70 (三刃中高重心盤)", height: 70, weight: 6.4, score: 90, variants: ["UX-02", "UX-08"] },
+                { id: "r_4_70", code: "4-70", name: "4-70", rawName: "4-70 (四刃中高重心盤)", height: 70, weight: 6.4, score: 86, variants: ["CX-05-01", "BX-31"] },
+                { id: "r_6_70", code: "6-70", name: "6-70", rawName: "6-70 (六刃中高重心平衡盤)", height: 70, weight: 6.5, score: 89, variants: ["CX-02"] },
+                { id: "r_7_70", code: "7-70", name: "7-70", rawName: "7-70 (七刃重裝中高盤)", height: 70, weight: 7.1, score: 92, variants: ["UX-10"] },
+                { id: "r_8_70", code: "8-70", name: "8-70", rawName: "8-70 (八刃均衡防禦盤)", height: 70, weight: 6.7, score: 88, variants: ["CX-騎士堡壘"] },
+                { id: "r_9_70", code: "9-70", name: "9-70", rawName: "9-70 (九刃中高防爆盤)", height: 70, weight: 6.4, score: 92, variants: ["UX-07"] },
+
+                // --- 80 & 85 高重心全系列 ---
+                { id: "r_1_80", code: "1-80", name: "1-80", rawName: "1-80 (單刃高重心重擊盤)", height: 80, weight: 6.3, score: 84, variants: ["UX-04"] },
+                { id: "r_2_80", code: "2-80", name: "2-80", rawName: "2-80 (雙刃高重心盤)", height: 80, weight: 6.3, score: 81, variants: ["BX-35"] },
+                { id: "r_5_80", code: "5-80", name: "5-80", rawName: "5-80 (五刃厚重高重心盤)", height: 80, weight: 6.8, score: 87, variants: ["BX-16"] },
+                { id: "r_6_80", code: "6-80", name: "6-80", rawName: "6-80 (六刃高重心盤)", height: 80, weight: 6.6, score: 85, variants: ["CX-06"] },
+                { id: "r_7_80", code: "7-80", name: "7-80", rawName: "7-80 (七刃超重高重心盤)", height: 80, weight: 7.2, score: 89, variants: ["BX-44"] },
+                { id: "r_8_80", code: "8-80", name: "8-80", rawName: "8-80 (八刃高重心防禦盤)", height: 80, weight: 6.8, score: 86, variants: ["CX-08"] },
+                { id: "r_3_85", code: "3-85", name: "3-85", rawName: "3-85 (無卡榫一體式超高重心盤)", height: 85, weight: 6.1, score: 83, variants: ["UX-12"] },
+                { id: "r_m_85", code: "M-85", name: "M-85", rawName: "M-85 (金屬強化超高重壓盤)", height: 85, weight: 9.8, score: 91, variants: ["UX-15 / 金屬系列"] },
+                { id: "r_2_50", code: "2-50", name: "2-50", rawName: "2-50 (雙刃超低重心盤)", height: 50, weight: 5.8, score: 92, variants: ["CX / UX 新規"] },
+                { id: "r_5_50", code: "5-50", name: "5-50", rawName: "5-50 (五刃厚實超低重心穩盤)", height: 50, weight: 6.2, score: 97, variants: ["CX / UX 新規"] },
+                { id: "r_8_60", code: "8-60", name: "8-60", rawName: "8-60 (八刃均衡低重心防爆盤)", height: 60, weight: 6.5, score: 95, variants: ["CX / UX 新規"] }
             ],
             bits: [
+                // --- 使用者預設擁有 8 款軸心 ---
                 { id: "bit_b", code: "B", name: "B", rawName: "B (Ball 球形 · 持久神軸)", label: "球形持久軸", type: "Stamina", weight: 2.0, score: 99, variants: ["BX-03", "BX-14", "UX-08"] },
                 { id: "bit_wb", code: "WB", name: "WB", rawName: "WB (Wide Ball 寬球形 · 高穩定外周持久)", label: "寬球形持久軸", type: "Stamina", weight: 2.3, score: 94, variants: ["BX-50-06", "CX 系列"] },
                 { id: "bit_f", code: "F", name: "F", rawName: "F (Flat 平頭 · 標準高速攻擊)", label: "平頭攻擊軸", type: "Attack", weight: 2.2, score: 93, variants: ["BX-01", "BX-07"] },
                 { id: "bit_lf", code: "LF", name: "LF", rawName: "LF (Low Flat 低平頭 · 極限低重心速攻)", label: "低平頭速攻軸", type: "Attack", weight: 2.1, score: 95, variants: ["BX-14-01", "UX-15"] },
                 { id: "bit_gf", code: "GF", name: "GF", rawName: "GF (Gear Flat 齒輪平頭 · 極限暴衝)", label: "齒輪平頭軸", type: "Attack", weight: 2.3, score: 90, variants: ["BX-23", "UX-09"] },
-                { id: "bit_ds", code: "DS", name: "DS", rawName: "DS (Dot / Disc Spike 點狀穩定軸)", label: "點狀持久防禦軸", type: "Defense", weight: 2.2, score: 89, variants: ["BX-33", "UX 系列"] },
+                { id: "bit_ds", code: "DS", name: "DS", rawName: "DS (Dot / Disc Spike 點狀穩定防禦軸)", label: "點狀持久防禦軸", type: "Defense", weight: 2.2, score: 89, variants: ["BX-33", "UX 系列"] },
                 { id: "bit_lc", code: "LC", name: "LC", rawName: "LC (Low Cycloid / Level Control 低控場平衡軸)", label: "低重心控場軸", type: "Balance", weight: 2.2, score: 90, variants: ["CX 系列", "UX-09"] },
                 { id: "bit_n", code: "N", name: "N", rawName: "N (Needle 針形 · 定點反擊防禦)", label: "針形防禦軸", type: "Defense", weight: 2.0, score: 85, variants: ["BX-04", "BX-24"] },
+
+                // --- 攻擊型全圖鑑 (Attack Bits) ---
                 { id: "bit_r", code: "R", name: "R", rawName: "R (Rush 突擊 · 10齒高續航連擊)", label: "突擊連擊軸", type: "Attack", weight: 2.1, score: 98, variants: ["BX-20", "UX-10"] },
-                { id: "bit_h", code: "H", name: "H", rawName: "H (Hexa 六角 · 極致防爆彈飛)", label: "六角反擊軸", type: "Defense", weight: 2.5, score: 97, variants: ["UX-02", "BX-35-05"] },
-                { id: "bit_p", code: "P", name: "P", rawName: "P (Point 點狀平衡 · 攻守雙模式)", label: "點狀全能平衡軸", type: "Balance", weight: 2.2, score: 95, variants: ["BX-21", "UX-10"] },
-                { id: "bit_e", code: "E", name: "E", rawName: "E (Elevate 升高圓盤 · 左迴旋吸旋神軸)", label: "升高圓盤平衡軸", type: "Balance", weight: 2.6, score: 97, variants: ["BX-36-01"] },
-                { id: "bit_o", code: "O", name: "O", rawName: "O (Orb 圓珠 · 順滑低摩擦持久)", label: "圓珠持久軸", type: "Stamina", weight: 2.0, score: 96, variants: ["BX-24", "UX-04"] },
-                { id: "bit_db", code: "DB", name: "DB", rawName: "DB (Disc Ball 圓盤球 · 外周慣性持久)", label: "圓盤球持久軸", type: "Stamina", weight: 2.7, score: 93, variants: ["UX-03"] },
-                { id: "bit_k", code: "K", name: "K", rawName: "K (Kick 踢擊 · 護裙防傾平衡攻擊)", label: "踢擊護環平衡軸", type: "Balance", weight: 2.3, score: 92, variants: ["CX-05-01"] },
-                { id: "bit_t", code: "T", name: "T", rawName: "T (Taper 錐形 · 經典平衡)", label: "錐形平衡軸", type: "Balance", weight: 2.2, score: 91, variants: ["BX-02", "BX-07"] },
-                { id: "bit_hn", code: "HN", name: "HN", rawName: "HN (High Needle 高針形 · 下壓防禦)", label: "高針形防禦軸", type: "Defense", weight: 2.1, score: 87, variants: ["BX-13", "BX-20"] },
-                { id: "bit_un", code: "UN", name: "UN", rawName: "UN (Under Needle 極低針形 · 搶下盤防禦)", label: "極低針形防禦軸", type: "Defense", weight: 2.1, score: 92, variants: ["CX-騎士堡壘"] },
+                { id: "bit_lr", code: "LR", name: "LR", rawName: "LR (Low Rush 低突擊 · 極低連擊)", label: "低突擊攻擊軸", type: "Attack", weight: 2.0, score: 98, variants: ["UX-11"] },
+                { id: "bit_a", code: "A", name: "A", rawName: "A (Accel 加速 · 16齒大口徑暴衝)", label: "加速攻擊軸", type: "Attack", weight: 2.4, score: 92, variants: ["UX-01", "UX-04"] },
+                { id: "bit_ra", code: "RA", name: "RA", rawName: "RA (Rubber Accel 橡膠加速 · 超強抓地力)", label: "橡膠加速攻擊軸", type: "Attack", weight: 2.6, score: 94, variants: ["UX-10"] },
+                { id: "bit_q", code: "Q", name: "Q", rawName: "Q (Quake 震盪 · 斜切跳躍重擊)", label: "斜切跳躍攻擊軸", type: "Attack", weight: 2.1, score: 83, variants: ["BX-24-04"] },
+                { id: "bit_v", code: "V", name: "V", rawName: "V (Vortex 漩渦 · 左迴旋強化星形攻擊)", label: "漩渦星形攻擊軸", type: "Attack", weight: 2.3, score: 92, variants: ["CX-04"] },
+                { id: "bit_ff", code: "FF", name: "FF", rawName: "FF (Free Flat 自由旋轉平頭 · 高速低摩擦)", label: "自由平頭攻擊軸", type: "Attack", weight: 2.3, score: 94, variants: ["CX / UX 新規"] },
+                { id: "bit_uf", code: "UF", name: "UF", rawName: "UF (Under Flat 極低平頭 · 貼地搶攻)", label: "極低平頭攻擊軸", type: "Attack", weight: 2.0, score: 95, variants: ["CX-11"] },
+                { id: "bit_g", code: "G", name: "G", rawName: "G (Glide 滑行 · 低摩擦高速平頭)", label: "滑行攻擊軸", type: "Attack", weight: 2.4, score: 92, variants: ["UX-07"] },
+                { id: "bit_l", code: "L", name: "L", rawName: "L (Level 水平 · 寬幅階層防傾攻擊)", label: "階層控場攻擊軸", type: "Attack", weight: 2.5, score: 96, variants: ["UX-09"] },
+                { id: "bit_i", code: "I", name: "I", rawName: "I (Impact 衝擊 · 雙段式猛攻軸)", label: "衝擊攻擊軸", type: "Attack", weight: 2.3, score: 91, variants: ["BX-49"] },
+                { id: "bit_j", code: "J", name: "J", rawName: "J (Jolt 震擊 · 橡膠尖端暴衝)", label: "震擊攻擊軸", type: "Attack", weight: 2.4, score: 92, variants: ["CX-15"] },
                 { id: "bit_c", code: "C", name: "C", rawName: "C (Cyclone 旋風 · 星形抓地攻擊)", label: "旋風攻擊軸", type: "Attack", weight: 2.2, score: 89, variants: ["BX-34"] },
+
+                // --- 持久型全圖鑑 (Stamina Bits) ---
+                { id: "bit_o", code: "O", name: "O", rawName: "O (Orb 圓珠 · 順滑低摩擦持久)", label: "圓珠持久軸", type: "Stamina", weight: 2.0, score: 96, variants: ["BX-24", "UX-04"] },
+                { id: "bit_lo", code: "LO", name: "LO", rawName: "LO (Low Orb 低圓珠 · 極低重心持久)", label: "低圓珠持久軸", type: "Stamina", weight: 2.0, score: 98, variants: ["UX-16"] },
+                { id: "bit_db", code: "DB", name: "DB", rawName: "DB (Disc Ball 圓盤球 · 外周慣性持久)", label: "圓盤球持久軸", type: "Stamina", weight: 2.7, score: 93, variants: ["UX-03"] },
                 { id: "bit_fb", code: "FB", name: "FB", rawName: "FB (Free Ball 自由旋轉球 · 尾盤神軸)", label: "自由旋轉球軸", type: "Stamina", weight: 2.1, score: 97, variants: ["UX-08"] },
-                { id: "bit_lr", code: "LR", name: "LR", rawName: "LR (Low Rush 低突擊 · 極低連擊)", label: "低突擊攻擊軸", type: "Attack", weight: 2.0, score: 98, variants: ["UX-11"] }
+                { id: "bit_gb", code: "GB", name: "GB", rawName: "GB (Gear Ball 齒輪球 · 兼具軌道加速持久)", label: "齒輪球持久軸", type: "Stamina", weight: 2.2, score: 88, variants: ["BX-27"] },
+                { id: "bit_e", code: "E", name: "E", rawName: "E (Elevate 升高圓盤 · 左迴旋吸旋神軸)", label: "升高圓盤持久軸", type: "Stamina", weight: 2.6, score: 97, variants: ["BX-36-01"] },
+                { id: "bit_mo", code: "MO", name: "MO", rawName: "MO (Metal Orb 金屬圓珠 · 超高慣性尾速)", label: "金屬圓珠持久軸", type: "Stamina", weight: 2.9, score: 96, variants: ["UX-21"] },
+
+                // --- 防禦型全圖鑑 (Defense Bits) ---
+                { id: "bit_hn", code: "HN", name: "HN", rawName: "HN (High Needle 高針形 · 下壓防禦)", label: "高針形防禦軸", type: "Defense", weight: 2.1, score: 87, variants: ["BX-13", "BX-20"] },
+                { id: "bit_mn", code: "MN", name: "MN", rawName: "MN (Metal Needle 金屬針 · 高慣性針軸)", label: "金屬針防禦軸", type: "Defense", weight: 2.8, score: 89, variants: ["UX-04"] },
+                { id: "bit_gn", code: "GN", name: "GN", rawName: "GN (Gear Needle 齒輪針 · 反擊加速針軸)", label: "齒輪針防禦軸", type: "Defense", weight: 2.2, score: 86, variants: ["BX-35"] },
+                { id: "bit_s", code: "S", name: "S", rawName: "S (Spike 尖刺 · 極細中心定點)", label: "尖刺防禦軸", type: "Defense", weight: 2.0, score: 84, variants: ["BX-19"] },
+                { id: "bit_bs", code: "BS", name: "BS", rawName: "BS (Bound Spike 彈簧避震尖刺 · 垂直減震)", label: "避震尖刺防禦軸", type: "Defense", weight: 2.3, score: 90, variants: ["UX-10"] },
+                { id: "bit_un", code: "UN", name: "UN", rawName: "UN (Under Needle 極低針形 · 搶下盤防禦)", label: "極低針形防禦軸", type: "Defense", weight: 2.1, score: 93, variants: ["CX-騎士堡壘", "CX-02"] },
+                { id: "bit_d", code: "D", name: "D", rawName: "D (Dot 點狀 · 穩定防禦圓點)", label: "點狀防禦軸", type: "Defense", weight: 2.1, score: 90, variants: ["BX-35-01"] },
+                { id: "bit_h", code: "H", name: "H", rawName: "H (Hexa 六角 · 極致防爆彈飛神軸)", label: "六角反擊防禦軸", type: "Defense", weight: 2.5, score: 97, variants: ["UX-02", "BX-35-05"] },
+                { id: "bit_w", code: "W", name: "W", rawName: "W (Wedge 楔形 · 寬邊傾斜抗倒防禦)", label: "楔形防禦軸", type: "Defense", weight: 2.3, score: 91, variants: ["CX-03"] },
+
+                // --- 平衡型全圖鑑 (Balance Bits) ---
+                { id: "bit_t", code: "T", name: "T", rawName: "T (Taper 錐形 · 經典全能平衡)", label: "錐形平衡軸", type: "Balance", weight: 2.2, score: 91, variants: ["BX-02", "BX-07"] },
+                { id: "bit_ht", code: "HT", name: "HT", rawName: "HT (High Taper 高錐形 · 下壓全能平衡)", label: "高錐形平衡軸", type: "Balance", weight: 2.3, score: 91, variants: ["BX-16", "BX-21"] },
+                { id: "bit_p", code: "P", name: "P", rawName: "P (Point 點狀平衡 · 攻守雙模式)", label: "點狀全能平衡軸", type: "Balance", weight: 2.2, score: 95, variants: ["BX-21", "UX-10"] },
+                { id: "bit_gp", code: "GP", name: "GP", rawName: "GP (Gear Point 齒輪點 · 高速雙模式)", label: "齒輪點平衡軸", type: "Balance", weight: 2.3, score: 93, variants: ["BX-26"] },
+                { id: "bit_k", code: "K", name: "K", rawName: "K (Kick 踢擊 · 護裙防傾平衡攻擊)", label: "踢擊護環平衡軸", type: "Balance", weight: 2.3, score: 93, variants: ["CX-05-01"] },
+                { id: "bit_tk", code: "TK", name: "TK", rawName: "TK (Turbo Kick 渦輪踢擊 · 強化護環加速)", label: "渦輪踢擊平衡軸", type: "Balance", weight: 2.4, score: 94, variants: ["CX-12"] },
+                { id: "bit_u", code: "U", name: "U", rawName: "U (Unite 統合 · 球點複合全能軸)", label: "統合全能平衡軸", type: "Balance", weight: 2.3, score: 94, variants: ["BX-33"] },
+                { id: "bit_gu", code: "GU", name: "GU", rawName: "GU (Gear Unite 齒輪統合 · 高速球點複合軸)", label: "齒輪統合平衡軸", type: "Balance", weight: 2.4, score: 94, variants: ["CX-09"] },
+                { id: "bit_z", code: "Z", name: "Z", rawName: "Z (Zap 閃擊 · 多段變速控場軸)", label: "閃擊變速平衡軸", type: "Balance", weight: 2.4, score: 93, variants: ["UX-14"] },
+                { id: "bit_tp", code: "TP", name: "TP", rawName: "TP (Trans Point 變形點 · 高度自動切換)", label: "變形高度平衡軸", type: "Balance", weight: 2.6, score: 94, variants: ["UX-09 / CX"] },
+                { id: "bit_tr", code: "Tr", name: "Tr", rawName: "Tr (Trans 變速 · 雙段軸心切換)", label: "變速切換平衡軸", type: "Balance", weight: 2.5, score: 92, variants: ["CX-17"] },
+                { id: "bit_op", code: "Op", name: "Op", rawName: "Op (Operate 操縱 · 偏軸不規則軌跡)", label: "偏軸操縱平衡軸", type: "Balance", weight: 2.4, score: 88, variants: ["CX-08"] },
+                { id: "bit_nr", code: "Nr", name: "Nr", rawName: "Nr (Narrow 窄軸 · 低摩擦細軸平衡)", label: "窄軸平衡軸", type: "Balance", weight: 2.1, score: 90, variants: ["UX-18"] },
+                { id: "bit_gr", code: "Gr", name: "Gr", rawName: "Gr (Gear Rush 齒輪突擊 · 連擊加速複合)", label: "齒輪突擊平衡軸", type: "Balance", weight: 2.2, score: 95, variants: ["CX-13"] },
+                { id: "bit_y", code: "Y", name: "Y", rawName: "Y (Yield 屈服 · 彈性緩衝平衡軸)", label: "彈性緩衝平衡軸", type: "Balance", weight: 2.3, score: 90, variants: ["UX-19"] },
+                { id: "bit_ww", code: "WW", name: "WW", rawName: "WW (Wide Wedge 寬楔形 · 穩定外周平衡)", label: "寬楔形平衡軸", type: "Balance", weight: 2.5, score: 92, variants: ["CX-20"] },
+                { id: "bit_mt", code: "MT", name: "MT", rawName: "MT (Metal Taper 金屬錐形 · 重裝慣性平衡)", label: "金屬錐形平衡軸", type: "Balance", weight: 2.9, score: 95, variants: ["UX-20"] }
             ]
         };
 
@@ -907,31 +1087,31 @@
         const ARCHETYPE_CONFIG = {
             STAMINA: {
                 title: "🌀 持久消耗流（Spin Finish 尾速王者）",
-                desc: "以高外周慣性戰刃（如魔導神杖）搭配低摩擦球形軸心（B、WB、O、FB）與圓滑防爆固鎖盤（9-60、5-70），穩守盤心耗盡對手轉速。",
+                desc: "以高外周慣性戰刃（如魔導神杖、白銀孤狼）搭配低摩擦球形軸心（B、WB、O、LO、FB、MO、E）與圓滑防爆固鎖盤（9-60、0-60、5-70），穩守盤心耗盡對手轉速。",
                 launch: "推薦發射：0° 水平（平行盤面）｜力道 75%~85%，避免開局滿力暴衝自爆。",
                 style: "bg-amber-950/35 border-amber-500/40 text-amber-200",
-                bits: new Set(["B", "WB", "O", "DB", "FB"])
+                bits: new Set(["B", "WB", "O", "LO", "DB", "FB", "GB", "E", "MO"])
             },
             LOW_ATTACK: {
                 title: "⚡ 低重心速攻流（Over / Xtreme Finish 破陣）",
-                desc: "以重裝高破壞力戰刃（如鳳凰飛翼、暴龍咆哮、翼龍神翼）搭配超低重心盤（4-50、3-60）與平頭攻擊軸（F、LF、GF、R），從下盤切入撞飛對手。",
+                desc: "以重裝高破壞力戰刃（如鳳凰飛翼、暴龍咆哮、翼龍神翼）搭配超低重心盤（4-50、3-60、1-60）與平頭攻擊軸（F、LF、GF、R、LR、UF、FF），從下盤切入撞飛對手。",
                 launch: "推薦發射：前傾 15°~25°（朝 12 點鐘盤心下壓，落地往左 9 點鐘畫弧切入）｜力道 95%~100%。",
                 style: "bg-red-950/35 border-red-500/40 text-red-200",
-                bits: new Set(["F", "LF", "GF", "R", "LR", "C"])
+                bits: new Set(["F", "LF", "GF", "R", "LR", "A", "RA", "Q", "V", "FF", "UF", "G", "L", "I", "J", "C"])
             },
             DEFENSE: {
                 title: "🛡️ 重裝反擊與下壓防禦流（Counter / Press）",
-                desc: "利用重裝護甲戰刃（如騎士堡壘 GV、騎士長槍）搭配中高重心盤（5-70、0-80、9-80）與定點針狀/六角軸（N、DS、H、UN），吸收衝擊並下壓摩擦消耗對手。",
+                desc: "利用重裝護甲戰刃（如騎士堡壘 GV、騎士長槍、消逝路西法）搭配中高重心盤（5-70、0-80、9-80）與定點針狀/六角軸（N、DS、H、UN、BS、W），吸收衝擊並下壓摩擦消耗對手。",
                 launch: "推薦發射：微向右側傾 10°~15°（往 3 點鐘傾，落地先退半步避開正面猛攻再回中心壓制）｜力道 80%~90%。",
                 style: "bg-emerald-950/35 border-emerald-500/40 text-emerald-200",
-                bits: new Set(["N", "DS", "H", "HN", "UN", "WB"])
+                bits: new Set(["N", "HN", "MN", "GN", "S", "BS", "UN", "D", "DS", "H", "W", "WB"])
             },
             BALANCE: {
                 title: "⚖️ 變速全能控場流（Balance Control）",
-                desc: "兼具中心盤旋續航與傾斜加速衝刺能力的雙模式軸心（LC、P、T、K、E），可依對手類型靈活切換進攻或控場節奏。",
+                desc: "兼具中心盤旋續航與傾斜加速衝刺能力的雙模式軸心（LC、P、T、K、TK、U、TP、Gr、MT），可依對手類型靈活切換進攻或控場節奏。",
                 launch: "推薦發射：前傾 10°~15° 搶攻軌道，或 0° 水平穩守中央｜力道 85%~95%。",
                 style: "bg-sky-950/35 border-sky-500/40 text-sky-200",
-                bits: new Set(["LC", "P", "T", "K", "E"])
+                bits: new Set(["LC", "T", "HT", "P", "GP", "K", "TK", "U", "GU", "Z", "TP", "Tr", "Op", "Nr", "Gr", "Y", "WW", "MT"])
             }
         };
 
@@ -942,13 +1122,13 @@
             const bitCode = bit.code || bit.name;
             const h = ratchet.height;
 
-            // 1. 極限低重心速攻軸 (LF / F / GF / R / LR / C)
-            if (["LF", "F", "GF", "R", "LR", "C"].includes(bitCode)) {
-                if (bitCode === "GF") {
+            // 1. 極限低重心速攻軸
+            if (ARCHETYPE_CONFIG.LOW_ATTACK.bits.has(bitCode)) {
+                if (bitCode === "GF" || bitCode === "A" || bitCode === "RA") {
                     return {
                         angle: "前傾 20°~25°（朝 12 點鐘盤心下壓 → 落地往左 9 點鐘畫大弧）",
                         power: "95%~100% 全力強拉（前 5 秒決勝負）",
-                        tip: "GF 全齒輪咬合極限軌道速度極快，務必大幅前傾抑止開局直線衝進口袋，利用前兩圈高速切入一擊擊飛對手。",
+                        tip: `${bitCode} 咬合極限軌道速度極快，務必大幅前傾抑止開局直線衝進口袋，利用前兩圈高速切入一擊擊飛對手。`,
                         badgeColor: "bg-red-950/35 border-red-500/40 text-red-200"
                     };
                 }
@@ -968,13 +1148,13 @@
                 };
             }
 
-            // 2. 持久消耗軸 (B / WB / O / DB / FB)
-            if (["B", "WB", "O", "DB", "FB"].includes(bitCode)) {
+            // 2. 持久消耗軸
+            if (ARCHETYPE_CONFIG.STAMINA.bits.has(bitCode)) {
                 if (bitCode === "WB" || h >= 75) {
                     return {
                         angle: "微向右側傾 10°~15°（往 3 點鐘傾 → 落地先退半步避戰）或 0° 水平",
                         power: "80%~88% 穩健中高力道",
-                        tip: `${bitCode} 寬球面與 ${ratchet.code} 高度具備極佳抗傾倒與下壓能力；對上猛攻手可微往右傾躲開首波撞擊，再回中心摩擦消耗對手。`,
+                        tip: `${bitCode} 軸面與 ${ratchet.code} 高度具備極佳抗傾倒與下壓能力；對上猛攻手可微往右傾躲開首波撞擊，再回中心摩擦消耗對手。`,
                         badgeColor: "bg-amber-950/35 border-amber-500/40 text-amber-200"
                     };
                 }
@@ -986,8 +1166,8 @@
                 };
             }
 
-            // 3. 防禦反擊軸 (N / DS / H / HN / UN)
-            if (["N", "DS", "H", "HN", "UN"].includes(bitCode)) {
+            // 3. 防禦反擊軸
+            if (ARCHETYPE_CONFIG.DEFENSE.bits.has(bitCode)) {
                 return {
                     angle: "微向右側傾 10°~15°（往 3 點鐘傾避開正面衝撞）或 0° 水平定點",
                     power: "80%~90% 穩固抓地力道",
@@ -996,7 +1176,7 @@
                 };
             }
 
-            // 4. 變速控場平衡軸 (LC / P / T / K / E)
+            // 4. 變速控場平衡軸
             return {
                 angle: "前傾 12°~18°（主動進攻軌道）或 0° 水平（守中持久模式）",
                 power: "85%~95% 靈活控場力道",
@@ -1008,15 +1188,15 @@
         // =========================================================================
         // 6. 應用程式狀態管理、模式UI同步、存檔與備份還原
         // =========================================================================
-        const UNIFIED_STORAGE_KEY = "beyblade_x_v10_1_data";
+        const UNIFIED_STORAGE_KEY = "beyblade_x_v11_1_data";
         const STORAGE_KEYS = {
-            CUSTOM_RAW: "beyx_custom_raw_v10_1",
-            MODE: "beyx_mode_v10_1",
-            INV_DEDUP: "beyx_inv_dedup_v10_1",
-            INV_RAW: "beyx_inv_raw_v10_1",
-            DECK_DEDUP: "beyx_deck_dedup_v10_1",
-            DECK_RAW: "beyx_deck_raw_v10_1",
-            EVENTS: "beyx_events_v10_1"
+            CUSTOM_RAW: "beyx_custom_raw_v11_1",
+            MODE: "beyx_mode_v11_1",
+            INV_DEDUP: "beyx_inv_dedup_v11_1",
+            INV_RAW: "beyx_inv_raw_v11_1",
+            DECK_DEDUP: "beyx_deck_dedup_v11_1",
+            DECK_RAW: "beyx_deck_raw_v11_1",
+            EVENTS: "beyx_events_v11_1"
         };
 
         let activeRawData = RAW_SCRAPED_DATA;
@@ -1080,7 +1260,7 @@
                 localStorage.setItem(STORAGE_KEYS.MODE, state.mode);
 
                 const unifiedPayload = {
-                    version: "v10.1",
+                    version: "v11.1",
                     savedAt: nowStr,
                     mode: state.mode,
                     invDedup: JSON.parse(localStorage.getItem(STORAGE_KEYS.INV_DEDUP) || "null"),
@@ -1113,7 +1293,7 @@
 
                 const backupData = {
                     app: "BEYBLADE_X_BUILDER",
-                    version: "v10.1",
+                    version: "v11.1",
                     exportedAt: formatNowTimestamp(),
                     mode: state.mode,
                     ownedPartNames: {
