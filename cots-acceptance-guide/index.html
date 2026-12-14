@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COTS 完工驗收與報價單會簽系統 · 工程師操作指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   SWISS MODERN THEME DESIGN SYSTEM (1920x1080)
+   =========================================== */
+:root {
+    --stage-bg: #121212;
+    --slide-bg: #ffffff;
+    --ink: #0a0a0a;
+    --muted: #4b5563;
+    --accent: #ff3300;
+    --accent-soft: #fff2ee;
+    --grid-line: #ececec;
+    --surface: #fafafa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Noto Sans TC", sans-serif;
+    color: var(--ink);
+}
+
+.slide {
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+    background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 60px 60px;
+}
+
+.slide-header {
+    height: 112px;
+    padding: 0 72px;
+    border-bottom: 3px solid var(--ink);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.sq-mark {
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+.kicker {
+    font-family: "Archivo", sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+.header-right {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.slide-body {
+    height: 968px;
+    padding: 52px 72px 64px;
+}
+
+.display-title {
+    font-family: "Archivo", "Noto Sans TC", sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    margin: 0;
+}
+
+.section-title {
+    font-family: "Archivo", "Noto Sans TC", sans-serif;
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 0 0 12px 0;
+}
+
+.section-lead {
+    font-size: 24px;
+    color: var(--muted);
+    margin: 0 0 36px 0;
+    line-height: 1.5;
+}
+
+.tag-accent {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: "Archivo", "Noto Sans TC", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 6px 14px;
+    letter-spacing: 0.08em;
+}
+
+.tag-ink {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    font-family: "JetBrains Mono", "Noto Sans TC", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 5px 12px;
+}
+
+/* Staggered reveal on active slide */
+.slide.active .reveal {
+    animation: swissReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.slide.active .d1 { animation-delay: 0.05s; }
+.slide.active .d2 { animation-delay: 0.12s; }
+.slide.active .d3 { animation-delay: 0.19s; }
+.slide.active .d4 { animation-delay: 0.26s; }
+@keyframes swissReveal {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Swiss grid boxes */
+.swiss-box {
+    background: #ffffff;
+    border: 2.5px solid var(--ink);
+    padding: 32px;
+}
+
+.swiss-box-muted {
+    background: var(--surface);
+    border: 2.5px solid var(--ink);
+    padding: 32px;
+}
+
+.swiss-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 2.5px solid var(--ink);
+}
+.swiss-table th,
+.swiss-table td {
+    border: 2px solid var(--ink);
+    padding: 18px 22px;
+    font-size: 21px;
+    text-align: left;
+}
+.swiss-table th {
+    background: var(--ink);
+    color: #fff;
+    font-weight: 800;
+    font-size: 20px;
+}
+.swiss-table td.center, .swiss-table th.center { text-align: center; }
+
+.badge-ok {
+    display: inline-block;
+    background: var(--ink);
+    color: #fff;
+    padding: 4px 14px;
+    font-weight: 700;
+    font-size: 18px;
+}
+.badge-red {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 14px;
+    font-weight: 700;
+    font-size: 18px;
+}
+.badge-no {
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+/* Controls outside stage */
+.deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(10, 10, 10, 0.92);
+    border: 1.5px solid #333;
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: #fff;
+    font-family: "JetBrains Mono", "Noto Sans TC", sans-serif;
+    font-size: 13px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+.ctrl-btn {
+    background: #262626;
+    color: #fff;
+    border: 1px solid #404040;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    transition: background 0.15s;
+}
+.ctrl-btn:hover { background: var(--accent); border-color: var(--accent); }
+.ctrl-btn:disabled { opacity: 0.35; cursor: default; background: #262626; border-color: #404040; }
+.ctrl-count { min-width: 72px; text-align: center; font-weight: 700; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <div class="deck-stage" id="deckStage">
+
+      <!-- ==================== SLIDE 01: 封面 ==================== -->
+      <section class="slide active" data-slide="1">
+        <div style="display:grid; grid-template-columns:1.15fr 0.85fr; height:100%;">
+          <div style="padding:72px 80px; border-right:3px solid var(--ink); display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div class="header-left reveal d1" style="margin-bottom:44px;">
+                <span class="sq-mark"></span>
+                <span class="kicker">AIR LIQUIDE // COTS OPERATIONS MANUAL</span>
+              </div>
+              <h1 class="display-title reveal d2" style="font-size:84px;">
+                COTS 完工驗收與<br>報價單會簽系統
+              </h1>
+              <div class="reveal d3" style="margin-top:28px;">
+                <span class="tag-accent" style="font-size:24px; padding:10px 22px;">工程師全流程操作介紹</span>
+              </div>
+              <p class="reveal d4" style="margin-top:32px; font-size:27px; line-height:1.65; color:var(--muted); max-width:780px;">
+                整合報價單送簽、超過 30,000 元 RFQ 詢價單去敏產出、PO 取得補登追蹤，到 1 對 N 分次完工驗收與線上套表 PDF，打造零紙本、可稽核之現場工程會簽平台。
+              </p>
+            </div>
+            <div style="display:flex; gap:48px; border-top:3px solid var(--ink); padding-top:28px; font-size:22px; font-weight:800;">
+              <div><span style="color:var(--accent); font-family:'Archivo',sans-serif; margin-right:10px;">01</span> 報價與 RFQ</div>
+              <div><span style="color:var(--accent); font-family:'Archivo',sans-serif; margin-right:10px;">02</span> PO 追蹤連動</div>
+              <div><span style="color:var(--accent); font-family:'Archivo',sans-serif; margin-right:10px;">03</span> 線上套表驗收</div>
+              <div><span style="color:var(--accent); font-family:'Archivo',sans-serif; margin-right:10px;">04</span> 看板與儀表板</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-rows:repeat(3, 1fr); background:var(--surface);">
+            <div class="reveal d2" style="padding:48px 56px; border-bottom:3px solid var(--ink); display:flex; flex-direction:column; justify-content:center;">
+              <div style="font-family:'Archivo',sans-serif; font-size:18px; font-weight:900; color:var(--accent); letter-spacing:0.14em;">STAGE 01 // QUOTE & RFQ</div>
+              <h2 style="font-size:34px; font-weight:900; margin:12px 0;">報價送簽與無價 RFQ</h2>
+              <p style="font-size:21px; color:var(--muted); line-height:1.55;">TWD 超過 3 萬元強制編修 RFQ（無廠商、無價格），支援透過公司 Gemini 三步驟自動匯入明細。</p>
+            </div>
+            <div class="reveal d3" style="padding:48px 56px; border-bottom:3px solid var(--ink); display:flex; flex-direction:column; justify-content:center;">
+              <div style="font-family:'Archivo',sans-serif; font-size:18px; font-weight:900; color:var(--accent); letter-spacing:0.14em;">STAGE 02 // PO TRACKING</div>
+              <h2 style="font-size:34px; font-weight:900; margin:12px 0;">補登 PO 與分次驗收</h2>
+              <p style="font-size:21px; color:var(--muted); line-height:1.55;">核准後補填 PO 即可轉開驗收單；支援單一 PO 分批驗收，亦支援系統上線前既有 PO 獨立送件。</p>
+            </div>
+            <div class="reveal d4" style="padding:48px 56px; display:flex; flex-direction:column; justify-content:center;">
+              <div style="font-family:'Archivo',sans-serif; font-size:18px; font-weight:900; color:var(--accent); letter-spacing:0.14em;">STAGE 03 // ONLINE PDF</div>
+              <h2 style="font-size:34px; font-weight:900; margin:12px 0;">線上套表與主管電子簽核</h2>
+              <p style="font-size:21px; color:var(--muted); line-height:1.55;">自動壓印簽名與產出無框純淨照片 PDF，支援一階／二階主管簽核與 Drive 防竄改鎖定。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 02: 全生命週期流程 ==================== -->
+      <section class="slide" data-slide="2">
+        <div class="slide-header">
+          <div class="header-left"><span class="sq-mark"></span><span class="kicker">01 // END-TO-END WORKFLOW</span></div>
+          <div class="header-right">SLIDE 02 / 07</div>
+        </div>
+        <div class="slide-body">
+          <h2 class="section-title reveal d1">全生命週期雙軌閉環流程</h2>
+          <p class="section-lead reveal d1">從「報價送簽」串接到「驗收結案」，並保留「系統上線前 PO／緊急搶修」獨立入口</p>
+
+          <div class="reveal d2" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:20px; margin-bottom:36px;">
+            <div class="swiss-box">
+              <div class="tag-accent">STEP 1</div>
+              <h3 style="font-size:28px; font-weight:900; margin:18px 0 12px;">報價送簽 (QT)</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">上傳廠商報價單；若 TWD &gt; 30,000 自動展開 RFQ 編修並產出無價版 PDF。</p>
+            </div>
+            <div class="swiss-box">
+              <div class="tag-accent">STEP 2</div>
+              <h3 style="font-size:28px; font-weight:900; margin:18px 0 12px;">主管簽核</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">承辦主管一階簽核，視需要勾選二階主管複核；核准後鎖定歸檔並標記「待補 PO」。</p>
+            </div>
+            <div class="swiss-box">
+              <div class="tag-accent">STEP 3</div>
+              <h3 style="font-size:28px; font-weight:900; margin:18px 0 12px;">補登 PO 號碼</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">取得 PO 後由助理、工程師或主管補填單號與日期（可附憑證），轉為「已取 PO 待驗收」。</p>
+            </div>
+            <div class="swiss-box">
+              <div class="tag-accent">STEP 4</div>
+              <h3 style="font-size:28px; font-weight:900; margin:18px 0 12px;">開立驗收單</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">一鍵帶入報價與 PO 資料，選擇「一次全額」、「分批期中」或「分批最終」送件。</p>
+            </div>
+            <div class="swiss-box" style="background:var(--accent-soft); border-color:var(--accent);">
+              <div class="tag-ink">STEP 5</div>
+              <h3 style="font-size:28px; font-weight:900; margin:18px 0 12px;">簽核鎖定結案</h3>
+              <p style="font-size:20px; color:var(--ink); line-height:1.55;">主管核准後自動套印簽名並鎖定檔案；驗收完成後同步推進報價單至「全部驗收結案」。</p>
+            </div>
+          </div>
+
+          <div class="reveal d3" style="display:grid; grid-template-columns:1.2fr 0.8fr; gap:24px;">
+            <div class="swiss-box-muted" style="display:flex; align-items:center; justify-content:space-between; gap:24px;">
+              <div>
+                <div class="tag-ink" style="margin-bottom:10px;">INDEPENDENT TRACK // 獨立通道</div>
+                <h3 style="font-size:28px; font-weight:900; margin:0 0 8px;">系統上線前 PO ／ 緊急搶修案件</h3>
+                <p style="font-size:20px; color:var(--muted); line-height:1.5;">於「2. 新增完工送件」將關聯報價單保持「無（獨立案件）」，直接填入既有 PO 號碼即可獨立完成簽核與驗收結案。</p>
+              </div>
+            </div>
+            <div class="swiss-box" style="display:flex; flex-direction:column; justify-content:center;">
+              <div style="font-family:'Archivo',sans-serif; font-size:17px; font-weight:900; color:var(--accent); letter-spacing:0.1em; margin-bottom:8px;">EXCEPTION HANDLING</div>
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 8px;">核准後取消 & 退件重傳</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.5;">核准後若專案取消，主管或原送簽人可執行「取消報價單」解除鎖定；退件案件可直接於看板重傳補件。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 03: 角色權限與預算編號 ==================== -->
+      <section class="slide" data-slide="3">
+        <div class="slide-header">
+          <div class="header-left"><span class="sq-mark"></span><span class="kicker">02 // ROLES & BUDGET MASTER</span></div>
+          <div class="header-right">SLIDE 03 / 07</div>
+        </div>
+        <div class="slide-body">
+          <h2 class="section-title reveal d1">各區角色權限與預算編號維護</h2>
+          <p class="section-lead reveal d1">人員名單依 `COTS-N / COTS-C / COTS-S` 分區控管，確保簽核、預算主檔與刪除操作各司其職</p>
+
+          <div class="reveal d2" style="display:grid; grid-template-columns:1.35fr 0.65fr; gap:32px; align-items:start;">
+            <table class="swiss-table">
+              <thead>
+                <tr>
+                  <th style="width:32%;">系統操作項目</th>
+                  <th class="center">承辦主管</th>
+                  <th class="center">第二主管</th>
+                  <th class="center">助理</th>
+                  <th class="center">工程師</th>
+                  <th class="center">驗收人員</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>新增報價送簽 / 完工送件</strong></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                </tr>
+                <tr>
+                  <td><strong>一階／二階簽核與退回</strong></td>
+                  <td class="center"><span class="badge-red">一階</span></td>
+                  <td class="center"><span class="badge-red">二階</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                </tr>
+                <tr>
+                  <td><strong>補登與更新 PO 號碼</strong></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                </tr>
+                <tr>
+                  <td><strong>建立／停用／刪除預算編號</strong></td>
+                  <td class="center"><span class="badge-red">可</span></td>
+                  <td class="center"><span class="badge-red">可</span></td>
+                  <td class="center"><span class="badge-red">可</span></td>
+                  <td class="center"><span class="badge-no">僅選用</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                </tr>
+                <tr>
+                  <td><strong>勾選完成驗收結案</strong></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                  <td class="center"><span class="badge-ok">可</span></td>
+                </tr>
+                <tr>
+                  <td><strong>刪除看板與資料表單筆紀錄</strong></td>
+                  <td class="center"><span class="badge-red">可</span></td>
+                  <td class="center"><span class="badge-red">可</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                  <td class="center"><span class="badge-no">—</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="display:flex; flex-direction:column; gap:22px;">
+              <div class="swiss-box">
+                <div class="tag-accent" style="margin-bottom:14px;">BUDGET FORM</div>
+                <h3 style="font-size:28px; font-weight:900; margin:0 0 12px;">預算編號快速選單</h3>
+                <p style="font-size:20px; color:var(--muted); line-height:1.6;">
+                  主管與助理於「3. 各區主管與人員權限設定」建立各區或全區共用之預算編號後，工程師於 RFQ 表單切換區域時即自動帶出啟用中之編號供快速點選。
+                </p>
+              </div>
+              <div class="swiss-box-muted">
+                <div class="tag-ink" style="margin-bottom:14px;">SIGNATURE SETUP</div>
+                <h3 style="font-size:28px; font-weight:900; margin:0 0 12px;">個人簽名檔設定</h3>
+                <p style="font-size:20px; color:var(--muted); line-height:1.6;">
+                  點擊右上角「我的簽名檔」上傳透明 PNG 或輸入顯示姓名，送件與核准時系統自動依序壓印於完工驗收單 PDF。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 04: RFQ 詢價單與公司 Gemini 協作 ==================== -->
+      <section class="slide" data-slide="4">
+        <div class="slide-header">
+          <div class="header-left"><span class="sq-mark"></span><span class="kicker">03 // RFQ & GEMINI WORKFLOW</span></div>
+          <div class="header-right">SLIDE 04 / 07</div>
+        </div>
+        <div class="slide-body">
+          <h2 class="section-title reveal d1">超過 30,000 元 RFQ 編修與公司 Gemini 匯入</h2>
+          <p class="section-lead reveal d1">無需外部 API Key，3 步驟將廠商報價單轉為「無廠商資訊、無價格」之標準工程詢價單 PDF</p>
+
+          <div class="reveal d2" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; margin-bottom:28px;">
+            <div class="swiss-box">
+              <div style="font-family:'Archivo',sans-serif; font-size:48px; font-weight:900; color:var(--accent); line-height:1;">01</div>
+              <h3 style="font-size:28px; font-weight:900; margin:14px 0 10px;">複製專用去敏指令</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">
+                當 TWD 金額超過 30,000 元，系統自動展開 RFQ 區塊。點擊「1. 複製專用指令」取得含嚴格去敏規則之提示詞。
+              </p>
+            </div>
+            <div class="swiss-box">
+              <div style="font-family:'Archivo',sans-serif; font-size:48px; font-weight:900; color:var(--accent); line-height:1;">02</div>
+              <h3 style="font-size:28px; font-weight:900; margin:14px 0 10px;">公司 Gemini 解析</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">
+                點選「開啟 Gemini」，將廠商報價單（PDF、拍照或 Excel）拖曳上傳並貼上指令送出，複製產生的 JSON 或表格。
+              </p>
+            </div>
+            <div class="swiss-box">
+              <div style="font-family:'Archivo',sans-serif; font-size:48px; font-weight:900; color:var(--accent); line-height:1;">03</div>
+              <h3 style="font-size:28px; font-weight:900; margin:14px 0 10px;">一鍵匯入與編修</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">
+                貼回系統並點擊「3. 匯入至 RFQ」，系統自動過濾殘留廠商名稱並填入明細。點選規格欄位即會動態放大方便修改。
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal d3" style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+            <div class="swiss-box-muted">
+              <div class="tag-ink" style="margin-bottom:12px;">RFQ DOCUMENT SPEC</div>
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">RFQ 表單必要欄位與去敏規範</h3>
+              <ul style="font-size:20px; color:var(--muted); line-height:1.7; padding-left:24px;">
+                <li>表頭右上角顯示<strong>「預算編號」</strong>（已移除詢價日期）</li>
+                <li>必含<strong>「請購目的」</strong>、報價回覆期限與需求交期</li>
+                <li>規格明細僅含品名、技術規格、數量、單位與備註</li>
+              </ul>
+            </div>
+            <div class="swiss-box" style="background:var(--accent-soft); border-color:var(--accent);">
+              <div class="tag-accent" style="margin-bottom:12px;">PRE-SUBMIT CHECK</div>
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">預覽確認後產出雙檔歸檔</h3>
+              <p style="font-size:20px; color:var(--ink); line-height:1.65;">
+                工程師可先點擊「預覽 RFQ 詢價單」核對排版，勾選確認無廠商與價格後送出；後端同步產出 <code>RFQ_報價單號.pdf</code> 存於資料夾並顯示於看板。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 05: PO 補登與 1 對 N 分次驗收 ==================== -->
+      <section class="slide" data-slide="5">
+        <div class="slide-header">
+          <div class="header-left"><span class="sq-mark"></span><span class="kicker">04 // PO TRACKING & SPLIT ACCEPTANCE</span></div>
+          <div class="header-right">SLIDE 05 / 07</div>
+        </div>
+        <div class="slide-body">
+          <h2 class="section-title reveal d1">PO 補登追蹤、1 對 N 分次驗收與取消機制</h2>
+          <p class="section-lead reveal d1">報價單簽核狀態與履約追蹤進度分離，支援多批次請款驗收與雙向單號互跳</p>
+
+          <div class="reveal d2" style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-bottom:28px;">
+            <div class="swiss-box">
+              <div class="tag-accent" style="margin-bottom:14px;">TRACKING LIFECYCLE</div>
+              <h3 style="font-size:30px; font-weight:900; margin:0 0 14px;">報價單四大履約進度</h3>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; font-size:20px;">
+                <div style="border:2px solid var(--ink); padding:16px; background:#fffbeb;">
+                  <strong>1. 待補 PO</strong><br><span style="font-size:17px; color:var(--muted);">已核准，等待取得 PO 單號</span>
+                </div>
+                <div style="border:2px solid var(--ink); padding:16px; background:#f0f9ff;">
+                  <strong>2. 已取 PO 待驗收</strong><br><span style="font-size:17px; color:var(--muted);">已補登 PO，尚未開立驗收</span>
+                </div>
+                <div style="border:2px solid var(--ink); padding:16px; background:#eef2ff;">
+                  <strong>3. 分批驗收中</strong><br><span style="font-size:17px; color:var(--muted);">已開立 1 筆以上期中驗收</span>
+                </div>
+                <div style="border:2px solid var(--ink); padding:16px; background:#ecfdf5;">
+                  <strong>4. 全部驗收結案</strong><br><span style="font-size:17px; color:var(--muted);">全額或最終尾款已完成驗收</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="swiss-box">
+              <div class="tag-ink" style="margin-bottom:14px;">SPLIT ACCEPTANCE</div>
+              <h3 style="font-size:30px; font-weight:900; margin:0 0 14px;">開立驗收單三種結案類型</h3>
+              <ul style="font-size:21px; color:var(--muted); line-height:1.75; padding-left:24px;">
+                <li><strong style="color:var(--ink);">一次全額驗收：</strong>驗收完成即自動將報價單標記為「全部驗收結案」。</li>
+                <li><strong style="color:var(--ink);">分批驗收（期中）：</strong>驗收完成後報價單維持「分批驗收中」，可續開後續批次。</li>
+                <li><strong style="color:var(--ink);">分批最終驗收：</strong>尾款驗收完成後自動將報價單結案（亦可於看板手動全案結案）。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="reveal d3" style="display:grid; grid-template-columns:1fr 1fr; gap:32px;">
+            <div class="swiss-box-muted">
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">🔗 雙向互跳與 PO 憑證留存</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">補登 PO 時可選填 PO 日期並上傳 PO PDF／截圖存檔；看板上所有關聯單號皆可點擊跳轉互查。</p>
+            </div>
+            <div class="swiss-box-muted">
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">⛔ 核准後取消與防護檢核</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.55;">若尚未有關聯驗收單結案，主管或原送簽人可填寫原因取消報價單，系統自動解除 Drive 鎖定並排除於在途金額統計。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 06: 線上套表與照片轉 PDF 規範 ==================== -->
+      <section class="slide" data-slide="6">
+        <div class="slide-header">
+          <div class="header-left"><span class="sq-mark"></span><span class="kicker">05 // ONLINE FORM & PHOTO PDF</span></div>
+          <div class="header-right">SLIDE 06 / 07</div>
+        </div>
+        <div class="slide-body">
+          <h2 class="section-title reveal d1">完工驗收線上套表與照片轉 PDF 規範</h2>
+          <p class="section-lead reveal d1">免另外排版 Word／PPT，手機或電腦上傳施工照片即可自動產出標準工程驗收 PDF</p>
+
+          <div class="reveal d2" style="display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-bottom:28px;">
+            <div class="swiss-box">
+              <div class="tag-ink" style="margin-bottom:14px;">PAGE 1 // PORTRAIT FIXED</div>
+              <h3 style="font-size:30px; font-weight:900; margin:0 0 14px;">第 1 頁：工程完工驗收確認單</h3>
+              <ul style="font-size:21px; color:var(--muted); line-height:1.75; padding-left:24px;">
+                <li>固定直式 A4 版型，自動帶入廠區、PO、承攬廠商與項目。</li>
+                <li>支援動態新增多筆施作項目（規格／數量／合格判定）。</li>
+                <li>常用檢驗項目快速勾選（氣密、吹淨、安全閥、露點、真空度）。</li>
+                <li>工程師送出、一階主管與二階主管簽核時依序自動壓印簽名圖檔。</li>
+              </ul>
+            </div>
+
+            <div class="swiss-box" style="border-color:var(--accent);">
+              <div class="tag-accent" style="margin-bottom:14px;">PAGE 2+ // CLEAN PHOTO PAGES</div>
+              <h3 style="font-size:30px; font-weight:900; margin:0 0 14px;">第 2 頁起：純淨無框施工照片頁</h3>
+              <ul style="font-size:21px; color:var(--muted); line-height:1.75; padding-left:24px;">
+                <li><strong style="color:var(--ink);">極簡版面：</strong>不印頁標題、不印第一列資訊表、不印下方簽核欄位。</li>
+                <li><strong style="color:var(--ink);">純淨無框：</strong>照片本體與置中說明文字皆無外框線。</li>
+                <li><strong style="color:var(--ink);">智慧頁碼：</strong>總頁數超過 2 頁時，才於各頁紙張右下角印出「頁數/總頁數」。</li>
+                <li><strong style="color:var(--ink);">靈活排版：</strong>支援每頁 1 / 2 / 4 張，並可在預覽視窗逐頁切換直式／橫式。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="reveal d3 swiss-box-muted" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:24px; text-align:center;">
+            <div>
+              <div style="font-family:'Archivo',sans-serif; font-size:26px; font-weight:900; color:var(--accent);">拖曳排序</div>
+              <div style="font-size:18px; color:var(--muted); margin-top:6px;">按住卡片標題即可自由調整順序</div>
+            </div>
+            <div>
+              <div style="font-family:'Archivo',sans-serif; font-size:26px; font-weight:900; color:var(--accent);">HEIC 轉碼</div>
+              <div style="font-size:18px; color:var(--muted); margin-top:6px;">iPhone 照片自動轉檔壓縮</div>
+            </div>
+            <div>
+              <div style="font-family:'Archivo',sans-serif; font-size:26px; font-weight:900; color:var(--accent);">Ctrl+V 貼圖</div>
+              <div style="font-size:18px; color:var(--muted); margin-top:6px;">截圖後直接貼上新增照片</div>
+            </div>
+            <div>
+              <div style="font-family:'Archivo',sans-serif; font-size:26px; font-weight:900; color:var(--accent);">預覽列印</div>
+              <div style="font-size:18px; color:var(--muted); margin-top:6px;">送出前先核對分頁與直橫方向</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 07: 儀表板、行動端與檢核清單 ==================== -->
+      <section class="slide" data-slide="7">
+        <div class="slide-header">
+          <div class="header-left"><span class="sq-mark"></span><span class="kicker">06 // DASHBOARD, MOBILE & CHECKLIST</span></div>
+          <div class="header-right">SLIDE 07 / 07</div>
+        </div>
+        <div class="slide-body">
+          <h2 class="section-title reveal d1">統計儀表板、手機瀏覽優化與操作檢核</h2>
+          <p class="section-lead reveal d1">即時掌握各區結案率與採購在途金額，手機現場操作不佔版面</p>
+
+          <div class="reveal d2" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px; margin-bottom:28px;">
+            <div class="swiss-box">
+              <div class="tag-ink" style="margin-bottom:12px;">KPI & FUNNEL</div>
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">統計分析儀表板</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.6;">
+                提供 6 項驗收狀態 KPI、各區域結案進度條、Top 6 廠區排行，以及「已核准未開 PO」與「已取 PO 在途金額」採購漏斗。
+              </p>
+            </div>
+            <div class="swiss-box">
+              <div class="tag-ink" style="margin-bottom:12px;">MOBILE UX</div>
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">手機版精簡介面</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.6;">
+                手機開啟時自動切換為收合式頂部功能選單，且驗收／報價看板之「篩選條件區」預設收合，打開即可直接瀏覽待簽核列表。
+              </p>
+            </div>
+            <div class="swiss-box" style="border-color:var(--accent);">
+              <div class="tag-accent" style="margin-bottom:12px;">ADMIN CONTROL</div>
+              <h3 style="font-size:26px; font-weight:900; margin:0 0 10px;">主管刪除與批次簽核</h3>
+              <p style="font-size:20px; color:var(--muted); line-height:1.6;">
+                支援多筆勾選批次簽核；該區主管於單號欄下方具備「刪除紀錄」權限，可同步清除網頁、試算表列及 Drive 歸檔資料夾。
+              </p>
+            </div>
+          </div>
+
+          <div class="reveal d3 swiss-box-muted">
+            <h3 style="font-size:26px; font-weight:900; margin:0 0 14px;">工程師上線前 4 項快速檢核</h3>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; font-size:20px;">
+              <div><strong style="color:var(--accent);">[1]</strong> 至右上角設定個人簽名檔</div>
+              <div><strong style="color:var(--accent);">[2]</strong> 超過 3 萬報價先產出 RFQ</div>
+              <div><strong style="color:var(--accent);">[3]</strong> 取得 PO 後回報價看板補登</div>
+              <div><strong style="color:var(--accent);">[4]</strong> 完工送件選對全額或分批結案</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Presentation controls (outside fixed stage) -->
+  <div class="deck-controls">
+    <button class="ctrl-btn" id="prevBtn" onclick="goSlide(-1)">← 上一頁</button>
+    <span class="ctrl-count" id="slideCounter">01 / 07</span>
+    <button class="ctrl-btn" id="nextBtn" onclick="goSlide(1)">下一頁 →</button>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let currentIdx = 0;
+
+    function fitStage() {
+      const stage = document.getElementById("deckStage");
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = Math.min(vw / 1920, vh / 1080);
+      const tx = (vw - 1920 * scale) / 2;
+      const ty = (vh - 1080 * scale) / 2;
+      stage.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
+    }
+
+    function updateDeck() {
+      slides.forEach(function(s, idx) {
+        s.classList.toggle("active", idx === currentIdx);
+        s.classList.toggle("visible", idx === currentIdx);
+      });
+      document.getElementById("slideCounter").textContent =
+        String(currentIdx + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+      document.getElementById("prevBtn").disabled = (currentIdx === 0);
+      document.getElementById("nextBtn").disabled = (currentIdx === slides.length - 1);
+    }
+
+    function goSlide(delta) {
+      const next = Math.max(0, Math.min(slides.length - 1, currentIdx + delta));
+      if (next !== currentIdx) {
+        currentIdx = next;
+        updateDeck();
+      }
+    }
+
+    window.addEventListener("resize", fitStage);
+    window.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+        e.preventDefault();
+        goSlide(1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goSlide(-1);
+      } else if (e.key === "Home") {
+        currentIdx = 0; updateDeck();
+      } else if (e.key === "End") {
+        currentIdx = slides.length - 1; updateDeck();
+      }
+    });
+
+    let touchStartX = 0;
+    window.addEventListener("touchstart", function(e) {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    window.addEventListener("touchend", function(e) {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 50) goSlide(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    fitStage();
+    updateDeck();
+  </script>
+</body>
+</html>
