@@ -5058,6 +5058,9 @@ License: MIT
       const box = document.getElementById("analyticsChartBox");
       if (!analyticsChartInstance) {
         analyticsChartInstance = echarts.init(box, "dark");
+        analyticsChartInstance.getZr().on("dblclick", () => {
+          analyticsChartInstance.dispatchAction({ type: "dataZoom", start: 0, end: 100 });
+        });
       }
       analyticsChartInstance.clear();
       return analyticsChartInstance;
@@ -5307,7 +5310,7 @@ License: MIT
         xAxis: { type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } },
         yAxis: yAxes,
         dataZoom: [
-          { type: "inside", xAxisIndex: 0 },
+          { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: "ctrl" },
           { type: "slider", xAxisIndex: 0, height: 18, bottom: 6 }
         ],
         series: chartSeries
