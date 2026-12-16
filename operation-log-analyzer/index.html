@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.2.0 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.2.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1525,17 +1525,19 @@ License: MIT
             <option value="VIEWPORT">分析範圍：目前主圖表縮放視窗</option>
           </select>
           <button class="btn" onclick="exportAnalyticsPNG()" id="btnExportAnalyticsPNG" style="padding: 4px 10px; font-size: 0.78rem;">匯出高清 PNG</button>
+          <button class="btn" onclick="toggleAnalyticsFullscreen(this)" id="btnAnalyticsFullscreen" style="padding: 4px 10px; font-size: 0.78rem; background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #6ee7b7;">⛶ 全螢幕檢視</button>
           <button class="modal-close" onclick="closeAnalyticsModal()">&times;</button>
         </div>
       </div>
 
       <!-- Mode Tabs -->
-      <div style="display: flex; gap: 6px; padding: 10px 20px; border-bottom: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.6); flex-wrap: wrap;">
-        <button class="filter-chip active" data-atab="dualY" onclick="switchAnalyticsTab('dualY', this)">1. 雙 Y 軸跨單位疊圖</button>
-        <button class="filter-chip" data-atab="scatter" onclick="switchAnalyticsTab('scatter', this)">2. XY 散佈關聯與迴歸</button>
-        <button class="filter-chip" data-atab="dist" onclick="switchAnalyticsTab('dist', this)">3. 分佈直方圖與箱型圖</button>
-        <button class="filter-chip" data-atab="roc" onclick="switchAnalyticsTab('roc', this)">4. 移動均線與變化率 (dV/dt)</button>
-        <button class="filter-chip" data-atab="ai" onclick="switchAnalyticsTab('ai', this)" style="border-color: rgba(129, 140, 248, 0.5); color: #c7d2fe;">5. AI 專家診斷與模型判讀</button>
+      <div style="display: flex; gap: 8px; padding: 10px 20px; border-bottom: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.6); flex-wrap: wrap;">
+        <button class="filter-chip active" data-atab="dualY" onclick="switchAnalyticsTab('dualY', this)" style="font-size: 0.9rem; font-weight: 700; padding: 7px 14px;">1. 雙 Y 軸跨單位疊圖</button>
+        <button class="filter-chip" data-atab="scatter" onclick="switchAnalyticsTab('scatter', this)" style="font-size: 0.9rem; font-weight: 700; padding: 7px 14px;">2. XY 散佈關聯與迴歸</button>
+        <button class="filter-chip" data-atab="dist" onclick="switchAnalyticsTab('dist', this)" style="font-size: 0.9rem; font-weight: 700; padding: 7px 14px;">3. 分佈直方圖與箱型圖</button>
+        <button class="filter-chip" data-atab="roc" onclick="switchAnalyticsTab('roc', this)" style="font-size: 0.9rem; font-weight: 700; padding: 7px 14px;">4. 移動均線與變化率 (dV/dt)</button>
+        <button class="filter-chip" data-atab="ai" onclick="switchAnalyticsTab('ai', this)" style="font-size: 0.9rem; font-weight: 700; padding: 7px 14px; border-color: rgba(129, 140, 248, 0.5); color: #c7d2fe;">5. AI 專家診斷與模型判讀</button>
+        <button class="filter-chip" data-atab="glossary" onclick="switchAnalyticsTab('glossary', this)" style="font-size: 0.9rem; font-weight: 700; padding: 7px 14px; border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">6. 專有名詞與判讀指南</button>
       </div>
 
       <div class="modal-body" style="padding: 16px 20px; overflow-y: auto; flex: 1;">
@@ -1545,6 +1547,7 @@ License: MIT
         </div>
 
         <!-- KPI / Summary Strip for Chart Tabs -->
+        <div id="priorityTargetsBar" style="display: none; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155; border-radius: 6px; padding: 7px 12px; margin-bottom: 10px; font-size: 0.78rem;"></div>
         <div id="analyticsMetricStrip" style="display: none; flex-wrap: wrap; gap: 14px; align-items: center; background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;"></div>
 
         <!-- ECharts Canvas -->
@@ -1575,6 +1578,8 @@ License: MIT
                     <option value="FULL">斜率視窗：目前完整區間</option>
                   </select>
                   <span id="aiOfflineBadge" style="font-size: 0.72rem; color: #94a3b8; font-weight: 400;"></span>
+                  <button type="button" onclick="openThresholdModal()" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">📋 分級預警標準表</button>
+                  <button type="button" onclick="openOfflineReportFullscreen()" style="background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#6ee7b7;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">⛶ 全螢幕檢視</button>
                 </div>
               </div>
               <div id="aiOfflineFindings" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;"></div>
@@ -1601,6 +1606,46 @@ License: MIT
             </div>
           </div>
         </div>
+
+        <!-- Tab 6: Glossary & Interpretation Guide -->
+        <div id="analyticsGlossaryPane" style="display: none; padding: 6px 4px; color: #e2e8f0; line-height: 1.65;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px;">
+            <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;">
+              <div style="font-weight: 800; font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px;">一、 趨勢與變化指標</div>
+              <ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1;">
+                <li><b>趨勢斜率（Slope）</b>：線性迴歸計算之平均變化速度（單位／筆）。正值代表長期上升，負值代表長期下降。</li>
+                <li><b>區間淨變化（Δ）</b>：區間內「最後一筆 − 第一筆」，衡量總累積偏移量。</li>
+                <li><b>變化率（dV/dt 與 ΔV）</b>：相鄰兩筆數值差或瞬時變化速度，用於捕捉突波（Spike）與急跌。</li>
+                <li><b>預計觸及紅線（TTL）</b>：依近期斜率線性外推，預估再經幾筆將觸及規格上限或下限。</li>
+              </ul>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;">
+              <div style="font-weight: 800; font-size: 0.95rem; color: #fbbf24; margin-bottom: 8px;">二、 穩定度與震盪指標</div>
+              <ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1;">
+                <li><b>相鄰點方向反轉率（Flip Rate）</b>：相鄰變化正負反轉比例。過高代表控制閥或迴路可能發生 <b>Hunting（高頻震盪）</b>。</li>
+                <li><b>標準差（σ）</b>：所有數據偏離平均值的離散程度；σ 越小代表運轉越穩定。</li>
+                <li><b>峰谷全距（P-P）</b>：區間內「最大值 − 最小值」，反映最大振幅。</li>
+              </ul>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;">
+              <div style="font-weight: 800; font-size: 0.95rem; color: #34d399; margin-bottom: 8px;">三、 關聯性、分佈與物理修正</div>
+              <ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1;">
+                <li><b>相關係數（r）與 R²</b>：|r| &gt;= 0.8 為高度相關，0.4 ~ 0.8 為中度相關，&lt; 0.4 為獨立變化；R² 為 X 解釋 Y 變異之比例。</li>
+                <li><b>四分位數（Q1 / Median / Q3）與 IQR</b>：Q1 至 Q3 涵蓋中間 50% 常態數據，IQR = Q3 − Q1，不易受極端值干擾。</li>
+                <li><b>標準化壓降（ΔP_norm）</b>：依 ΔP_actual × (Q₀ / Q_AIR_CB)² 換算回基準進氣量，消除負載波動造成的誤判。</li>
+              </ul>
+            </div>
+          </div>
+          <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 14px 18px;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">四、 現場標準四步判讀方法</div>
+            <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: #e2e8f0; line-height: 1.7;">
+              <li><b>看分頁 1（雙 Y 軸疊圖）</b>：確認是否超標、超標方向（高於上限或低於下限），同單位參數已自動對齊刻度。</li>
+              <li><b>看分頁 3（直方圖與箱型圖）</b>：區分是「整體製程偏移」還是「常態正常但少數時段偶發離群」。</li>
+              <li><b>看分頁 4（移動均線與 dV/dt）</b>：濾除單次雜訊後，確認趨勢斜率是持續惡化還是已止跌回穩。</li>
+              <li><b>看分頁 2（XY 散佈與 Top 5 關聯參數）</b>：直接點選「🔥 自動排行 Top 5 關聯參數」，鎖定 |r| 最高的連動測點作為現場查修切入點。</li>
+            </ol>
+          </div>
+        </div>
       </div>
 
       <div class="modal-footer" style="display: flex; justify-content: flex-end; align-items: center;">
@@ -1615,7 +1660,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.2.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -3777,6 +3822,41 @@ License: MIT
     }
 
     // Modal & Threshold Configuration
+    function renderPriorityTargetsBar_(startIdx, endIdx) {
+      const bar = document.getElementById("priorityTargetsBar");
+      if (!bar) return;
+      const { findings } = runOfflineExpertDiagnostics(startIdx, endIdx);
+      const issues = findings.filter(f => f.level !== "ok").slice(0, 6);
+      if (issues.length === 0) {
+        bar.style.display = "none";
+        return;
+      }
+      const pills = issues.map(f => {
+        const col = f.level === "danger" ? "#fca5a5" : (f.level === "warn" ? "#fcd34d" : "#7dd3fc");
+        const bdr = f.level === "danger" ? "#ef4444" : (f.level === "warn" ? "#f59e0b" : "#38bdf8");
+        const bg = f.level === "danger" ? "rgba(239,68,68,0.14)" : (f.level === "warn" ? "rgba(245,158,11,0.12)" : "rgba(56,189,248,0.12)");
+        const shortT = f.title.length > 26 ? f.title.slice(0, 26) + "…" : f.title;
+        const safeT = String(f.title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button type="button" onclick="pickPriorityTarget_('${safeT}')" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${shortT}</button>`;
+      }).join("");
+      bar.innerHTML = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🎯 優先觀測異常清單（點選分析）：</span>${pills}`;
+      bar.style.display = "flex";
+    }
+
+    function pickPriorityTarget_(titleStr) {
+      const firstSel = document.querySelector("#analyticsChartControls select");
+      if (!firstSel) return;
+      for (let i = 0; i < firstSel.options.length; i++) {
+        const optTxt = firstSel.options[i].textContent || "";
+        const tagPart = optTxt.split(" ")[0];
+        if ((tagPart && titleStr.indexOf(tagPart) !== -1) || titleStr.indexOf(optTxt) !== -1) {
+          firstSel.value = firstSel.options[i].value;
+          firstSel.dispatchEvent(new Event("change", { bubbles: true }));
+          break;
+        }
+      }
+    }
+
     function openThresholdModal() {
       if (!rawDataset) {
         alert("請先載入 CSV 檔案！");
@@ -4855,7 +4935,13 @@ License: MIT
         alert("請先載入運轉紀錄檔後，再開啟進階圖形分析工作台！");
         return;
       }
-      document.getElementById("analyticsModal").style.display = "flex";
+      const modal = document.getElementById("analyticsModal");
+      modal.style.display = "flex";
+      const box = modal.querySelector(".modal-box");
+      if (box) {
+        box.dataset.fs = "0";
+        toggleAnalyticsFullscreen(document.getElementById("btnAnalyticsFullscreen"));
+      }
       loadLLMSettingsFromStorage();
       refreshActiveAnalyticsTab();
     }
@@ -4983,16 +5069,29 @@ License: MIT
       document.getElementById("analyticsRangeBadge").innerText = range.label;
 
       const isAI = activeAnalyticsTab === "ai";
-      document.getElementById("analyticsChartControls").style.display = isAI ? "none" : "flex";
-      document.getElementById("analyticsChartBox").style.display = isAI ? "none" : "block";
+      const isGlossary = activeAnalyticsTab === "glossary";
+      const hideChart = isAI || isGlossary;
+      document.getElementById("analyticsChartControls").style.display = hideChart ? "none" : "flex";
+      document.getElementById("analyticsChartBox").style.display = hideChart ? "none" : "block";
       document.getElementById("analyticsAIPanel").style.display = isAI ? "block" : "none";
-      document.getElementById("btnExportAnalyticsPNG").style.display = isAI ? "none" : "inline-flex";
+      const gPane = document.getElementById("analyticsGlossaryPane");
+      if (gPane) gPane.style.display = isGlossary ? "block" : "none";
+      document.getElementById("btnExportAnalyticsPNG").style.display = hideChart ? "none" : "inline-flex";
 
+      if (isGlossary) {
+        document.getElementById("analyticsMetricStrip").style.display = "none";
+        const pBar = document.getElementById("priorityTargetsBar");
+        if (pBar) pBar.style.display = "none";
+        return;
+      }
       if (isAI) {
         document.getElementById("analyticsMetricStrip").style.display = "none";
+        const pBar = document.getElementById("priorityTargetsBar");
+        if (pBar) pBar.style.display = "none";
         renderOfflineExpertDiagnostics(range.startIdx, range.endIdx);
         return;
       }
+      renderPriorityTargetsBar_(range.startIdx, range.endIdx);
 
       if (activeAnalyticsTab === "dualY") setupDualYControlsAndRender(range);
       else if (activeAnalyticsTab === "scatter") setupScatterControlsAndRender(range);
@@ -5013,7 +5112,7 @@ License: MIT
         ctrl.dataset.mode = "dualY";
         ctrl.innerHTML = `
           <div><span style="color:#38bdf8;font-weight:600;">左 Y 軸：</span><select id="anaDualLeft1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultLeft)}</select></div>
-          <div><span style="color:#f59e0b;font-weight:600;">右 Y 軸：</span><select id="anaDualRight1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;">${buildTagOptionsHtml(defaultRight)}</select></div>
+          <div><span style="color:#f59e0b;font-weight:600;">右 Y 軸：</span><select id="anaDualRight1" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;"><option value="">（不疊加 — 單參數純淨檢視）</option>${buildTagOptionsHtml(defaultRight)}</select></div>
           <div><span style="color:#a5b4fc;font-weight:600;">Y 軸刻度：</span><select id="anaDualScaleMode" onchange="renderDualYChart()" style="background:#0f172a;border:1px solid var(--border-color);color:#e2e8f0;padding:4px 8px;border-radius:4px;"><option value="auto" selected>同單位自動對齊 (推薦)</option><option value="sync">強制對齊同刻度</option><option value="independent">獨立自適應刻度</option></select></div>
         `;
       }
@@ -5023,7 +5122,8 @@ License: MIT
     function renderDualYChart(rangeOpt) {
       const range = rangeOpt || getAnalyticsRangeIndices();
       const leftMeta = getMetaByKey(document.getElementById("anaDualLeft1").value);
-      const rightMeta = getMetaByKey(document.getElementById("anaDualRight1").value);
+      const rightVal = document.getElementById("anaDualRight1").value;
+      const rightMeta = rightVal ? getMetaByKey(rightVal) : null;
       const scaleMode = document.getElementById("anaDualScaleMode")?.value || "auto";
       const chart = ensureAnalyticsChart();
 
@@ -5035,12 +5135,12 @@ License: MIT
 
       for (let i = range.startIdx; i <= range.endIdx; i++) {
         const lv = rawDataset[i][leftMeta.key];
-        const rv = rawDataset[i][rightMeta.key];
+        const rv = rightMeta ? rawDataset[i][rightMeta.key] : null;
         leftData.push(lv);
-        rightData.push(rv);
+        if (rightMeta) rightData.push(rv);
 
         const lValid = typeof lv === "number" && !isNaN(lv) && isFinite(lv);
-        const rValid = typeof rv === "number" && !isNaN(rv) && isFinite(rv);
+        const rValid = rightMeta && typeof rv === "number" && !isNaN(rv) && isFinite(rv);
         if (lValid) {
           if (lv < gMin) gMin = lv;
           if (lv > gMax) gMax = lv;
@@ -5058,9 +5158,9 @@ License: MIT
       }
 
       const lUnitNorm = (leftMeta.unit || "").trim().toLowerCase();
-      const rUnitNorm = (rightMeta.unit || "").trim().toLowerCase();
-      const isSameUnit = lUnitNorm !== "" && lUnitNorm !== "-" && lUnitNorm === rUnitNorm;
-      const shouldAlignY = scaleMode === "sync" || (scaleMode === "auto" && isSameUnit);
+      const rUnitNorm = rightMeta ? (rightMeta.unit || "").trim().toLowerCase() : "";
+      const isSameUnit = !!(rightMeta && lUnitNorm !== "" && lUnitNorm !== "-" && lUnitNorm === rUnitNorm);
+      const shouldAlignY = !!(rightMeta && (scaleMode === "sync" || (scaleMode === "auto" && isSameUnit)));
 
       let yMinOption = null;
       let yMaxOption = null;
@@ -5072,21 +5172,86 @@ License: MIT
       }
 
       const strip = document.getElementById("analyticsMetricStrip");
-      const corr = computePearsonAndRegression(leftMeta.key, rightMeta.key, range.startIdx, range.endIdx);
-      const alignBadge = shouldAlignY
-        ? `<span style="color:#34d399;font-weight:600;">[已對齊同刻度: ${yMinOption} ~ ${yMaxOption}]</span>`
-        : `<span style="color:#94a3b8;">[雙軸獨立刻度]</span>`;
-      const diffHtml = (isSameUnit && diffCount > 0)
-        ? `<span>平均差 (左-右) = <strong style="color:#f472b6;">${(diffSum / diffCount).toFixed(3)} ${leftMeta.unit}</strong> (最大 |Δ| = ${maxAbsDiff.toFixed(3)})</span>`
-        : "";
+      const corr = rightMeta ? computePearsonAndRegression(leftMeta.key, rightMeta.key, range.startIdx, range.endIdx) : null;
+      const validL = leftData.filter(v => typeof v === "number" && !isNaN(v) && isFinite(v));
+      const ln = validL.length;
+      const lLatest = ln > 0 ? validL[ln - 1] : null;
+      const lFirst = ln > 0 ? validL[0] : null;
+      const lMin = ln > 0 ? Math.min(...validL) : null;
+      const lMax = ln > 0 ? Math.max(...validL) : null;
+      const lMean = ln > 0 ? (validL.reduce((a, b) => a + b, 0) / ln) : null;
+      const lStd = ln > 1 ? Math.sqrt(validL.reduce((a, b) => a + Math.pow(b - lMean, 2), 0) / (ln - 1)) : 0;
+      const lDelta = (lLatest !== null && lFirst !== null) ? (lLatest - lFirst) : 0;
+      let lSlope = 0;
+      if (ln >= 3) {
+        let sx = 0, sy = 0, sxy = 0, sxx = 0;
+        for (let k = 0; k < ln; k++) { sx += k; sy += validL[k]; sxy += k * validL[k]; sxx += k * k; }
+        const den = ln * sxx - sx * sx;
+        if (Math.abs(den) > 1e-9) lSlope = (ln * sxy - sx * sy) / den;
+      }
+      const hasMin = leftMeta.min !== null && leftMeta.min !== undefined && leftMeta.min !== "";
+      const hasMax = leftMeta.max !== null && leftMeta.max !== undefined && leftMeta.max !== "";
+      const ngCnt = validL.filter(v => (hasMin && v < Number(leftMeta.min)) || (hasMax && v > Number(leftMeta.max))).length;
+      const latestNg = lLatest !== null && ((hasMin && lLatest < Number(leftMeta.min)) || (hasMax && lLatest > Number(leftMeta.max)));
+      const specTxt = (hasMin || hasMax) ? `${hasMin ? leftMeta.min : "-"} ~ ${hasMax ? leftMeta.max : "-"}` : "無上下限";
+      let ttlTxt = latestNg ? "目前已超標" : "平穩安全";
+      let ttlColor = latestNg ? "#fb7185" : "#34d399";
+      let ttlSub = latestNg ? "超出管制基準" : "無短期觸線風險";
+      if (!latestNg && ln >= 4) {
+        let ttlSteps = null, ttlDir = "";
+        if (hasMax && lLatest < Number(leftMeta.max) && lSlope > 1e-6) {
+          const sHi = (Number(leftMeta.max) - lLatest) / lSlope;
+          if (sHi > 0 && sHi <= 25) { ttlSteps = Math.ceil(sHi); ttlDir = `上限 ${leftMeta.max}`; }
+        }
+        if (hasMin && lLatest > Number(leftMeta.min) && lSlope < -1e-6) {
+          const sLo = (Number(leftMeta.min) - lLatest) / lSlope;
+          if (sLo > 0 && sLo <= 25 && (ttlSteps === null || sLo < ttlSteps)) { ttlSteps = Math.ceil(sLo); ttlDir = `下限 ${leftMeta.min}`; }
+        }
+        if (ttlSteps !== null) {
+          ttlTxt = `約 ${ttlSteps} 筆後超標`;
+          ttlColor = ttlSteps <= 5 ? "#fb7185" : "#fbbf24";
+          ttlSub = `朝 ${ttlDir} 逼近`;
+        }
+      }
+      const ar = corr ? Math.abs(corr.r || 0) : 0;
+      const corrColor = corr ? (ar >= 0.7 ? "#34d399" : (ar >= 0.4 ? "#fbbf24" : "#cbd5e1")) : "#94a3b8";
+      const corrDesc = ar >= 0.75 ? "高度連動" : (ar >= 0.4 ? "中度相關" : "低度相關(獨立變化)");
+      const uStr = leftMeta.unit ? ` ${leftMeta.unit}` : "";
 
-      strip.style.display = "flex";
+      strip.style.display = "block";
       strip.innerHTML = `
-        <span>左軸：<strong>${leftMeta.tag}</strong> (${leftMeta.unit})</span>
-        <span>右軸：<strong>${rightMeta.tag}</strong> (${rightMeta.unit})</span>
-        <span>同步相關係數 r = <strong style="color:#38bdf8;">${corr.r.toFixed(4)}</strong></span>
-        ${diffHtml}
-        ${alignBadge}
+        <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;width:100%;">
+          <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">最新實測讀數</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${latestNg ? "#fb7185" : "#38bdf8"};margin-top:2px;">${lLatest !== null ? lLatest.toFixed(2).replace(/\.?0+$/, "") + uStr : "-"}</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">基準: ${specTxt} ｜ 超標 ${ngCnt}/${ln}</div>
+          </div>
+          <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">區間均值 ± 標準差</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:#fff;margin-top:2px;">${lMean !== null ? lMean.toFixed(2) + uStr : "-"}</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">標準差 σ = ${lStd.toFixed(3)}</div>
+          </div>
+          <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">區間最小 ~ 最大</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:#fff;margin-top:2px;">${lMin !== null ? lMin.toFixed(2).replace(/\.?0+$/, "") + " ~ " + lMax.toFixed(2).replace(/\.?0+$/, "") : "-"}</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">峰谷全距 P-P = ${lMin !== null ? (lMax - lMin).toFixed(2).replace(/\.?0+$/, "") : "-"}</div>
+          </div>
+          <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">趨勢斜率 (每筆)</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${Math.abs(lDelta) > 2.2 * Math.max(lStd, 1e-6) ? "#fbbf24" : "#f1f5f9"};margin-top:2px;">${(lSlope >= 0 ? "+" : "") + lSlope.toFixed(3)}/筆</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">區間淨變化 Δ = ${(lDelta >= 0 ? "+" : "") + lDelta.toFixed(2).replace(/\.?0+$/, "")}</div>
+          </div>
+          <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">預計觸及紅線 (TTL)</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${ttlColor};margin-top:2px;">${ttlTxt}</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">${ttlSub}</div>
+          </div>
+          <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">雙參數相關係數 (r)</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${corrColor};margin-top:2px;">${corr ? ("r = " + (corr.r || 0).toFixed(3)) : "-"}</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">${corr ? ("R² = " + (corr.r2 || 0).toFixed(3) + " (" + corrDesc + ")") : "選取右軸參數後計算"}</div>
+          </div>
+        </div>
       `;
 
       const yAxisLeft = {
@@ -5099,16 +5264,23 @@ License: MIT
         axisLabel: { color: "#38bdf8" },
         splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } }
       };
-      const yAxisRight = {
-        type: "value",
-        name: `${rightMeta.tag} (${rightMeta.unit})`,
-        scale: !shouldAlignY,
-        min: shouldAlignY ? yMinOption : undefined,
-        max: shouldAlignY ? yMaxOption : undefined,
-        nameTextStyle: { color: "#f59e0b" },
-        axisLabel: { color: "#f59e0b" },
-        splitLine: { show: false }
-      };
+      const yAxes = [yAxisLeft];
+      const chartSeries = [
+        { name: `${leftMeta.tag} ${leftMeta.zhName || ""} (${leftMeta.unit})`, type: "line", yAxisIndex: 0, data: leftData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#38bdf8" }, itemStyle: { color: "#38bdf8" } }
+      ];
+      if (rightMeta) {
+        yAxes.push({
+          type: "value",
+          name: `${rightMeta.tag} (${rightMeta.unit})`,
+          scale: !shouldAlignY,
+          min: shouldAlignY ? yMinOption : undefined,
+          max: shouldAlignY ? yMaxOption : undefined,
+          nameTextStyle: { color: "#f59e0b" },
+          axisLabel: { color: "#f59e0b" },
+          splitLine: { show: false }
+        });
+        chartSeries.push({ name: `${rightMeta.tag} ${rightMeta.zhName || ""} (${rightMeta.unit})`, type: "line", yAxisIndex: 1, data: rightData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#f59e0b" }, itemStyle: { color: "#f59e0b" } });
+      }
 
       chart.setOption({
         backgroundColor: "transparent",
@@ -5133,16 +5305,13 @@ License: MIT
         legend: { top: 6, textStyle: { color: "#cbd5e1" } },
         grid: { left: "6%", right: "6%", top: "14%", bottom: "16%" },
         xAxis: { type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } },
-        yAxis: [yAxisLeft, yAxisRight],
+        yAxis: yAxes,
         dataZoom: [
           { type: "inside", xAxisIndex: 0 },
           { type: "slider", xAxisIndex: 0, height: 18, bottom: 6 }
         ],
-        series: [
-          { name: `${leftMeta.tag} ${leftMeta.zhName || ""} (${leftMeta.unit})`, type: "line", yAxisIndex: 0, data: leftData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#38bdf8" }, itemStyle: { color: "#38bdf8" } },
-          { name: `${rightMeta.tag} ${rightMeta.zhName || ""} (${rightMeta.unit})`, type: "line", yAxisIndex: 1, data: rightData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#f59e0b" }, itemStyle: { color: "#f59e0b" } }
-        ]
-      });
+        series: chartSeries
+      }, true);
     }
 
     function setupScatterControlsAndRender(range) {
@@ -5186,11 +5355,34 @@ License: MIT
 
       const strip = document.getElementById("analyticsMetricStrip");
       strip.style.display = "flex";
+      const ySelEl = document.getElementById("anaScatterY");
+      const topCorrList = [];
+      if (ySelEl) {
+        for (let oi = 0; oi < ySelEl.options.length; oi++) {
+          const optKey = ySelEl.options[oi].value;
+          if (!optKey || optKey === xMeta.key) continue;
+          const cRes = computePearsonAndRegression(xMeta.key, optKey, range.startIdx, range.endIdx);
+          if (cRes && cRes.n >= 3 && isFinite(cRes.r)) {
+            topCorrList.push({ key: optKey, label: ySelEl.options[oi].textContent, r: cRes.r, absR: Math.abs(cRes.r) });
+          }
+        }
+        topCorrList.sort((a, b) => b.absR - a.absR);
+      }
+      const top5Html = topCorrList.slice(0, 5).map(item => {
+        const isSel = item.key === yMeta.key;
+        const isHigh = item.absR >= 0.7;
+        const bdr = isSel ? "#38bdf8" : (isHigh ? "#10b981" : "#334155");
+        const bg = isSel ? "rgba(56,189,248,0.22)" : (isHigh ? "rgba(16,185,129,0.14)" : "rgba(30,41,59,0.85)");
+        const col = isHigh ? "#34d399" : "#e2e8f0";
+        const shortLbl = item.label.length > 22 ? item.label.slice(0, 22) + "…" : item.label;
+        return `<button type="button" onclick="document.getElementById('anaScatterY').value='${item.key.replace(/'/g, "\\'")}';renderScatterChart();" style="padding:3px 8px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:11.5px;font-weight:700;cursor:pointer;">${shortLbl} (r=${item.r.toFixed(3)})</button>`;
+      }).join("");
       strip.innerHTML = `
         <span>有效樣本數：<strong>${reg.n.toLocaleString()}</strong></span>
         <span>皮爾森相關係數 r = <strong style="color:#38bdf8;">${reg.r.toFixed(4)}</strong></span>
         <span>判定係數 R^2 = <strong style="color:#34d399;">${reg.r2.toFixed(4)}</strong></span>
         <span>線性迴歸：<strong>Y = ${reg.slope.toFixed(4)} X + (${reg.intercept.toFixed(4)})</strong></span>
+        ${top5Html ? `<div style="width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(51,65,85,0.5);"><span style="font-size:11.5px;color:#94a3b8;font-weight:700;">🔥 自動排行 Top 5 關聯參數：</span>${top5Html}</div>` : ""}
       `;
 
       chart.setOption({
@@ -5754,7 +5946,253 @@ License: MIT
         });
       }
 
+      // === TW_YEASHIN_T5 標準化壓降與四級預警引擎 ===
+      const q0El = document.getElementById("aiNormQ0Input");
+      const q0 = (q0El && Number(q0El.value) > 0) ? Number(q0El.value) : 1360;
+      const findMetaByTagPrefix = (pfx) => parameterMetadata.find(m => (m.tag || "").toUpperCase().indexOf(pfx.toUpperCase()) !== -1);
+      const mPt144 = findMetaByTagPrefix("PT144");
+      const mPt146 = findMetaByTagPrefix("PT146");
+      const mPt190 = findMetaByTagPrefix("PT190");
+      const mQAir = findMetaByTagPrefix("Q_AIR_CB");
+      const mTt142 = findMetaByTagPrefix("TT142");
+      const mTt145 = findMetaByTagPrefix("TT145");
+      const mAit119 = findMetaByTagPrefix("AIT119");
+
+      if (mPt144 && mPt146 && mQAir) {
+        let cbNormMax = -Infinity, cbCritMin = 0, cbWarnMin = 0, cbAdvMin = 0, cbLastNorm = null;
+        let dtLast = null, dtMax = -Infinity;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const p144 = rawDataset[i][mPt144.key];
+          const p146 = rawDataset[i][mPt146.key];
+          const q = rawDataset[i][mQAir.key];
+          if (typeof p144 === "number" && typeof p146 === "number" && typeof q === "number" && q > 100) {
+            const dpNorm = (p144 - p146) * Math.pow(q0 / q, 2);
+            cbLastNorm = dpNorm;
+            if (dpNorm > cbNormMax) cbNormMax = dpNorm;
+            const dtMin = (i > startIdx && timeSeriesDates[i] && timeSeriesDates[i - 1])
+              ? Math.max(0, (new Date(timeSeriesDates[i]) - new Date(timeSeriesDates[i - 1])) / 60000) : 1;
+            const stepMin = isFinite(dtMin) && dtMin > 0 && dtMin < 120 ? dtMin : 1;
+            if (dpNorm > 530) cbCritMin += stepMin;
+            else if (dpNorm >= 476) cbWarnMin += stepMin;
+            else if (dpNorm >= 436) cbAdvMin += stepMin;
+          }
+          if (mTt142 && mTt145) {
+            const t142 = rawDataset[i][mTt142.key], t145 = rawDataset[i][mTt145.key];
+            if (typeof t142 === "number" && typeof t145 === "number") {
+              const dt = t142 - t145;
+              dtLast = dt;
+              if (dt > dtMax) dtMax = dt;
+            }
+          }
+        }
+        if (cbLastNorm !== null) {
+          if (cbCritMin >= 15) {
+            findings.unshift({
+              level: "danger",
+              title: `[冷箱冰堵三級跳機] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbCritMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：嚴重冰堵或板翅結構超壓風險（> 530 mbar，熱端溫差最新 ${dtLast !== null ? dtLast.toFixed(2) : "-"} °C）。處置：立即啟動有序停機程序，切斷進氣並啟用備援液氮蒸發系統，嚴禁硬推。`
+            });
+          } else if (cbWarnMin >= 15) {
+            findings.unshift({
+              level: "warn",
+              title: `[冷箱冰堵二級警報] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbWarnMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：中度通道堵塞（476~530 mbar）。處置：降低空壓機負荷至 1,100~1,200 Nm³/h 並啟用液氮補壓，規劃 7 天內停機執行冷箱加溫吹掃（Derime）。`
+            });
+          } else if (cbAdvMin >= 15) {
+            findings.unshift({
+              level: "info",
+              title: `[冷箱冰堵一級注意] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbAdvMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：早期微冰堵／通道偏流（436~475 mbar）。處置：立即核查 AIT119 露點是否上升，並縮短分子篩再生週期（如 75 min 調降至 65 min）。`
+            });
+          } else {
+            findings.push({
+              level: "ok",
+              title: `[冷箱冰堵檢核：正常綠燈] ΔP_CB,norm 最新 ${cbLastNorm.toFixed(1)} mbar`,
+              detail: `標準化冷箱壓降於正常區間（380~435 mbar，最高 ${cbNormMax.toFixed(1)} mbar），熱端溫差最新 ${dtLast !== null ? dtLast.toFixed(2) : "-"} °C。`
+            });
+          }
+        }
+      }
+
+      if (mPt190 && mPt144 && mQAir) {
+        let preNormMax = -Infinity, preLastNorm = null, aitMax = -Infinity;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const p190 = rawDataset[i][mPt190.key], p144 = rawDataset[i][mPt144.key], q = rawDataset[i][mQAir.key];
+          if (typeof p190 === "number" && typeof p144 === "number" && typeof q === "number" && q > 100) {
+            const dpPre = (p190 - p144) * Math.pow(q0 / q, 2);
+            preLastNorm = dpPre;
+            if (dpPre > preNormMax) preNormMax = dpPre;
+          }
+          if (mAit119) {
+            const ait = rawDataset[i][mAit119.key];
+            if (typeof ait === "number" && ait > aitMax) aitMax = ait;
+          }
+        }
+        if (preLastNorm !== null) {
+          if (preNormMax > 380 || aitMax > -65) {
+            findings.unshift({
+              level: "danger",
+              title: `[分子篩老化三級緊急] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar / AIT119 最高 ${aitMax.toFixed(1)} °C`,
+              detail: `物理機制：分子篩嚴重粉碎或吸附失效。處置：立即停機檢修，防止粉塵吹穿濾網灌入冷箱造成永久性堵塞。`
+            });
+          } else if (preNormMax >= 321 || aitMax > -75) {
+            findings.unshift({
+              level: "warn",
+              title: `[分子篩老化二級警報] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar / AIT119 最高 ${aitMax.toFixed(1)} °C`,
+              detail: `物理機制：分子篩明顯老化或單塔偏流。處置：立即將再生週期縮短至 50~60 分鐘，安排下次歲修開人孔抽檢更換。`
+            });
+          } else if (preNormMax >= 271 || aitMax > -90) {
+            findings.unshift({
+              level: "info",
+              title: `[分子篩老化一級注意] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar / AIT119 最高 ${aitMax.toFixed(1)} °C`,
+              detail: `物理機制：早期粉化或吸附前緣推進。處置：調慢均壓閥開啟速度消除負壓衝擊，檢查除油過濾器壓差與 K01 排水。`
+            });
+          }
+        }
+      }
+
       return { findings, tagStatsMap, totalRows };
+    }
+
+    function renderPriorityTargetsBar_(startIdx, endIdx) {
+      const bar = document.getElementById("priorityTargetsBar");
+      if (!bar) return;
+      const { findings } = runOfflineExpertDiagnostics(startIdx, endIdx);
+      const issues = findings.filter(f => f.level !== "ok").slice(0, 6);
+      if (issues.length === 0) {
+        bar.style.display = "none";
+        return;
+      }
+      const pills = issues.map(f => {
+        const col = f.level === "danger" ? "#fca5a5" : (f.level === "warn" ? "#fcd34d" : "#7dd3fc");
+        const bdr = f.level === "danger" ? "#ef4444" : (f.level === "warn" ? "#f59e0b" : "#38bdf8");
+        const bg = f.level === "danger" ? "rgba(239,68,68,0.14)" : (f.level === "warn" ? "rgba(245,158,11,0.12)" : "rgba(56,189,248,0.12)");
+        const shortT = f.title.length > 26 ? f.title.slice(0, 26) + "…" : f.title;
+        const safeT = String(f.title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button type="button" onclick="pickPriorityTarget_('${safeT}')" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${shortT}</button>`;
+      }).join("");
+      bar.innerHTML = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🎯 優先觀測異常清單（點選分析）：</span>${pills}`;
+      bar.style.display = "flex";
+    }
+
+    function pickPriorityTarget_(titleStr) {
+      const firstSel = document.querySelector("#analyticsChartControls select");
+      if (!firstSel) return;
+      for (let i = 0; i < firstSel.options.length; i++) {
+        const optTxt = firstSel.options[i].textContent || "";
+        const tagPart = optTxt.split(" ")[0];
+        if ((tagPart && titleStr.indexOf(tagPart) !== -1) || titleStr.indexOf(optTxt) !== -1) {
+          firstSel.value = firstSel.options[i].value;
+          firstSel.dispatchEvent(new Event("change", { bubbles: true }));
+          break;
+        }
+      }
+    }
+
+    function openThresholdModal() {
+      let m = document.getElementById("t5ThresholdModal");
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "t5ThresholdModal";
+        m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(4,8,18,0.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;";
+        m.innerHTML = `
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;max-width:980px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+            <div style="padding:14px 20px;background:#1e293b;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:1.05rem;font-weight:800;color:#7dd3fc;">📋 分級預警標準對照表（TW_YEASHIN_T5 基準）</div>
+              <button type="button" onclick="document.getElementById('t5ThresholdModal').style.display='none'" style="background:#e11d48;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;">✖ 關閉</button>
+            </div>
+            <div style="padding:18px 22px;overflow-y:auto;font-size:0.86rem;color:#e2e8f0;line-height:1.6;">
+              <div style="margin-bottom:12px;padding:10px 14px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <span><b>標準化公式：</b>ΔP_norm = ΔP_actual × (Q₀ / Q_AIR_CB)²</span>
+                <span>基準進氣量 Q₀：<input type="number" id="aiNormQ0Input" value="1360" onchange="onAITrendWindowChange()" style="width:88px;padding:4px 8px;background:#020617;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;font-family:monospace;font-weight:700;"> Nm³/h</span>
+              </div>
+              <div style="font-weight:800;color:#38bdf8;margin:8px 0 6px 0;font-size:0.95rem;">一、冷箱冰堵 / 乾冰堵塞（需持續大於 15 分鐘）</div>
+              <table style="width:100%;border-collapse:collapse;font-size:0.84rem;margin-bottom:16px;">
+                <tr style="background:#1e293b;color:#f8fafc;"><th style="padding:8px;border:1px solid #334155;">等級</th><th style="padding:8px;border:1px solid #334155;">ΔP_CB,norm (mbar)</th><th style="padding:8px;border:1px solid #334155;">溫差 TT142-TT145</th><th style="padding:8px;border:1px solid #334155;">處置重點</th></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#34d399;font-weight:700;">正常綠燈</td><td style="padding:8px;border:1px solid #334155;">380 ~ 435</td><td style="padding:8px;border:1px solid #334155;">2.5 ~ 5.5 °C</td><td style="padding:8px;border:1px solid #334155;">例行記錄，無需介入</td></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#fbbf24;font-weight:700;">一級注意</td><td style="padding:8px;border:1px solid #334155;">436 ~ 475</td><td style="padding:8px;border:1px solid #334155;">5.6 ~ 7.5 °C</td><td style="padding:8px;border:1px solid #334155;">核查 AIT119 露點、縮短再生週期至 65 min</td></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#fb923c;font-weight:700;">二級警報</td><td style="padding:8px;border:1px solid #334155;">476 ~ 530</td><td style="padding:8px;border:1px solid #334155;">7.6 ~ 10.5 °C</td><td style="padding:8px;border:1px solid #334155;">降載至 1,100~1,200 Nm³/h、7 天內安排冷箱加溫吹掃</td></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#f87171;font-weight:700;">三級跳機</td><td style="padding:8px;border:1px solid #334155;">&gt; 530 (原始 &gt; 560)</td><td style="padding:8px;border:1px solid #334155;">&gt; 10.5 °C</td><td style="padding:8px;border:1px solid #334155;">立即有序停機並啟用液氮備援，嚴禁硬推</td></tr>
+              </table>
+              <div style="font-weight:800;color:#a5b4fc;margin:8px 0 6px 0;font-size:0.95rem;">二、前處理分子篩老化與吸附床劣化</div>
+              <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+                <tr style="background:#1e293b;color:#f8fafc;"><th style="padding:8px;border:1px solid #334155;">等級</th><th style="padding:8px;border:1px solid #334155;">ΔP_Pre,norm (mbar)</th><th style="padding:8px;border:1px solid #334155;">露點 AIT119</th><th style="padding:8px;border:1px solid #334155;">處置重點</th></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#34d399;font-weight:700;">正常綠燈</td><td style="padding:8px;border:1px solid #334155;">220 ~ 270</td><td style="padding:8px;border:1px solid #334155;">&lt; -95.0 °C</td><td style="padding:8px;border:1px solid #334155;">維持現行 75 分鐘再生時序</td></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#fbbf24;font-weight:700;">一級注意</td><td style="padding:8px;border:1px solid #334155;">271 ~ 320</td><td style="padding:8px;border:1px solid #334155;">-90 ~ -80 °C</td><td style="padding:8px;border:1px solid #334155;">調慢均壓閥開度、檢查除油過濾器與 K01 排水</td></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#fb923c;font-weight:700;">二級警報</td><td style="padding:8px;border:1px solid #334155;">321 ~ 380</td><td style="padding:8px;border:1px solid #334155;">持續 &gt; -75 °C</td><td style="padding:8px;border:1px solid #334155;">再生縮短至 50~60 min、安排歲修抽檢更換</td></tr>
+                <tr><td style="padding:8px;border:1px solid #334155;color:#f87171;font-weight:700;">三級緊急</td><td style="padding:8px;border:1px solid #334155;">&gt; 380 (原始 &gt; 420)</td><td style="padding:8px;border:1px solid #334155;">&gt; -65 °C 以上</td><td style="padding:8px;border:1px solid #334155;">立即停機檢修，防止粉塵吹穿灌入冷箱</td></tr>
+              </table>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(m);
+      }
+      m.style.display = "flex";
+    }
+
+    function openOfflineReportFullscreen() {
+      let m = document.getElementById("t5ReportFsModal");
+      if (!m) {
+        m = document.createElement("div");
+        m.id = "t5ReportFsModal";
+        m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(4,8,18,0.95);backdrop-filter:blur(10px);display:flex;flex-direction:column;overflow:hidden;";
+        m.innerHTML = `
+          <div style="padding:14px 22px;background:#0f172a;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div style="font-size:1.05rem;font-weight:800;color:#6ee7b7;">🛡️ 離線專家規則全機診斷報告（全螢幕雙欄檢視）</div>
+              <label style="font-size:0.82rem;color:#cbd5e1;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="t5OnlyIssuesChk" onchange="filterOfflineFsCards()" checked> 只顯示異常／預警項目
+              </label>
+            </div>
+            <button type="button" onclick="document.getElementById('t5ReportFsModal').style.display='none'" style="background:#e11d48;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;">✖ 關閉全螢幕</button>
+          </div>
+          <div id="t5ReportFsGrid" style="flex:1;overflow-y:auto;padding:18px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;"></div>
+        `;
+        document.body.appendChild(m);
+      }
+      const src = document.getElementById("aiOfflineFindings");
+      const dst = document.getElementById("t5ReportFsGrid");
+      if (src && dst) dst.innerHTML = src.innerHTML;
+      filterOfflineFsCards();
+      m.style.display = "flex";
+    }
+
+    function filterOfflineFsCards() {
+      const onlyIssues = document.getElementById("t5OnlyIssuesChk")?.checked;
+      const dst = document.getElementById("t5ReportFsGrid");
+      if (!dst) return;
+      Array.from(dst.children).forEach(card => {
+        const hasJump = !!card.querySelector("button");
+        card.style.display = (onlyIssues && !hasJump) ? "none" : "";
+      });
+    }
+
+    function toggleAnalyticsFullscreen(btn) {
+      const modal = document.getElementById("analyticsModal");
+      if (!modal) return;
+      const box = modal.querySelector(".modal-box");
+      if (!box) return;
+      const isFs = box.dataset.fs === "1";
+      if (!isFs) {
+        box.dataset.fs = "1";
+        box.style.maxWidth = "100vw";
+        box.style.width = "100vw";
+        box.style.height = "100vh";
+        box.style.maxHeight = "100vh";
+        box.style.borderRadius = "0";
+        if (btn) btn.textContent = "🗗 退出全螢幕";
+      } else {
+        box.dataset.fs = "0";
+        box.style.maxWidth = "1220px";
+        box.style.width = "96%";
+        box.style.height = "";
+        box.style.maxHeight = "92vh";
+        box.style.borderRadius = "";
+        if (btn) btn.textContent = "⛶ 全螢幕檢視";
+      }
+      if (typeof analyticsChartInstance !== "undefined" && analyticsChartInstance) {
+        setTimeout(() => analyticsChartInstance.resize(), 60);
+      }
     }
 
     function renderOfflineExpertDiagnostics(startIdx, endIdx) {
@@ -5769,13 +6207,46 @@ License: MIT
       };
       container.innerHTML = findings.map(f => {
         const p = palette[f.level] || palette.info;
+        const safeTitle = String(f.title || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const jumpBtn = f.level !== "ok"
+          ? `<button type="button" onclick="jumpFromOfflineFinding('${safeTitle}')" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);color:#fff;border-radius:4px;padding:2px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;">📈 繪圖對比</button>`
+          : "";
         return `
           <div style="border-left: 3px solid ${p.border}; background: ${p.bg}; padding: 8px 12px; border-radius: 4px;">
-            <div style="font-weight: 700; font-size: 0.82rem; color: ${p.title}; margin-bottom: 3px;">${f.title}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px;">
+              <div style="font-weight: 700; font-size: 0.82rem; color: ${p.title};">${f.title}</div>
+              ${jumpBtn}
+            </div>
             <div style="font-size: 0.78rem; color: #e2e8f0; line-height: 1.45;">${f.detail}</div>
           </div>
         `;
       }).join("");
+    }
+
+    function jumpFromOfflineFinding(titleStr) {
+      const fsModal = document.getElementById("t5ReportFsModal");
+      if (fsModal) fsModal.style.display = "none";
+      const sel = document.getElementById("anaDualLeft1");
+      if (sel) {
+        for (let i = 0; i < sel.options.length; i++) {
+          const optTxt = sel.options[i].textContent || "";
+          const tagPart = optTxt.split(" ")[0];
+          if ((tagPart && titleStr.indexOf(tagPart) !== -1) || titleStr.indexOf(optTxt) !== -1) {
+            sel.value = sel.options[i].value;
+            break;
+          }
+        }
+      }
+      const isRoc = titleStr.indexOf("高頻震盪") !== -1;
+      const targetTab = isRoc ? "roc" : "dualY";
+      if (isRoc) {
+        const rocSel = document.getElementById("anaRocTarget");
+        if (rocSel && sel) rocSel.value = sel.value;
+      }
+      const tabBtn = document.querySelector('[data-atab="' + targetTab + '"]');
+      if (typeof switchAnalyticsTab === "function") {
+        switchAnalyticsTab(targetTab, tabBtn);
+      }
     }
 
     function buildAISummaryPrompt(startIdx, endIdx) {
