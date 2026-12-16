@@ -6104,6 +6104,7 @@ License: MIT
             <div style="padding:18px 22px;overflow-y:auto;font-size:0.86rem;color:#e2e8f0;line-height:1.6;">
               <div style="margin-bottom:12px;padding:10px 14px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
                 <span><b>標準化公式：</b>ΔP_norm = ΔP_actual × (Q₀ / Q_AIR_CB)²</span>
+                <span>機型預設：<select onchange="if(this.value){document.getElementById('aiNormQ0Input').value=this.value;onAITrendWindowChange();}" style="padding:3px 6px;background:#020617;border:1px solid #334155;color:#e2e8f0;border-radius:5px;font-size:0.8rem;"><option value="1360">TW_YEASHIN_T5 (1,360)</option><option value="1800">APSA_T6 (1,800)</option><option value="2200">TW_HTC_T7 (2,200)</option></select></span>
                 <span>基準進氣量 Q₀：<input type="number" id="aiNormQ0Input" value="1360" onchange="onAITrendWindowChange()" style="width:88px;padding:4px 8px;background:#020617;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;font-family:monospace;font-weight:700;"> Nm³/h</span>
               </div>
               <div style="font-weight:800;color:#38bdf8;margin:8px 0 6px 0;font-size:0.95rem;">一、冷箱冰堵 / 乾冰堵塞（需持續大於 15 分鐘）</div>
@@ -6144,7 +6145,10 @@ License: MIT
                 <input type="checkbox" id="t5OnlyIssuesChk" onchange="filterOfflineFsCards()" checked> 只顯示異常／預警項目
               </label>
             </div>
-            <button type="button" onclick="document.getElementById('t5ReportFsModal').style.display='none'" style="background:#e11d48;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;">✖ 關閉全螢幕</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" onclick="copyOfflineReportSummary()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer;">📋 複製交接摘要</button>
+              <button type="button" onclick="document.getElementById('t5ReportFsModal').style.display='none'" style="background:#e11d48;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-weight:700;cursor:pointer;">✖ 關閉全螢幕</button>
+            </div>
           </div>
           <div id="t5ReportFsGrid" style="flex:1;overflow-y:auto;padding:18px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start;"></div>
         `;
@@ -6155,6 +6159,24 @@ License: MIT
       if (src && dst) dst.innerHTML = src.innerHTML;
       filterOfflineFsCards();
       m.style.display = "flex";
+    }
+
+    function copyOfflineReportSummary() {
+      const dst = document.getElementById("t5ReportFsGrid");
+      if (!dst) return;
+      const cards = Array.from(dst.children).filter(c => c.style.display !== "none");
+      if (cards.length === 0) { alert("目前無可複製的診斷項目！"); return; }
+      const lines = ["【工業運轉參數智能檢驗工具 — 異常診斷交接摘要】", "----------------------------------------"];
+      cards.forEach((c, idx) => {
+        const title = c.querySelector("div > div")?.textContent?.trim() || "";
+        const detail = c.children[1]?.textContent?.trim() || "";
+        lines.push(`${idx + 1}. ${title}`);
+        if (detail) lines.push(`   ${detail}`);
+      });
+      const txt = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => alert(`已複製 ${cards.length} 項診斷摘要至剪貼簿！`));
+      }
     }
 
     function filterOfflineFsCards() {
