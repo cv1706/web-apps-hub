@@ -6024,8 +6024,12 @@ License: MIT
           });
         }
 
-        // Rule 2: High-frequency oscillation / hunting
-        if (flipRate > 0.35 && std > 0.05) {
+        // Rule 2: High-frequency oscillation / hunting (strict threshold to filter white noise)
+        const uLow = (meta.unit || "").toLowerCase();
+        const isValvePct = uLow.indexOf("%") !== -1 && (meta.tag || "").toUpperCase().indexOf("LT") === -1;
+        const isPressMbar = uLow.indexOf("mbar") !== -1;
+        const stdThresh = isValvePct ? 3.0 : (isPressMbar ? 30.0 : Math.max(Math.abs(mean) * 0.05, 2.0));
+        if (flipRate > 0.65 && std > stdThresh) {
           findings.push({
             level: "warn",
             title: `[高頻震盪偵測] ${meta.tag} ${meta.zhName || ""}`,
@@ -6122,9 +6126,9 @@ License: MIT
         });
       }
 
-      // === TW_YEASHIN_T5 標準化壓降與四級預警引擎 ===
+      // === 標準化壓降與四級預警引擎（自動適配機型基準流量 Q0） ===
       const q0El = document.getElementById("aiNormQ0Input");
-      const q0 = (q0El && Number(q0El.value) > 0) ? Number(q0El.value) : 1360;
+      let q0 = (q0El && Number(q0El.value) > 0) ? Number(q0El.value) : 0;
       const findMetaByTagPrefix = (pfx) => parameterMetadata.find(m => !m.isDerived && (m.tag || "").indexOf("-") === -1 && (m.tag || "").toUpperCase().indexOf(pfx.toUpperCase()) !== -1);
       const mPt144 = findMetaByTagPrefix("PT144");
       const mPt146 = findMetaByTagPrefix("PT146");
@@ -6133,6 +6137,23 @@ License: MIT
       const mTt142 = findMetaByTagPrefix("TT142");
       const mTt145 = findMetaByTagPrefix("TT145");
       const mAit119 = findMetaByTagPrefix("AIT119");
+
+      if (mQAir) {
+        const qSamples = [];
+        for (let i = startIdx; i <= endIdx; i++) {
+          const qv = rawDataset[i][mQAir.key];
+          if (typeof qv === "number" && qv > 200) qSamples.push(qv);
+        }
+        if (qSamples.length > 0) {
+          qSamples.sort((a, b) => a - b);
+          const qMed = qSamples[Math.floor(qSamples.length / 2)];
+          if (!q0 || Math.abs(qMed - q0) / qMed > 0.35) {
+            q0 = Math.round(qMed);
+            if (q0El && !q0El.dataset.userLocked) q0El.value = q0;
+          }
+        }
+      }
+      if (!q0) q0 = 1360;
 
       if (mPt144 && mPt146 && mQAir) {
         let cbNormMax = -Infinity, cbCritMin = 0, cbWarnMin = 0, cbAdvMin = 0, cbLastNorm = null;
