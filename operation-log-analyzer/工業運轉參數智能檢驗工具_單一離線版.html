@@ -5359,7 +5359,7 @@ License: MIT
         xAxis: { type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } },
         yAxis: yAxes,
         dataZoom: [
-          { type: "inside", xAxisIndex: 0, zoomOnMouseWheel: "ctrl" },
+          { type: "inside", xAxisIndex: 0, moveOnMouseMove: false, zoomOnMouseWheel: true },
           { type: "slider", xAxisIndex: 0, height: 18, bottom: 6 }
         ],
         series: chartSeries
