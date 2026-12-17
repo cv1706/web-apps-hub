@@ -3853,14 +3853,33 @@ License: MIT
     function pickPriorityTarget_(titleStr) {
       const firstSel = document.querySelector("#analyticsChartControls select");
       if (!firstSel) return;
+      const selectByKeywords = (keywords) => {
+        for (const kw of keywords) {
+          const kwUp = kw.toUpperCase();
+          for (let i = 0; i < firstSel.options.length; i++) {
+            const optTxt = (firstSel.options[i].textContent || "").toUpperCase();
+            if (optTxt.indexOf(kwUp) !== -1) {
+              firstSel.value = firstSel.options[i].value;
+              firstSel.dispatchEvent(new Event("change", { bubbles: true }));
+              return true;
+            }
+          }
+        }
+        return false;
+      };
       for (let i = 0; i < firstSel.options.length; i++) {
         const optTxt = firstSel.options[i].textContent || "";
         const tagPart = optTxt.split(" ")[0];
         if ((tagPart && titleStr.indexOf(tagPart) !== -1) || titleStr.indexOf(optTxt) !== -1) {
           firstSel.value = firstSel.options[i].value;
           firstSel.dispatchEvent(new Event("change", { bubbles: true }));
-          break;
+          return;
         }
+      }
+      if (titleStr.indexOf("冷箱冰堵") !== -1 || titleStr.indexOf("ΔP_CB") !== -1) {
+        selectByKeywords(["PT144-PT146", "冷箱系統總壓降", "冷箱", "PT144"]);
+      } else if (titleStr.indexOf("分子篩老化") !== -1 || titleStr.indexOf("ΔP_Pre") !== -1) {
+        selectByKeywords(["PT190-PT144", "前處理", "分子篩", "PT190", "AIT119"]);
       }
     }
 
@@ -6280,14 +6299,33 @@ License: MIT
     function pickPriorityTarget_(titleStr) {
       const firstSel = document.querySelector("#analyticsChartControls select");
       if (!firstSel) return;
+      const selectByKeywords = (keywords) => {
+        for (const kw of keywords) {
+          const kwUp = kw.toUpperCase();
+          for (let i = 0; i < firstSel.options.length; i++) {
+            const optTxt = (firstSel.options[i].textContent || "").toUpperCase();
+            if (optTxt.indexOf(kwUp) !== -1) {
+              firstSel.value = firstSel.options[i].value;
+              firstSel.dispatchEvent(new Event("change", { bubbles: true }));
+              return true;
+            }
+          }
+        }
+        return false;
+      };
       for (let i = 0; i < firstSel.options.length; i++) {
         const optTxt = firstSel.options[i].textContent || "";
         const tagPart = optTxt.split(" ")[0];
         if ((tagPart && titleStr.indexOf(tagPart) !== -1) || titleStr.indexOf(optTxt) !== -1) {
           firstSel.value = firstSel.options[i].value;
           firstSel.dispatchEvent(new Event("change", { bubbles: true }));
-          break;
+          return;
         }
+      }
+      if (titleStr.indexOf("冷箱冰堵") !== -1 || titleStr.indexOf("ΔP_CB") !== -1) {
+        selectByKeywords(["PT144-PT146", "冷箱系統總壓降", "冷箱", "PT144"]);
+      } else if (titleStr.indexOf("分子篩老化") !== -1 || titleStr.indexOf("ΔP_Pre") !== -1) {
+        selectByKeywords(["PT190-PT144", "前處理", "分子篩", "PT190", "AIT119"]);
       }
     }
 
