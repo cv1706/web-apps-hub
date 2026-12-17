@@ -3102,6 +3102,7 @@ License: MIT
 
         // Build ECharts Options
         const myChart = echarts.init(chartDom, "dark");
+        if (typeof bindChartDragZoom_ === "function") bindChartDragZoom_(myChart, chartDom);
         const seriesList = [];
         const rules = thresholdProfiles[detectedModel] || {};
 
@@ -5052,6 +5053,54 @@ License: MIT
 
     function getMetaByKey(key) {
       return parameterMetadata.find(m => m.key === key) || parameterMetadata[0];
+    }
+
+    function bindChartDragZoom_(chart, box) {
+      if (!chart || !box || box.dataset.dragZoomBound === "1") return;
+      box.dataset.dragZoomBound = "1";
+      box.style.position = "relative";
+      const dragBox = document.createElement("div");
+      dragBox.style.cssText = "position:absolute;top:12%;bottom:16%;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;pointer-events:none;display:none;z-index:20;";
+      box.appendChild(dragBox);
+      let dragStart = null;
+      const zr = chart.getZr();
+      zr.on("mousedown", (ev) => {
+        if (ev.which !== 1 && ev.event && ev.event.button !== 0) return;
+        if (ev.offsetY > box.clientHeight - 42) return;
+        dragStart = ev.offsetX;
+        dragBox.style.left = dragStart + "px";
+        dragBox.style.width = "0px";
+        dragBox.style.display = "block";
+      });
+      zr.on("mousemove", (ev) => {
+        if (dragStart === null) return;
+        dragBox.style.left = Math.min(dragStart, ev.offsetX) + "px";
+        dragBox.style.width = Math.abs(ev.offsetX - dragStart) + "px";
+      });
+      zr.on("mouseup", (ev) => {
+        if (dragStart === null) return;
+        const x0 = Math.min(dragStart, ev.offsetX);
+        const x1 = Math.max(dragStart, ev.offsetX);
+        dragStart = null;
+        dragBox.style.display = "none";
+        if (x1 - x0 < 18) return;
+        try {
+          const opt = chart.getOption();
+          const total = (opt && opt.xAxis && opt.xAxis[0] && opt.xAxis[0].data) ? opt.xAxis[0].data.length : 0;
+          if (total > 2) {
+            const p0 = chart.convertFromPixel({ xAxisIndex: 0 }, x0);
+            const p1 = chart.convertFromPixel({ xAxisIndex: 0 }, x1);
+            if (typeof p0 === "number" && typeof p1 === "number" && isFinite(p0) && isFinite(p1)) {
+              const sPct = Math.max(0, Math.min(100, (Math.min(p0, p1) / (total - 1)) * 100));
+              const ePct = Math.max(0, Math.min(100, (Math.max(p0, p1) / (total - 1)) * 100));
+              if (ePct - sPct > 0.5) chart.dispatchAction({ type: "dataZoom", start: sPct, end: ePct });
+            }
+          }
+        } catch (e) {}
+      });
+      zr.on("dblclick", () => {
+        chart.dispatchAction({ type: "dataZoom", start: 0, end: 100 });
+      });
     }
 
     function ensureAnalyticsChart() {
