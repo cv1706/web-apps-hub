@@ -1541,6 +1541,12 @@ License: MIT
       </div>
 
       <div class="modal-body" style="padding: 16px 20px; overflow-y: auto; flex: 1;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(15,23,42,0.78);border:1px solid #334155;border-radius:6px;padding:7px 12px;margin-bottom:10px;">
+          <span style="font-size:0.8rem;font-weight:700;color:#38bdf8;white-space:nowrap;">🔍 事件查核快搜：</span>
+          <input type="text" id="eventQueryInput" placeholder="貼上查核條件，如：12/12 09:37 比對 TC_DESSIC_6 與 PV190" onkeydown="if(event.key==='Enter')runEventQueryJump()" style="flex:1;min-width:240px;padding:5px 10px;background:#020617;border:1px solid #334155;color:#f1f5f9;border-radius:5px;font-size:0.82rem;">
+          <button type="button" onclick="runEventQueryJump()" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px 12px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">🔍 調閱圖表</button>
+          <div id="eventQueryHits" style="display:none;flex-wrap:wrap;gap:5px;width:100%;margin-top:4px;"></div>
+        </div>
         <!-- Controls Bar for Chart Tabs -->
         <div id="analyticsChartControls" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.8rem;">
           <!-- Dynamic Controls -->
@@ -3855,6 +3861,72 @@ License: MIT
           firstSel.dispatchEvent(new Event("change", { bubbles: true }));
           break;
         }
+      }
+    }
+
+    function runEventQueryJump() {
+      const qTxt = (document.getElementById("eventQueryInput")?.value || "").trim();
+      if (!qTxt || !timeSeriesDates || timeSeriesDates.length === 0) return;
+
+      // 1. Match Tags in parameterMetadata
+      const matchedMetas = [];
+      const upperQ = qTxt.toUpperCase();
+      parameterMetadata.forEach(m => {
+        if (!m.tag) return;
+        const tUp = m.tag.toUpperCase();
+        if (tUp.length >= 3 && upperQ.indexOf(tUp) !== -1) {
+          matchedMetas.push({ meta: m, pos: upperQ.indexOf(tUp) });
+        }
+      });
+      matchedMetas.sort((a, b) => a.pos - b.pos);
+
+      if (matchedMetas.length >= 1) {
+        const dualBtn = document.querySelector('#analyticsModal .filter-chip[data-atab="dualY"]');
+        switchAnalyticsTab("dualY", dualBtn);
+        const lSel = document.getElementById("anaDualLeft1");
+        const rSel = document.getElementById("anaDualRight1");
+        if (lSel) lSel.value = matchedMetas[0].meta.key;
+        if (rSel) rSel.value = matchedMetas.length >= 2 ? matchedMetas[1].meta.key : "";
+        renderDualYChart();
+      }
+
+      // 2. Match Timestamps (e.g. 12/12 09:37 or 2026-12-12 09:37)
+      const timeMatches = [];
+      const re = /(?:\d{4}[-\/])?(\d{1,2})[-\/](\d{1,2})\s+(\d{1,2}):(\d{2})/g;
+      let m;
+      while ((m = re.exec(qTxt)) !== null) {
+        const mm = m[1].padStart(2, "0"), dd = m[2].padStart(2, "0");
+        const hh = m[3].padStart(2, "0"), mi = m[4];
+        timeMatches.push({ label: `${mm}/${dd} ${hh}:${mi}`, needle: `${mm}-${dd} ${hh}:${mi}` });
+      }
+
+      const hitsBox = document.getElementById("eventQueryHits");
+      if (timeMatches.length > 0) {
+        const zoomToTime = (needle) => {
+          let bestIdx = -1;
+          for (let i = 0; i < timeSeriesDates.length; i++) {
+            if (String(timeSeriesDates[i]).indexOf(needle) !== -1) { bestIdx = i; break; }
+          }
+          if (bestIdx === -1) return false;
+          const total = timeSeriesDates.length;
+          const halfWin = Math.max(15, Math.min(45, Math.floor(total * 0.01)));
+          const sPct = Math.max(0, ((bestIdx - halfWin) / Math.max(1, total - 1)) * 100);
+          const ePct = Math.min(100, ((bestIdx + halfWin) / Math.max(1, total - 1)) * 100);
+          if (analyticsChartInstance) {
+            analyticsChartInstance.dispatchAction({ type: "dataZoom", start: sPct, end: ePct });
+          }
+          return true;
+        };
+        zoomToTime(timeMatches[0].needle);
+        if (hitsBox) {
+          hitsBox.innerHTML = `<span style="font-size:0.75rem;color:#94a3b8;">定位時間點：</span>` + timeMatches.map(tm =>
+            `<button type="button" onclick="window.__zoomEvNeedle('${tm.needle}')" style="padding:2px 8px;border-radius:99px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);color:#7dd3fc;font-size:0.75rem;font-weight:700;cursor:pointer;">⏱️ ${tm.label}</button>`
+          ).join("");
+          hitsBox.style.display = "flex";
+          window.__zoomEvNeedle = zoomToTime;
+        }
+      } else if (hitsBox) {
+        hitsBox.style.display = "none";
       }
     }
 
@@ -6195,6 +6267,72 @@ License: MIT
           firstSel.dispatchEvent(new Event("change", { bubbles: true }));
           break;
         }
+      }
+    }
+
+    function runEventQueryJump() {
+      const qTxt = (document.getElementById("eventQueryInput")?.value || "").trim();
+      if (!qTxt || !timeSeriesDates || timeSeriesDates.length === 0) return;
+
+      // 1. Match Tags in parameterMetadata
+      const matchedMetas = [];
+      const upperQ = qTxt.toUpperCase();
+      parameterMetadata.forEach(m => {
+        if (!m.tag) return;
+        const tUp = m.tag.toUpperCase();
+        if (tUp.length >= 3 && upperQ.indexOf(tUp) !== -1) {
+          matchedMetas.push({ meta: m, pos: upperQ.indexOf(tUp) });
+        }
+      });
+      matchedMetas.sort((a, b) => a.pos - b.pos);
+
+      if (matchedMetas.length >= 1) {
+        const dualBtn = document.querySelector('#analyticsModal .filter-chip[data-atab="dualY"]');
+        switchAnalyticsTab("dualY", dualBtn);
+        const lSel = document.getElementById("anaDualLeft1");
+        const rSel = document.getElementById("anaDualRight1");
+        if (lSel) lSel.value = matchedMetas[0].meta.key;
+        if (rSel) rSel.value = matchedMetas.length >= 2 ? matchedMetas[1].meta.key : "";
+        renderDualYChart();
+      }
+
+      // 2. Match Timestamps (e.g. 12/12 09:37 or 2026-12-12 09:37)
+      const timeMatches = [];
+      const re = /(?:\d{4}[-\/])?(\d{1,2})[-\/](\d{1,2})\s+(\d{1,2}):(\d{2})/g;
+      let m;
+      while ((m = re.exec(qTxt)) !== null) {
+        const mm = m[1].padStart(2, "0"), dd = m[2].padStart(2, "0");
+        const hh = m[3].padStart(2, "0"), mi = m[4];
+        timeMatches.push({ label: `${mm}/${dd} ${hh}:${mi}`, needle: `${mm}-${dd} ${hh}:${mi}` });
+      }
+
+      const hitsBox = document.getElementById("eventQueryHits");
+      if (timeMatches.length > 0) {
+        const zoomToTime = (needle) => {
+          let bestIdx = -1;
+          for (let i = 0; i < timeSeriesDates.length; i++) {
+            if (String(timeSeriesDates[i]).indexOf(needle) !== -1) { bestIdx = i; break; }
+          }
+          if (bestIdx === -1) return false;
+          const total = timeSeriesDates.length;
+          const halfWin = Math.max(15, Math.min(45, Math.floor(total * 0.01)));
+          const sPct = Math.max(0, ((bestIdx - halfWin) / Math.max(1, total - 1)) * 100);
+          const ePct = Math.min(100, ((bestIdx + halfWin) / Math.max(1, total - 1)) * 100);
+          if (analyticsChartInstance) {
+            analyticsChartInstance.dispatchAction({ type: "dataZoom", start: sPct, end: ePct });
+          }
+          return true;
+        };
+        zoomToTime(timeMatches[0].needle);
+        if (hitsBox) {
+          hitsBox.innerHTML = `<span style="font-size:0.75rem;color:#94a3b8;">定位時間點：</span>` + timeMatches.map(tm =>
+            `<button type="button" onclick="window.__zoomEvNeedle('${tm.needle}')" style="padding:2px 8px;border-radius:99px;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);color:#7dd3fc;font-size:0.75rem;font-weight:700;cursor:pointer;">⏱️ ${tm.label}</button>`
+          ).join("");
+          hitsBox.style.display = "flex";
+          window.__zoomEvNeedle = zoomToTime;
+        }
+      } else if (hitsBox) {
+        hitsBox.style.display = "none";
       }
     }
 
