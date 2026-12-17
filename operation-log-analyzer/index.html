@@ -6053,7 +6053,7 @@ License: MIT
       // === TW_YEASHIN_T5 標準化壓降與四級預警引擎 ===
       const q0El = document.getElementById("aiNormQ0Input");
       const q0 = (q0El && Number(q0El.value) > 0) ? Number(q0El.value) : 1360;
-      const findMetaByTagPrefix = (pfx) => parameterMetadata.find(m => (m.tag || "").toUpperCase().indexOf(pfx.toUpperCase()) !== -1);
+      const findMetaByTagPrefix = (pfx) => parameterMetadata.find(m => !m.isDerived && (m.tag || "").indexOf("-") === -1 && (m.tag || "").toUpperCase().indexOf(pfx.toUpperCase()) !== -1);
       const mPt144 = findMetaByTagPrefix("PT144");
       const mPt146 = findMetaByTagPrefix("PT146");
       const mPt190 = findMetaByTagPrefix("PT190");
@@ -6069,7 +6069,7 @@ License: MIT
           const p144 = rawDataset[i][mPt144.key];
           const p146 = rawDataset[i][mPt146.key];
           const q = rawDataset[i][mQAir.key];
-          if (typeof p144 === "number" && typeof p146 === "number" && typeof q === "number" && q > 100) {
+          if (typeof p144 === "number" && typeof p146 === "number" && typeof q === "number" && q >= q0 * 0.5) {
             const dpNorm = (p144 - p146) * Math.pow(q0 / q, 2);
             cbLastNorm = dpNorm;
             if (dpNorm > cbNormMax) cbNormMax = dpNorm;
@@ -6120,36 +6120,41 @@ License: MIT
 
       if (mPt190 && mPt144 && mQAir) {
         let preNormMax = -Infinity, preLastNorm = null, aitMax = -Infinity;
+        let preCritMin = 0, preWarnMin = 0, preAdvMin = 0;
         for (let i = startIdx; i <= endIdx; i++) {
           const p190 = rawDataset[i][mPt190.key], p144 = rawDataset[i][mPt144.key], q = rawDataset[i][mQAir.key];
-          if (typeof p190 === "number" && typeof p144 === "number" && typeof q === "number" && q > 100) {
+          const ait = mAit119 ? rawDataset[i][mAit119.key] : null;
+          if (typeof ait === "number" && ait > aitMax) aitMax = ait;
+          if (typeof p190 === "number" && typeof p144 === "number" && typeof q === "number" && q >= q0 * 0.5) {
             const dpPre = (p190 - p144) * Math.pow(q0 / q, 2);
             preLastNorm = dpPre;
             if (dpPre > preNormMax) preNormMax = dpPre;
-          }
-          if (mAit119) {
-            const ait = rawDataset[i][mAit119.key];
-            if (typeof ait === "number" && ait > aitMax) aitMax = ait;
+            const dtMin = (i > startIdx && timeSeriesDates[i] && timeSeriesDates[i - 1])
+              ? Math.max(0, (new Date(timeSeriesDates[i]) - new Date(timeSeriesDates[i - 1])) / 60000) : 1;
+            const stepMin = isFinite(dtMin) && dtMin > 0 && dtMin < 120 ? dtMin : 1;
+            if (dpPre > 380 || (typeof ait === "number" && ait > -65)) preCritMin += stepMin;
+            else if (dpPre >= 321 || (typeof ait === "number" && ait > -75)) preWarnMin += stepMin;
+            else if (dpPre >= 271 || (typeof ait === "number" && ait > -90)) preAdvMin += stepMin;
           }
         }
         if (preLastNorm !== null) {
-          if (preNormMax > 380 || aitMax > -65) {
+          if (preCritMin >= 15) {
             findings.unshift({
               level: "danger",
-              title: `[分子篩老化三級緊急] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar / AIT119 最高 ${aitMax.toFixed(1)} °C`,
-              detail: `物理機制：分子篩嚴重粉碎或吸附失效。處置：立即停機檢修，防止粉塵吹穿濾網灌入冷箱造成永久性堵塞。`
+              title: `[分子篩老化三級緊急] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preCritMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：分子篩嚴重粉碎或吸附失效（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：立即停機檢修，防止粉塵吹穿濾網灌入冷箱造成永久性堵塞。`
             });
-          } else if (preNormMax >= 321 || aitMax > -75) {
+          } else if (preWarnMin >= 15) {
             findings.unshift({
               level: "warn",
-              title: `[分子篩老化二級警報] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar / AIT119 最高 ${aitMax.toFixed(1)} °C`,
-              detail: `物理機制：分子篩明顯老化或單塔偏流。處置：立即將再生週期縮短至 50~60 分鐘，安排下次歲修開人孔抽檢更換。`
+              title: `[分子篩老化二級警報] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preWarnMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：分子篩明顯老化或單塔偏流（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：立即將再生週期縮短至 50~60 分鐘，安排下次歲修開人孔抽檢更換。`
             });
-          } else if (preNormMax >= 271 || aitMax > -90) {
+          } else if (preAdvMin >= 15) {
             findings.unshift({
               level: "info",
-              title: `[分子篩老化一級注意] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar / AIT119 最高 ${aitMax.toFixed(1)} °C`,
-              detail: `物理機制：早期粉化或吸附前緣推進。處置：調慢均壓閥開啟速度消除負壓衝擊，檢查除油過濾器壓差與 K01 排水。`
+              title: `[分子篩老化一級注意] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preAdvMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：早期粉化或吸附前緣推進（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：調慢均壓閥開啟速度消除負壓衝擊，檢查除油過濾器壓差與 K01 排水。`
             });
           }
         }
