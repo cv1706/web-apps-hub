@@ -6034,8 +6034,13 @@ License: MIT
 
         tagStatsMap[meta.tag] = { meta, count, mean, std, min, max, firstVal, lastVal, delta, maxRunSame, flipRate };
 
+        const tagUp = (meta.tag || "").toUpperCase();
+        const isStaticConstTag = tagUp === "EXT_RATE_N" || tagUp === "TOT_COR_FLOW";
+        const isVentValveClosed = (tagUp === "PV117B" || tagUp === "PV190") && Math.abs(mean) <= 1.0 && Math.abs(max) <= 1.0;
+        const isCyclicTimerTag = tagUp.indexOf("TC_DESSIC") !== -1;
+
         // Rule 1: Frozen sensor / communication stall
-        if (maxRunSame >= Math.max(300, Math.floor(count * 0.15)) && count > 100) {
+        if (!isStaticConstTag && !isVentValveClosed && maxRunSame >= Math.max(300, Math.floor(count * 0.15)) && count > 100) {
           findings.push({
             level: "warn",
             title: `[訊號凍結/停機嫌疑] ${meta.tag} ${meta.zhName || ""}`,
@@ -6057,7 +6062,7 @@ License: MIT
         }
 
         // Rule 3: Significant net drift
-        if (std > 0 && Math.abs(delta) > std * 2.5) {
+        if (!isCyclicTimerTag && std > 0 && Math.abs(delta) > std * 2.5) {
           const dir = delta > 0 ? "上升" : "下降";
           findings.push({
             level: "info",
