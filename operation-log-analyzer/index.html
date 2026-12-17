@@ -5306,6 +5306,7 @@ License: MIT
           }
         },
         legend: { top: 6, textStyle: { color: "#cbd5e1" } },
+        toolbox: { show: false, feature: { dataZoom: { yAxisIndex: "none" } } },
         grid: { left: "6%", right: "6%", top: "14%", bottom: "16%" },
         xAxis: { type: "category", data: times, boundaryGap: false, axisLabel: { color: "#94a3b8", fontSize: 10 } },
         yAxis: yAxes,
@@ -5315,6 +5316,9 @@ License: MIT
         ],
         series: chartSeries
       }, true);
+      setTimeout(() => {
+        try { chart.dispatchAction({ type: "takeGlobalCursor", key: "dataZoomSelect", dataZoomSelectActive: true }); } catch (e) {}
+      }, 0);
     }
 
     function setupScatterControlsAndRender(range) {
