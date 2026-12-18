@@ -1192,6 +1192,8 @@ License: MIT
         <div class="group-nav-chips" id="groupNavChips"></div>
       </div>
 
+      <div id="linTankSummaryPanel" style="display: none; margin-bottom: 18px;"></div>
+
       <div id="chartPanelsList">
         <div style="text-align: center; padding: 60px 0; color: var(--text-muted);" id="placeholderEmpty">
           請先載入 CSV 檔案或點擊上方「載入實測範例數據」開始檢驗。
@@ -1823,7 +1825,10 @@ License: MIT
       "LT136_VAL": "下塔液位",
       "LT164": "桶槽液位",
       "LT164_VAL": "桶槽液位",
-      "LT_N2_PCT_1": "儲槽液位百分比",
+      "LT_N2_BAR_1": "液氮儲槽液位壓差",
+      "LT_N2_BAR_2": "液氮儲槽2液位壓差",
+      "LT_N2_PCT_1": "液氮儲槽液位百分比",
+      "LT_N2_PCT_2": "液氮儲槽2液位百分比",
       "N2M-P": "Mixer N2 入口壓力",
       "N2T-%": "N2儲槽液位",
       "N2T-P": "N2儲槽壓力",
@@ -1912,6 +1917,12 @@ License: MIT
         name: "溫度參數 (Temperature)",
         desc: "深冷箱冷端、吸附塔復熱、軸承與各測點溫度",
         match: (meta) => !meta.isCalculated && (meta.unit === "Deg_C" || meta.tag.startsWith("TT") || meta.tag.startsWith("MTX"))
+      },
+      {
+        id: "TANK_LEVEL",
+        name: "儲槽液位與槽壓監控 (Tank Level & Pressure)",
+        desc: "液氮/液氧儲槽液位百分比、差壓液位與補液週期監測",
+        match: (meta) => !meta.isCalculated && (meta.tag.startsWith("LT_N2") || meta.tag.startsWith("LT_O2") || meta.tag.startsWith("N2T-") || meta.tag.startsWith("O2T-"))
       },
       {
         id: "PRESS_HIGH",
@@ -2394,6 +2405,19 @@ License: MIT
       renderGroupedCharts();
     }
 
+    function getAdaptiveDefaultThresholds() {
+      const defaults = {};
+      const hasTankPct1 = parameterMetadata.some(m => !m.isCalculated && m.tag === "LT_N2_PCT_1");
+      const hasTankBar1 = parameterMetadata.some(m => !m.isCalculated && m.tag === "LT_N2_BAR_1");
+      const hasTankPct2 = parameterMetadata.some(m => !m.isCalculated && m.tag === "LT_N2_PCT_2");
+      const hasTankBar2 = parameterMetadata.some(m => !m.isCalculated && m.tag === "LT_N2_BAR_2");
+      if (hasTankPct1) defaults["LT_N2_PCT_1"] = { hh: 95, h: 90, l: 45, ll: 30, roc: "" };
+      if (hasTankBar1) defaults["LT_N2_BAR_1"] = { hh: 0.95, h: 0.90, l: 0.45, ll: 0.30, roc: "" };
+      if (hasTankPct2) defaults["LT_N2_PCT_2"] = { hh: 95, h: 90, l: 45, ll: 30, roc: "" };
+      if (hasTankBar2) defaults["LT_N2_BAR_2"] = { hh: 0.95, h: 0.90, l: 0.45, ll: 0.30, roc: "" };
+      return defaults;
+    }
+
     // Load LocalStorage Thresholds
     function loadStoredThresholds() {
       const stored = localStorage.getItem(`op_rules_${detectedModel}`);
@@ -2401,10 +2425,10 @@ License: MIT
         try {
           thresholdProfiles[detectedModel] = JSON.parse(stored);
         } catch(e) {
-          thresholdProfiles[detectedModel] = {};
+          thresholdProfiles[detectedModel] = getAdaptiveDefaultThresholds();
         }
-      } else if (!thresholdProfiles[detectedModel]) {
-        thresholdProfiles[detectedModel] = {};
+      } else if (!thresholdProfiles[detectedModel] || Object.keys(thresholdProfiles[detectedModel]).length === 0) {
+        thresholdProfiles[detectedModel] = getAdaptiveDefaultThresholds();
       }
     }
 
@@ -3001,7 +3025,9 @@ License: MIT
         const wrapper = document.getElementById("chartsWrapper");
         wrapper.innerHTML = `
           <div class="group-nav-toolbar" id="groupNavToolbar" style="display: none;"></div>
-          <div id="chartPanelsList"></div>
+          <div id="linTankSummaryPanel" style="display: none; margin-bottom: 18px;"></div>
+
+      <div id="chartPanelsList"></div>
         `;
         listDom = document.getElementById("chartPanelsList");
       } else {
@@ -3112,9 +3138,14 @@ License: MIT
         const seriesList = [];
         const rules = thresholdProfiles[detectedModel] || {};
 
+        const isDualAxisTank = group.id === "TANK_LEVEL"
+          && group.items.some(m => (m.unit || "").trim() === "%")
+          && group.items.some(m => (m.unit || "").trim().toLowerCase() === "bar");
+
         group.items.forEach(meta => {
           const seriesData = rawDataset.map(row => row[meta.key]);
           const rule = rules[meta.tag] || {};
+          const useRightAxis = isDualAxisTank && (meta.unit || "").trim().toLowerCase() === "bar";
 
           // MarkLine for thresholds
           const markLineData = [];
@@ -3127,9 +3158,11 @@ License: MIT
           seriesList.push({
             name: seriesName,
             tag: meta.tag,
+            yAxisIndex: useRightAxis ? 1 : 0,
             baseMarkLineData: markLineData,
             type: "line",
             data: seriesData,
+            connectNulls: true,
             smooth: false,
             sampling: "lttb", // Downsampling for smooth 10,000+ points rendering
             showSymbol: false,
@@ -3153,7 +3186,7 @@ License: MIT
               if (!params || params.length === 0) return "";
               let tip = `<div style="font-family: monospace; font-weight: bold; margin-bottom: 4px; color: #38bdf8;">${params[0].axisValue}</div>`;
               params.forEach(p => {
-                const val = typeof p.data === 'number' ? p.data.toFixed(2) : p.data;
+                const val = typeof p.data === 'number' ? p.data.toFixed(2) : (p.data === null || p.data === undefined ? '-' : p.data);
                 tip += `<div style="display: flex; justify-content: space-between; gap: 14px; font-size: 11px;">
                   <span style="color: ${p.color};">${p.seriesName}:</span>
                   <span style="font-family: monospace; font-weight: bold;">${val}</span>
@@ -3169,7 +3202,7 @@ License: MIT
           },
           grid: {
             left: "5%",
-            right: "3%",
+            right: isDualAxisTank ? "5%" : "3%",
             top: "14%",
             bottom: "16%"
           },
@@ -3180,7 +3213,24 @@ License: MIT
             axisLine: { lineStyle: { color: "#334155" } },
             axisLabel: { color: "#64748b", fontSize: 10 }
           },
-          yAxis: {
+          yAxis: isDualAxisTank ? [
+            {
+              type: "value",
+              name: "%",
+              scale: true,
+              axisLine: { lineStyle: { color: "#38bdf8" } },
+              splitLine: { lineStyle: { color: "rgba(51, 65, 85, 0.4)" } },
+              axisLabel: { color: "#94a3b8", fontSize: 10 }
+            },
+            {
+              type: "value",
+              name: "bar",
+              scale: true,
+              axisLine: { lineStyle: { color: "#34d399" } },
+              splitLine: { show: false },
+              axisLabel: { color: "#94a3b8", fontSize: 10 }
+            }
+          ] : {
             type: "value",
             scale: true,
             axisLine: { lineStyle: { color: "#334155" } },
@@ -3290,12 +3340,418 @@ License: MIT
       // Synchronize All Charts across time axis!
       echarts.connect(chartInstances);
 
-      // Render Top Global Group Navigation Toolbar
+    // Render Top Global Group Navigation Toolbar
       renderGroupNavToolbar();
+
+      // Render LIN Tank Summary Panel if applicable
+      renderLinTankSummaryPanel();
 
       // Handle Resize
       window.addEventListener("resize", () => {
         chartInstances.forEach(c => c.resize());
+      });
+    }
+
+    // =========================================================================
+    // LIN TANK (LIQUID NITROGEN) REFILL, CONSUMPTION & RUNWAY ANALYTICS ENGINE
+    // =========================================================================
+    let latestLinTankAnalysis = null;
+
+    function parseTimestampMs(str) {
+      if (!str) return NaN;
+      return new Date(String(str).trim().replace(" ", "T")).getTime();
+    }
+
+    function formatLocalDateTime(ms) {
+      if (!isFinite(ms)) return "-";
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function analyzeLinTankDataset(startIdx = 0, endIdx = null) {
+      if (!rawDataset || rawDataset.length < 2 || !parameterMetadata || parameterMetadata.length === 0) {
+        return null;
+      }
+      const sIdx = Math.max(0, startIdx);
+      const eIdx = endIdx === null ? rawDataset.length - 1 : Math.min(rawDataset.length - 1, endIdx);
+      if (eIdx <= sIdx) return null;
+
+      // Identify Tank % and bar tags
+      const pctMeta = parameterMetadata.find(m => !m.isCalculated && /^LT_.*PCT/i.test(m.tag))
+        || parameterMetadata.find(m => !m.isCalculated && (m.tag.startsWith("LT_N2") || m.tag.startsWith("LT_O2") || m.tag.startsWith("N2T-%") || m.tag.startsWith("O2T-%")) && (m.unit || "").trim() === "%");
+      if (!pctMeta) return null;
+
+      const barMeta = parameterMetadata.find(m => !m.isCalculated && /^LT_.*BAR/i.test(m.tag))
+        || parameterMetadata.find(m => !m.isCalculated && (m.tag.startsWith("LT_N2") || m.tag.startsWith("LT_O2") || m.tag.startsWith("N2T-P") || m.tag.startsWith("O2T-P")) && (m.unit || "").trim().toLowerCase() === "bar");
+
+      const validPts = [];
+      let eventSnapshotCount = 0;
+
+      for (let i = sIdx; i <= eIdx; i++) {
+        const pct = rawDataset[i][pctMeta.key];
+        const timeStr = timeSeriesDates[i];
+        const ms = parseTimestampMs(timeStr);
+        if (typeof pct !== "number" || isNaN(pct) || isNaN(ms)) continue;
+        const bar = barMeta ? rawDataset[i][barMeta.key] : null;
+        const hasBar = typeof bar === "number" && !isNaN(bar);
+        const isIrregularTime = !/:00:00$/.test(String(timeStr).trim());
+        if (isIrregularTime || (barMeta && !hasBar)) {
+          eventSnapshotCount++;
+        }
+        validPts.push({
+          idx: i,
+          time: String(timeStr),
+          ms,
+          pct,
+          bar: hasBar ? bar : null
+        });
+      }
+
+      if (validPts.length < 2) return null;
+
+      // 1. Detect Refill Cycles (surge >= 5.0% without major drop >= 1.5%)
+      const REFILL_MIN_GAIN = 5.0;
+      const REFILL_STEP_TRIGGER = 2.0;
+      const REFILL_END_DROP = 1.0;
+
+      const refills = [];
+      let inRefill = false;
+      let troughIdx = 0;
+      let peakIdx = 0;
+
+      for (let k = 1; k < validPts.length; k++) {
+        const cur = validPts[k];
+        const prev = validPts[k - 1];
+
+        if (!inRefill) {
+          if (cur.pct <= validPts[troughIdx].pct) {
+            troughIdx = k;
+          } else {
+            const gainFromTrough = cur.pct - validPts[troughIdx].pct;
+            const stepGain = cur.pct - prev.pct;
+            if (stepGain >= REFILL_STEP_TRIGGER || gainFromTrough >= REFILL_MIN_GAIN) {
+              inRefill = true;
+              peakIdx = k;
+            }
+          }
+        } else {
+          if (cur.pct >= validPts[peakIdx].pct) {
+            peakIdx = k;
+          } else if (validPts[peakIdx].pct - cur.pct >= REFILL_END_DROP || (cur.pct <= prev.pct && prev.pct <= validPts[Math.max(0, k - 2)].pct)) {
+            const gain = validPts[peakIdx].pct - validPts[troughIdx].pct;
+            if (gain >= REFILL_MIN_GAIN) {
+              refills.push({
+                troughK: troughIdx,
+                peakK: peakIdx,
+                startTime: validPts[troughIdx].time,
+                endTime: validPts[peakIdx].time,
+                durationHours: Math.max(0, (validPts[peakIdx].ms - validPts[troughIdx].ms) / 3600000),
+                prePct: validPts[troughIdx].pct,
+                postPct: validPts[peakIdx].pct,
+                deltaPct: gain,
+                preBar: validPts[troughIdx].bar,
+                postBar: validPts[peakIdx].bar
+              });
+            }
+            inRefill = false;
+            troughIdx = k;
+            peakIdx = k;
+          }
+        }
+      }
+
+      if (inRefill) {
+        const gain = validPts[peakIdx].pct - validPts[troughIdx].pct;
+        if (gain >= REFILL_MIN_GAIN) {
+          refills.push({
+            troughK: troughIdx,
+            peakK: peakIdx,
+            startTime: validPts[troughIdx].time,
+            endTime: validPts[peakIdx].time,
+            durationHours: Math.max(0, (validPts[peakIdx].ms - validPts[troughIdx].ms) / 3600000),
+            prePct: validPts[troughIdx].pct,
+            postPct: validPts[peakIdx].pct,
+            deltaPct: gain,
+            preBar: validPts[troughIdx].bar,
+            postBar: validPts[peakIdx].bar
+          });
+        }
+      }
+
+      // 2. Analyze Pure Consumption Segments (between refills)
+      const segmentBounds = [];
+      let segStartK = 0;
+      for (let r = 0; r < refills.length; r++) {
+        if (refills[r].troughK > segStartK) {
+          segmentBounds.push([segStartK, refills[r].troughK]);
+        }
+        segStartK = refills[r].peakK;
+      }
+      if (validPts.length - 1 > segStartK) {
+        segmentBounds.push([segStartK, validPts.length - 1]);
+      }
+
+      const consumptionSegments = [];
+      let weightedRateSum = 0;
+      let weightHrSum = 0;
+
+      for (const [bStart, bEnd] of segmentBounds) {
+        const pts = validPts.slice(bStart, bEnd + 1);
+        if (pts.length < 2) continue;
+        const durHr = (pts[pts.length - 1].ms - pts[0].ms) / 3600000;
+        if (durHr < 1.0) continue;
+
+        const t0 = pts[0].ms;
+        let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0, sumYY = 0;
+        const n = pts.length;
+        for (let p = 0; p < n; p++) {
+          const x = (pts[p].ms - t0) / 3600000;
+          const y = pts[p].pct;
+          sumX += x; sumY += y; sumXX += x * x; sumXY += x * y; sumYY += y * y;
+        }
+        const denom = n * sumXX - sumX * sumX;
+        if (denom <= 0) continue;
+        const slopePerHr = (n * sumXY - sumX * sumY) / denom;
+        const consumePerHr = -slopePerHr;
+        const ssTot = sumYY - (sumY * sumY) / n;
+        const ssRes = ssTot - slopePerHr * (sumXY - (sumX * sumY) / n);
+        const r2 = ssTot > 0 ? Math.max(0, Math.min(1, 1 - ssRes / ssTot)) : 1;
+
+        if (consumePerHr > 0) {
+          consumptionSegments.push({
+            startTime: pts[0].time,
+            endTime: pts[pts.length - 1].time,
+            durationHours: durHr,
+            consumePerHr,
+            consumePerDay: consumePerHr * 24,
+            r2
+          });
+          weightedRateSum += consumePerHr * durHr;
+          weightHrSum += durHr;
+        }
+      }
+
+      const avgConsumePerHr = weightHrSum > 0 ? weightedRateSum / weightHrSum : null;
+      const avgConsumePerDay = avgConsumePerHr !== null ? avgConsumePerHr * 24 : null;
+      const recentSeg = consumptionSegments.length > 0 ? consumptionSegments[consumptionSegments.length - 1] : null;
+      const recentConsumePerHr = recentSeg ? recentSeg.consumePerHr : null;
+      const recentConsumePerDay = recentSeg ? recentSeg.consumePerDay : null;
+
+      // 3. Runway Forecast
+      const latestPt = validPts[validPts.length - 1];
+      const latestPct = latestPt.pct;
+      const latestMs = latestPt.ms;
+      const refRate = recentConsumePerHr !== null ? recentConsumePerHr : avgConsumePerHr;
+
+      const calcRunwayHr = (targetPct) => {
+        if (refRate === null || refRate <= 0) return null;
+        if (latestPct <= targetPct) return 0;
+        return (latestPct - targetPct) / refRate;
+      };
+      const runway50Hr = calcRunwayHr(50);
+      const runway40Hr = calcRunwayHr(40);
+      const runway30Hr = calcRunwayHr(30);
+
+      // 4. Dual Sensor Cross-Check (BAR * 100 vs PCT)
+      let crossCheck = null;
+      if (barMeta) {
+        const paired = validPts.filter(p => p.bar !== null);
+        if (paired.length >= 2) {
+          let sumDiff = 0, maxAbsDiff = 0;
+          let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0, sumYY = 0;
+          for (const p of paired) {
+            const x = p.bar * 100;
+            const y = p.pct;
+            const diff = y - x;
+            sumDiff += diff;
+            if (Math.abs(diff) > maxAbsDiff) maxAbsDiff = Math.abs(diff);
+            sumX += x; sumY += y; sumXX += x * x; sumXY += x * y; sumYY += y * y;
+          }
+          const n = paired.length;
+          const cov = n * sumXY - sumX * sumY;
+          const varX = n * sumXX - sumX * sumX;
+          const varY = n * sumYY - sumY * sumY;
+          const r2 = (varX > 0 && varY > 0) ? (cov * cov) / (varX * varY) : 1;
+          crossCheck = {
+            count: n,
+            meanDiff: sumDiff / n,
+            maxAbsDiff,
+            r2: Math.max(0, Math.min(1, r2))
+          };
+        }
+      }
+
+      return {
+        pctMeta,
+        barMeta,
+        latestPct,
+        latestBar: latestPt.bar,
+        latestTime: latestPt.time,
+        latestMs,
+        refills,
+        consumptionSegments,
+        avgConsumePerHr,
+        avgConsumePerDay,
+        recentConsumePerHr,
+        recentConsumePerDay,
+        runway50Hr,
+        runway40Hr,
+        runway30Hr,
+        runway50Eta: runway50Hr !== null ? formatLocalDateTime(latestMs + runway50Hr * 3600000) : "-",
+        runway40Eta: runway40Hr !== null ? formatLocalDateTime(latestMs + runway40Hr * 3600000) : "-",
+        runway30Eta: runway30Hr !== null ? formatLocalDateTime(latestMs + runway30Hr * 3600000) : "-",
+        crossCheck,
+        eventSnapshotCount
+      };
+    }
+
+    function renderLinTankSummaryPanel() {
+      const container = document.getElementById("linTankSummaryPanel");
+      if (!container) return;
+
+      const res = analyzeLinTankDataset();
+      latestLinTankAnalysis = res;
+      if (!res) {
+        container.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      const {
+        pctMeta, barMeta, latestPct, latestBar, latestTime,
+        refills, avgConsumePerHr, avgConsumePerDay, recentConsumePerHr, recentConsumePerDay,
+        runway50Hr, runway40Hr, runway30Hr, runway50Eta, runway40Eta, runway30Eta,
+        crossCheck, eventSnapshotCount
+      } = res;
+
+      const avgRefillGain = refills.length > 0
+        ? (refills.reduce((s, r) => s + r.deltaPct, 0) / refills.length)
+        : null;
+      const minPrePct = refills.length > 0
+        ? Math.min(...refills.map(r => r.prePct))
+        : null;
+
+      const levelColor = latestPct <= 35 ? "#ef4444" : (latestPct <= 50 ? "#f59e0b" : "#34d399");
+      const refHr = recentConsumePerHr !== null ? recentConsumePerHr : avgConsumePerHr;
+      const refDay = recentConsumePerDay !== null ? recentConsumePerDay : avgConsumePerDay;
+
+      let refillRowsHtml = "";
+      if (refills.length === 0) {
+        refillRowsHtml = `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:12px;">區間內未偵測到顯著補液事件（增幅 >= 5.0%）</td></tr>`;
+      } else {
+        refills.forEach((r, idx) => {
+          const preBadge = r.prePct < 45
+            ? `<span style="color:#f59e0b; font-weight:700;">${r.prePct.toFixed(2)}%</span>`
+            : `${r.prePct.toFixed(2)}%`;
+          refillRowsHtml += `
+            <tr>
+              <td style="text-align:center; color:#94a3b8;">#${idx + 1}</td>
+              <td style="font-family:monospace; font-size:0.78rem;">${r.startTime}</td>
+              <td style="font-family:monospace; font-size:0.78rem;">${r.endTime}</td>
+              <td style="text-align:right; font-family:monospace;">${r.durationHours.toFixed(1)} hr</td>
+              <td style="text-align:right; font-family:monospace;">${preBadge}</td>
+              <td style="text-align:right; font-family:monospace;">${r.postPct.toFixed(2)}%</td>
+              <td style="text-align:right; font-family:monospace; color:#38bdf8; font-weight:700;">+${r.deltaPct.toFixed(2)}%</td>
+            </tr>
+          `;
+        });
+      }
+
+      const crossCheckHtml = (barMeta && crossCheck)
+        ? `<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:8px 12px; border-radius:8px; background:rgba(15,23,42,0.55); border:1px solid rgba(51,65,85,0.6); font-size:0.78rem; color:#cbd5e1; margin-bottom:12px;">
+            <span><strong style="color:#38bdf8;">雙測點線性檢核</strong> (${pctMeta.tag} vs ${barMeta.tag})：</span>
+            <span>相關係數 R^2 = <strong style="color:${crossCheck.r2 >= 0.99 ? '#34d399' : '#f59e0b'};">${crossCheck.r2.toFixed(4)}</strong></span>
+            <span>平均偏差：<strong>${crossCheck.meanDiff >= 0 ? '+' : ''}${crossCheck.meanDiff.toFixed(2)}%</strong></span>
+            <span>最大誤差：<strong style="color:${crossCheck.maxAbsDiff > 3 ? '#f59e0b' : '#34d399'};">${crossCheck.maxAbsDiff.toFixed(2)}%</strong></span>
+            <span>非整點觸發快照：<strong>${eventSnapshotCount} 筆</strong></span>
+          </div>`
+        : "";
+
+      container.innerHTML = `
+        <div class="chart-panel" style="border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.82));">
+          <div class="chart-panel-header" style="border-bottom: 1px solid rgba(51, 65, 85, 0.6); padding-bottom: 10px; margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
+              <div class="chart-panel-title">
+                <span style="color:#38bdf8;">液氮儲槽（LIN Tank）週期消耗與補液分析看板</span>
+                <span class="badge" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border-color:rgba(56,189,248,0.35);">${pctMeta.tag}</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="toggle-all-btn" onclick="copyLinTankRefillsTSV()" style="color:#34d399; border-color:rgba(52,211,153,0.4);">複製補液紀錄 (TSV)</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px;">
+            <div class="stat-card" style="padding:10px 12px;">
+              <span class="stat-label">最新儲槽液位</span>
+              <span class="stat-value" style="color:${levelColor}; font-size:1.25rem;">${latestPct.toFixed(2)}%</span>
+              <span class="stat-desc">${latestBar !== null ? latestBar.toFixed(2) + " bar • " : ""}${latestTime}</span>
+            </div>
+            <div class="stat-card" style="padding:10px 12px;">
+              <span class="stat-label">純消耗速率（排除補液）</span>
+              <span class="stat-value" style="color:#38bdf8; font-size:1.25rem;">${refDay !== null ? refDay.toFixed(2) + " %/天" : "-"}</span>
+              <span class="stat-desc">${refHr !== null ? refHr.toFixed(3) + " %/hr（整體平均 " + (avgConsumePerDay !== null ? avgConsumePerDay.toFixed(2) : "-") + " %/天）" : "樣本不足"}</span>
+            </div>
+            <div class="stat-card" style="padding:10px 12px;">
+              <span class="stat-label">補液週期統計</span>
+              <span class="stat-value" style="color:#a78bfa; font-size:1.25rem;">${refills.length} 次</span>
+              <span class="stat-desc">${avgRefillGain !== null ? "平均補液 +" + avgRefillGain.toFixed(1) + "% • 最低補前 " + minPrePct.toFixed(1) + "%" : "無補液事件"}</span>
+            </div>
+            <div class="stat-card" style="padding:10px 12px;">
+              <span class="stat-label">剩餘可用時間預估 (Runway)</span>
+              <span class="stat-value" style="color:${runway40Hr !== null && runway40Hr <= 12 ? '#f59e0b' : '#e2e8f0'}; font-size:1.05rem;">
+                至 40%: ${runway40Hr !== null ? runway40Hr.toFixed(1) + " hr" : "-"}
+              </span>
+              <span class="stat-desc">
+                50%: ${runway50Hr !== null ? runway50Hr.toFixed(1) + " hr (" + runway50Eta + ")" : "-"}<br>
+                30%: ${runway30Hr !== null ? runway30Hr.toFixed(1) + " hr (" + runway30Eta + ")" : "-"}
+              </span>
+            </div>
+          </div>
+
+          ${crossCheckHtml}
+
+          <div style="overflow-x:auto;">
+            <table class="threshold-table" style="margin-bottom:0; font-size:0.8rem;">
+              <thead>
+                <tr>
+                  <th style="width:52px; text-align:center;">次序</th>
+                  <th>補液開始時間</th>
+                  <th>補液結束時間</th>
+                  <th style="text-align:right;">耗時</th>
+                  <th style="text-align:right;">補前液位</th>
+                  <th style="text-align:right;">補後液位</th>
+                  <th style="text-align:right;">單次補液量</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${refillRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      container.style.display = "block";
+    }
+
+    function copyLinTankRefillsTSV() {
+      if (!latestLinTankAnalysis || !latestLinTankAnalysis.refills) return;
+      const header = ["次序", "補液開始時間", "補液結束時間", "耗時(hr)", "補前液位(%)", "補後液位(%)", "單次補液量(%)"].join("\t");
+      const rows = latestLinTankAnalysis.refills.map((r, i) => [
+        i + 1,
+        r.startTime,
+        r.endTime,
+        r.durationHours.toFixed(2),
+        r.prePct.toFixed(2),
+        r.postPct.toFixed(2),
+        r.deltaPct.toFixed(2)
+      ].join("\t"));
+      const tsv = [header, ...rows].join("\n");
+      navigator.clipboard.writeText(tsv).then(() => {
+        alert("已複製補液紀錄（TSV 格式），可直接貼入 Excel！");
+      }).catch(() => {
+        alert("複製失敗，請確認瀏覽器剪貼簿權限。");
       });
     }
 
@@ -6272,6 +6728,55 @@ License: MIT
               level: "info",
               title: `[分子篩老化一級注意] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preAdvMin.toFixed(0)} 分鐘）`,
               detail: `物理機制：早期粉化或吸附前緣推進（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：調慢均壓閥開啟速度消除負壓衝擊，檢查除油過濾器壓差與 K01 排水。`
+            });
+          }
+        }
+      }
+
+      if (typeof analyzeLinTankDataset === "function") {
+        const tankDiag = analyzeLinTankDataset(startIdx, endIdx);
+        if (tankDiag) {
+          const {
+            pctMeta, barMeta, latestPct, latestTime, refills,
+            avgConsumePerHr, avgConsumePerDay, recentConsumePerHr, recentConsumePerDay,
+            runway50Hr, runway40Hr, runway30Hr, crossCheck, eventSnapshotCount
+          } = tankDiag;
+          const refPerHr = recentConsumePerHr !== null ? recentConsumePerHr : avgConsumePerHr;
+          const refPerDay = recentConsumePerDay !== null ? recentConsumePerDay : avgConsumePerDay;
+
+          if (refPerHr !== null) {
+            findings.unshift({
+              level: "ok",
+              title: `[儲槽消耗率診斷] ${pctMeta.tag} 平均日消耗 ${refPerDay.toFixed(2)} %/天（${refPerHr.toFixed(3)} %/hr）`,
+              detail: `最新液位 ${latestPct.toFixed(2)}%（${latestTime}），共偵測到 ${refills.length} 次補液事件，平均單次補液量 ${refills.length > 0 ? (refills.reduce((s, r) => s + r.deltaPct, 0) / refills.length).toFixed(2) : "-"}%。區間共記錄 ${eventSnapshotCount} 筆非整點觸發快照。`
+            });
+          }
+
+          if (runway40Hr !== null) {
+            const rwLevel = latestPct <= 40 ? "danger" : (runway40Hr <= 12 ? "warn" : "info");
+            const rwTitle = latestPct <= 40
+              ? `[儲槽低液位警示] ${pctMeta.tag} 目前 ${latestPct.toFixed(2)}% 已低於 40% 安全水位`
+              : `[儲槽補液排程預估] 距離 40% 警戒線剩餘約 ${runway40Hr.toFixed(1)} 小時`;
+            const rwDetail = `距離 50% 約 ${runway50Hr !== null ? runway50Hr.toFixed(1) + " hr" : "-"}，距離 40% 約 ${runway40Hr.toFixed(1)} hr，距離 30% 低限約 ${runway30Hr !== null ? runway30Hr.toFixed(1) + " hr" : "-"}（以近期消耗率 ${refPerHr !== null ? refPerHr.toFixed(3) : "-"} %/hr 推算）。`;
+            findings.unshift({ level: rwLevel, title: rwTitle, detail: rwDetail });
+          }
+
+          const lowPreRefills = refills.filter(r => r.prePct < 45);
+          if (lowPreRefills.length > 0) {
+            const minPre = lowPreRefills.reduce((m, r) => r.prePct < m.prePct ? r : m, lowPreRefills[0]);
+            findings.unshift({
+              level: "warn",
+              title: `[補前低液位紀錄] 共有 ${lowPreRefills.length} 次補液前液位低於 45%`,
+              detail: `最低補前液位發生於 ${minPre.startTime}（降至 ${minPre.prePct.toFixed(2)}% 後開始補液至 ${minPre.postPct.toFixed(2)}%），建議檢視叫車前置時間。`
+            });
+          }
+
+          if (barMeta && crossCheck && crossCheck.count >= 5) {
+            const ccLevel = crossCheck.maxAbsDiff > 3.0 ? "warn" : "ok";
+            findings.push({
+              level: ccLevel,
+              title: `[雙測點一致性檢核] ${pctMeta.tag} vs ${barMeta.tag} R^2 = ${crossCheck.r2.toFixed(4)}`,
+              detail: `共有 ${crossCheck.count} 筆同步有效點，換算平均偏差 ${crossCheck.meanDiff >= 0 ? "+" : ""}${crossCheck.meanDiff.toFixed(2)}%，最大絕對偏差 ${crossCheck.maxAbsDiff.toFixed(2)}%${crossCheck.maxAbsDiff > 3.0 ? "（建議複核差壓液位計零點與密度設定）" : "（感測器線性一致性良好）"}。`
             });
           }
         }
