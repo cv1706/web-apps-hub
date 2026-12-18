@@ -3038,11 +3038,13 @@ License: MIT
       chartInstances.forEach(inst => inst.dispose());
       chartInstances = [];
 
-      // Categorize parameters
+      // Categorize parameters (mutually exclusive by priority order)
       const groups = [];
+      const assignedKeys = new Set();
       CATEGORY_RULES.forEach(cat => {
-        const matched = parameterMetadata.filter(meta => cat.match(meta));
+        const matched = parameterMetadata.filter(meta => !assignedKeys.has(meta.key) && cat.match(meta));
         if (matched.length > 0) {
+          matched.forEach(m => assignedKeys.add(m.key));
           groups.push({
             ...cat,
             items: matched
@@ -3051,8 +3053,7 @@ License: MIT
       });
 
       // Handle unclassified items
-      const classifiedKeys = new Set(groups.flatMap(g => g.items.map(i => i.key)));
-      const unclassified = parameterMetadata.filter(meta => !classifiedKeys.has(meta.key));
+      const unclassified = parameterMetadata.filter(meta => !assignedKeys.has(meta.key));
       if (unclassified.length > 0) {
         groups.push({
           id: "OTHERS",
@@ -3149,10 +3150,10 @@ License: MIT
 
           // MarkLine for thresholds
           const markLineData = [];
-          if (rule.hh) markLineData.push({ yAxis: Number(rule.hh), lineStyle: { color: "#ef4444", type: "dashed" }, label: { formatter: `${meta.tag} HH: ${rule.hh}` } });
-          if (rule.h) markLineData.push({ yAxis: Number(rule.h), lineStyle: { color: "#f59e0b", type: "dotted" }, label: { formatter: `${meta.tag} H: ${rule.h}` } });
-          if (rule.l) markLineData.push({ yAxis: Number(rule.l), lineStyle: { color: "#38bdf8", type: "dotted" }, label: { formatter: `${meta.tag} L: ${rule.l}` } });
-          if (rule.ll) markLineData.push({ yAxis: Number(rule.ll), lineStyle: { color: "#6366f1", type: "dashed" }, label: { formatter: `${meta.tag} LL: ${rule.ll}` } });
+          if (rule.hh) markLineData.push({ yAxis: Number(rule.hh), lineStyle: { color: "#ef4444", type: "dashed" }, label: { position: "insideEndTop", formatter: `${meta.tag} HH: ${rule.hh}` } });
+          if (rule.h) markLineData.push({ yAxis: Number(rule.h), lineStyle: { color: "#f59e0b", type: "dotted" }, label: { position: "insideEndTop", formatter: `${meta.tag} H: ${rule.h}` } });
+          if (rule.l) markLineData.push({ yAxis: Number(rule.l), lineStyle: { color: "#38bdf8", type: "dotted" }, label: { position: "insideEndBottom", formatter: `${meta.tag} L: ${rule.l}` } });
+          if (rule.ll) markLineData.push({ yAxis: Number(rule.ll), lineStyle: { color: "#6366f1", type: "dashed" }, label: { position: "insideEndBottom", formatter: `${meta.tag} LL: ${rule.ll}` } });
 
           const seriesName = meta.zhName && meta.zhName !== meta.tag ? `${meta.tag} ${meta.zhName} (${meta.unit})` : `${meta.tag} (${meta.unit})`;
           seriesList.push({
