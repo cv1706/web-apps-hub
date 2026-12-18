@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.3.2 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.3.3 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.2</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.3</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1672,7 +1672,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.2</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.3</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -3662,6 +3662,7 @@ License: MIT
               seriesList.push({
                 name: normRes.name,
                 normKind: dpKind,
+                parentTag: meta.tag,
                 tag: dpKind === "pre" ? "ΔPnorm(PT190-PT144)" : "ΔPnorm(PT144-PT146)",
                 yAxisIndex: 0,
                 baseMarkLineData: normMarkLines,
@@ -3793,6 +3794,10 @@ License: MIT
               chip.classList.remove('disabled');
             }
           });
+          // ΔPnorm 跟隨母測點：母測點關閉時正規化曲線一併隱藏，開啟時一併顯示
+          if (params.name && params.selected && typeof syncDpNormVisibility_ === "function") {
+            syncDpNormVisibility_(myChart, params.name, params.selected[params.name] !== false);
+          }
           if (isSyncVisibleChartsActive) {
             updateFilterChipCounts();
             renderAlertList();
@@ -4661,6 +4666,21 @@ License: MIT
       document.querySelectorAll(".chart-panel").forEach(p => p.classList.remove("chart-panel-highlight"));
     }
 
+    // ΔPnorm 曲線跟隨母測點顯示：冷箱壓降關閉→冷箱 ΔPnorm 隱藏；
+    // 前處理壓降關閉→前處理 ΔPnorm 隱藏；母測點開啟時一併顯示。
+    function syncDpNormVisibility_(chart, parentSeriesName, isVisible) {
+      if (!chart || !chart.baseSeriesConfig) return;
+      const parent = chart.baseSeriesConfig.find(s => s.name === parentSeriesName && !s.normKind);
+      if (!parent) return;
+      const opt = chart.getOption();
+      const selectedMap = (opt && opt.legend && opt.legend[0] && opt.legend[0].selected) || {};
+      chart.baseSeriesConfig.forEach(s => {
+        if (s.normKind && s.parentTag === parent.tag && (selectedMap[s.name] !== false) !== !!isVisible) {
+          chart.dispatchAction({ type: isVisible ? 'legendSelect' : 'legendUnSelect', name: s.name });
+        }
+      });
+    }
+
     // Toggle single parameter series on/off
     function toggleSingleSeries(groupIdx, seriesName, chipEl) {
       const chart = chartInstances[groupIdx];
@@ -4674,6 +4694,7 @@ License: MIT
       const selectedMap = (opt && opt.legend && opt.legend[0] && opt.legend[0].selected) || {};
       const isDisabled = selectedMap[seriesName] === false;
       chipEl.classList.toggle('disabled', isDisabled);
+      syncDpNormVisibility_(chart, seriesName, !isDisabled);
       if (isSyncVisibleChartsActive) {
         updateFilterChipCounts();
         renderAlertList();
@@ -4911,6 +4932,9 @@ License: MIT
                   }
                 ])
               };
+            } else if (s.parentTag && s.parentTag === alert.tag) {
+              // 事件定位時母測點的 ΔPnorm 一併顯示
+              chart.dispatchAction({ type: 'legendSelect', name: s.name });
             } else if (!hasTargetTag && sIdx === 0) {
               chart.dispatchAction({ type: 'legendSelect', name: s.name });
               // Auxiliary sync dashed vertical line on other charts
