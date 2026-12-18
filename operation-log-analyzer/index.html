@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.3.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.3.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1672,7 +1672,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -3777,6 +3777,7 @@ License: MIT
 
         myChart.setOption(option);
         myChart.baseSeriesConfig = seriesList;
+        myChart.dispIdx = dispIdxMain;
         chartInstances.push(myChart);
 
         // Listen to chart legend clicks to synchronize chip visual status
@@ -4760,6 +4761,16 @@ License: MIT
 
       const startPercent = (startIdx / total) * 100;
       const endPercent = (endIdx / total) * 100;
+      // 圖表顯示經降採樣（displaySampleIndices_ 上限4000點），類別軸索引是顯示位置而非原始列號，
+      // 必須把原始 index 映射到顯示位置，否則 startValue/markLine 超出軸長被夾掉、聚焦失效
+      const toDispPos = (chart, rawIdx) => {
+        const d = chart.dispIdx;
+        if (!d || !d.length) return rawIdx;
+        let lo = 0, hi = d.length - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (d[mid] < rawIdx) lo = mid + 1; else hi = mid; }
+        if (lo > 0 && Math.abs(d[lo-1] - rawIdx) < Math.abs(d[lo] - rawIdx)) lo--;
+        return lo;
+      };
 
       // 2. Highlight clicked alert card in drawer
       document.querySelectorAll(".alert-item").forEach(el => el.classList.remove("active-alert-focus"));
@@ -4780,17 +4791,24 @@ License: MIT
       });
       chartInstances.forEach(chart => { try { chart.resize(); } catch(e){} });
       chartInstances.forEach(chart => {
-        // Apply dataZoom action
+        const dStart = toDispPos(chart, startIdx);
+        const dEnd = Math.max(dStart + 1, toDispPos(chart, endIdx));
+        const dIndex = toDispPos(chart, index);
+        const dLen = (chart.dispIdx && chart.dispIdx.length) || total;
+        const dStartPct = (dStart / Math.max(1, dLen - 1)) * 100;
+        const dEndPct = (dEnd / Math.max(1, dLen - 1)) * 100;
+        chart._focusDisp = { dStart, dEnd, dIndex, dStartPct, dEndPct };
         chart.dispatchAction({
           type: "dataZoom",
-          startValue: startIdx,
-          endValue: endIdx,
-          start: startPercent,
-          end: endPercent
+          startValue: dStart,
+          endValue: dEnd,
+          start: dStartPct,
+          end: dEndPct
         });
         chart.dispatchAction({
           type: "showTip",
-          dataIndex: index
+          seriesIndex: 0,
+          dataIndex: dIndex
         });
 
         // Add visual markLine and markPoint, and bind dataZoom model
@@ -4811,7 +4829,7 @@ License: MIT
 
               // Primary Anomaly MarkLine (Vertical Solid Line with Anomaly Label)
               mlData.push({
-                xAxis: index,
+                xAxis: chart._focusDisp.dIndex,
                 lineStyle: {
                   color: alert.level === 'danger' ? '#ef4444' : '#f59e0b',
                   width: 2,
@@ -4838,7 +4856,7 @@ License: MIT
                 data: (s.baseMarkPointData || []).concat([
                   {
                     name: `${alert.tag} 異常`,
-                    coord: [index, alert.val],
+                    coord: [chart._focusDisp.dIndex, alert.val],
                     value: `${alert.tag}\n${typeof alert.val === 'number' ? alert.val.toFixed(2) : alert.val}`,
                     itemStyle: {
                       color: alert.level === 'danger' ? '#ef4444' : '#f59e0b',
@@ -4857,7 +4875,7 @@ License: MIT
               chart.dispatchAction({ type: 'legendSelect', name: s.name });
               // Auxiliary sync dashed vertical line on other charts
               mlData.push({
-                xAxis: index,
+                xAxis: chart._focusDisp.dIndex,
                 lineStyle: {
                   color: 'rgba(239, 68, 68, 0.9)',
                   width: 1.5,
@@ -4886,15 +4904,15 @@ License: MIT
           // Set both updated series AND dataZoom model atomically
           chart.setOption({
             dataZoom: [
-              { startValue: startIdx, endValue: endIdx, start: startPercent, end: endPercent },
-              { startValue: startIdx, endValue: endIdx, start: startPercent, end: endPercent }
+              { startValue: chart._focusDisp.dStart, endValue: chart._focusDisp.dEnd, start: chart._focusDisp.dStartPct, end: chart._focusDisp.dEndPct },
+              { startValue: chart._focusDisp.dStart, endValue: chart._focusDisp.dEnd, start: chart._focusDisp.dStartPct, end: chart._focusDisp.dEndPct }
             ],
             series: updatedSeries
           });
         }
       });
 
-      requestAnimationFrame(() => chartInstances.forEach(c => { try { c.resize(); } catch(e){} }));
+      requestAnimationFrame(() => chartInstances.forEach(c => { try { c.resize(); if (c._focusDisp) c.dispatchAction({ type: "dataZoom", startValue: c._focusDisp.dStart, endValue: c._focusDisp.dEnd, start: c._focusDisp.dStartPct, end: c._focusDisp.dEndPct }); } catch(e){} }));
       // 4. Auto-wakeup & Auto-expand target panel if collapsed or hidden
       let targetPanel = null;
       let targetGroupIdx = -1;
