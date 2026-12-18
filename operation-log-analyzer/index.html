@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.2.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.3.0 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.2.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1120,6 +1120,9 @@ License: MIT
     <div class="upload-zone-title">拖放任何機型的運轉紀錄 CSV 或 ZIP 壓縮檔至此，或點擊選取（支援多檔合併）</div>
     <div class="upload-zone-desc">自動支援 UTF-8 / Big5(CP950) 編碼、分號 (;) 與逗號 (,) 分隔符號、3 列式記錄器標頭與多檔時間軸串接 • 廠區本地解析免上傳</div>
   </div>
+
+  <!-- Device Tabs (auto-detected by header prefix) -->
+  <div id="deviceTabs" style="display:none; gap:8px; flex-wrap:wrap; margin:12px 0;"></div>
 
   <!-- Summary Metadata Grid -->
   <section class="stats-grid" id="statsGrid">
@@ -1556,10 +1559,11 @@ License: MIT
 
         <!-- KPI / Summary Strip for Chart Tabs -->
         <div id="priorityTargetsBar" style="display: none; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155; border-radius: 6px; padding: 7px 12px; margin-bottom: 10px; font-size: 0.78rem;"></div>
-        <div id="analyticsMetricStrip" style="display: none; flex-wrap: wrap; gap: 14px; align-items: center; background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;"></div>
+        <div id="analyticsMetricStrip" style="position: relative; z-index: 1; display: none; flex-wrap: wrap; gap: 14px; align-items: center; background: #1e293b; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;"></div>
 
         <!-- ECharts Canvas -->
-        <div id="analyticsChartBox" style="width: 100%; height: 430px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(15, 23, 42, 0.45);"></div>
+        <div id="analyticsChartBox" style="position: relative; z-index: 0; clear: both; width: 100%; height: 430px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(15, 23, 42, 0.45);"></div>
+        <div id="anaSegChips" style="display:none; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
 
         <!-- AI Diagnostics Panel (Tab 5) -->
         <div id="analyticsAIPanel" style="display: none;">
@@ -1586,7 +1590,7 @@ License: MIT
                     <option value="FULL">斜率視窗：目前完整區間</option>
                   </select>
                   <span id="aiOfflineBadge" style="font-size: 0.72rem; color: #94a3b8; font-weight: 400;"></span>
-                  <button type="button" onclick="openThresholdModal()" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">📋 分級預警標準表</button>
+                  <button type="button" onclick="openT5ThresholdModal()" style="background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#7dd3fc;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">📋 分級預警標準表</button>
                   <button type="button" onclick="openOfflineReportFullscreen()" style="background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#6ee7b7;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;">⛶ 全螢幕檢視</button>
                 </div>
               </div>
@@ -1668,7 +1672,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.2.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1873,8 +1877,366 @@ License: MIT
       "TT192_VAL": "環境溫度"
     };
 
+
+    // ===== 機台 Profile 架構 =====
+    // 新機台：加一份 profile 即可；未定義機台走 generic，行為與舊版一致。
+    const DEVICE_PROFILES = {
+      coldbox_molsieve: {
+        id: "coldbox_molsieve", label: "冷箱+分子篩 (TW_HTC_T7 / TW_ATC_T5 / TW_YEASHIN_T5 / APSA_T6)",
+        devicePatterns: [/TW_HTC_T7/, /TW_ATC_T5/, /TW_YEASHIN_T5/, /APSA_T6/],
+        deviceNames: ["TW_HTC_T7", "TW_ATC_T5", "TW_YEASHIN_T5", "APSA_T6"],
+        // 基準進氣量 Q0（Nm3/h）：依機型自動帶入；TW_ATC_T5 沿用現有預設 1360，待確認
+        defaultQ0: 1360,
+        q0ByDevice: { "TW_YEASHIN_T5": 1360, "APSA_T6": 1800, "TW_HTC_T7": 2200, "TW_ATC_T5": 1360 },
+        q0PendingConfirm: ["TW_ATC_T5"],
+        tagDictionary: {
+          "AIT119": { zhName: "產品露點分析", unit: "Deg_C" },
+          "AT116_ppm_A": { zhName: "產品純度", unit: "ppm" },
+          "FV114": { zhName: "廢氣排放控制閥", unit: "%", specMin: 0, specMax: 100 },
+          "LT131": { zhName: "上塔液位", unit: "%" }, "LT136": { zhName: "下塔液位", unit: "%" },
+          "LT_N2_PCT_1": { zhName: "液氮儲槽液位百分比", unit: "%", specMin: 0, specMax: 100 },
+          "LV133": { zhName: "K01液位控制閥", unit: "%" }, "LV136": { zhName: "E02液位控制閥", unit: "%" },
+          "PT118": { zhName: "氮氣產品供應壓力", unit: "mbar" },
+          "PT144": { zhName: "冷箱入口空氣壓力", unit: "mbar" },
+          "PT146": { zhName: "冷箱出口氮氣壓力", unit: "mbar" },
+          "PT190": { zhName: "空壓機出口壓力", unit: "mbar" },
+          "PV117B": { zhName: "氮氣壓力排放控制閥", unit: "%" },
+          "PV190": { zhName: "空氣壓力排放控制", unit: "%" },
+          "Q_AIR_CB": { zhName: "冷箱入口空氣流量", unit: "Nm3/h" },
+          "QN2": { zhName: "氮氣流量", unit: "Nm3/h" },
+          "TC_DESSIC_6": { zhName: "分子篩再生時間(R01)", unit: "min" },
+          "TC_DESSIC_12": { zhName: "分子篩再生時間(R02)", unit: "min" },
+          "TT123": { zhName: "再生氣體溫度", unit: "Deg_C" },
+          "TT134": { zhName: "THC排放溫度", unit: "Deg_C" },
+          "TT142": { zhName: "冷箱入口空氣溫度", unit: "Deg_C" },
+          "TT145": { zhName: "冷箱出口氮氣溫度", unit: "Deg_C" },
+          "TT191": { zhName: "空壓機出口溫度", unit: "Deg_C" },
+          "TT192": { zhName: "環境溫度", unit: "Deg_C" }
+        },
+        derivedTags: [
+          { name: "前處理壓降 (PT190-PT144)", tagA: "PT190", op: "-", tagB: "PT144", unit: "mbar" },
+          { name: "冷箱系統總壓降 (PT144-PT146)", tagA: "PT144", op: "-", tagB: "PT146", unit: "mbar" },
+          { name: "主換熱器端部溫差 (TT142-TT145)", tagA: "TT142", op: "-", tagB: "TT145", unit: "Deg_C" }
+        ],
+        analysisModules: { coldboxIcing: true, molsieveAging: true, linTankConsumption: true, genericAnomaly: true },
+        chartDefaults: { dualYLeftTag: "PT144-PT146", dualYRightTag: "Q_AIR_CB" },
+        // 分級門檻 = 各機台自動基準 × 比例（YEASHIN 基準 401.5/242.8 時還原 436/476/530、271/321/380）
+        baselineRatios: { coldbox: { normalMin: 0.946, advisory: 1.086, warning: 1.186, critical: 1.320 },
+                          molsieve: { normalMin: 0.906, advisory: 1.116, warning: 1.322, critical: 1.566 } },
+        anomalyThresholds: { oscillationFlipRate: 0.65, driftStdMultiple: 2.5, freezeMinRun: 300, freezeRunRatio: 0.15, sustainMin: 15 }
+      },
+      tw_n_lin: {
+        id: "tw_n_lin", label: "液氮儲槽 (TW_N_LIN)",
+        devicePatterns: [/TW_N_LIN/],
+        deviceNames: ["TW_N_LIN"],
+        tagDictionary: {
+          "LT_N2_BAR_1": { zhName: "液氮儲槽液位壓差1", unit: "bar", specMin: 0 },
+          "LT_N2_BAR_2": { zhName: "液氮儲槽液位壓差2", unit: "bar", specMin: 0 },
+          "LT_N2_PCT_1": { zhName: "液氮儲槽液位百分比1", unit: "%", specMin: 0, specMax: 100 },
+          "LT_N2_PCT_2": { zhName: "液氮儲槽液位百分比2", unit: "%", specMin: 0, specMax: 100 }
+        },
+        derivedTags: [],
+        analysisModules: { coldboxIcing: false, molsieveAging: false, linTankConsumption: true, genericAnomaly: true },
+        // 左=PCT、右=BAR；hasData 會跳過空白的 _1 欄，自動落到有數據的 _2
+        chartDefaults: { dualYLeftTag: "LT_N2_PCT", dualYRightTag: "LT_N2_BAR" },
+        anomalyThresholds: { oscillationFlipRate: 0.65, driftStdMultiple: 2.5, freezeMinRun: 300, freezeRunRatio: 0.15, sustainMin: 15 }
+      },
+      pen279: {
+        id: "pen279", label: "雙槽液位 (Pen279)",
+        devicePatterns: [/N2T-P/],
+        deviceNames: ["Pen279"],
+        tagDictionary: {
+          "N2T-P": { zhName: "氮氣儲槽壓力", unit: "Bar", specMin: 0 },
+          "O2T-P": { zhName: "氧氣儲槽壓力", unit: "Bar", specMin: 0 },
+          "N2M-P": { zhName: "氮氣Mixer壓力", unit: "Bar", specMin: 0 },
+          "O2M-P": { zhName: "氧氣Mixer壓力", unit: "Bar", specMin: 0 },
+          "N2T-%": { zhName: "氮氣儲槽液位百分比", unit: "%", specMin: 0, specMax: 100 },
+          "O2T-%": { zhName: "氧氣儲槽液位百分比", unit: "%", specMin: 0, specMax: 100 }
+        },
+        derivedTags: [
+          { name: "N2 儲槽與 Mixer 壓差 (N2T-P - N2M-P)", tagA: "N2T-P", op: "-", tagB: "N2M-P", unit: "Bar" },
+          { name: "O2 儲槽與 Mixer 壓差 (O2T-P - O2M-P)", tagA: "O2T-P", op: "-", tagB: "O2M-P", unit: "Bar" }
+        ],
+        analysisModules: { coldboxIcing: false, molsieveAging: false, linTankConsumption: true, dualTankConsumption: true, genericAnomaly: true },
+        chartDefaults: { dualYLeftTag: "N2T-%", dualYRightTag: "O2T-%" },
+        anomalyThresholds: { oscillationFlipRate: 0.65, driftStdMultiple: 2.5, freezeMinRun: 300, freezeRunRatio: 0.15, sustainMin: 15 }
+      },
+      generic: {
+        id: "generic", label: "通用", devicePatterns: [], deviceNames: [],
+        tagDictionary: {}, derivedTags: null,
+        analysisModules: { coldboxIcing: true, molsieveAging: true, linTankConsumption: true, genericAnomaly: true },
+        chartDefaults: {},
+        baselineRatios: { coldbox: { normalMin: 0.946, advisory: 1.086, warning: 1.186, critical: 1.320 },
+                          molsieve: { normalMin: 0.906, advisory: 1.116, warning: 1.322, critical: 1.566 } },
+        anomalyThresholds: { oscillationFlipRate: 0.65, driftStdMultiple: 2.5, freezeMinRun: 300, freezeRunRatio: 0.15, sustainMin: 15 }
+      }
+    };
+    function getProfileForDevice(deviceName) {
+      const name = String(deviceName || "");
+      for (const p of Object.values(DEVICE_PROFILES)) {
+        if (p.deviceNames.includes(name)) return p;
+        if (p.devicePatterns.some(pat => pat.test(name))) return p;
+      }
+      return DEVICE_PROFILES.generic;
+    }
+    function getActiveProfile() {
+      let prof = getProfileForDevice(activeDevice || detectedModel);
+      if (prof.id === "generic" && typeof parameterMetadata !== "undefined" && parameterMetadata.length) {
+        // activeDevice/detectedModel 未對齊（如單檔上傳、檔名當機台名）時，依測點組成推斷
+        const tags = parameterMetadata.map(m => String(m.tag || "") + " " + String(m.fullName || "")).join(" ");
+        for (const p of Object.values(DEVICE_PROFILES)) {
+          if (p.id === "generic") continue;
+          if (p.devicePatterns.some(pat => pat.test(tags))) return p;
+        }
+        if (/PT144/.test(tags) && /PT146/.test(tags) && /Q_AIR_CB|TC_DESSIC|TC_R0/.test(tags)) return DEVICE_PROFILES.coldbox_molsieve;
+      }
+      return prof;
+    }
+        window.DEVICE_PROFILES = DEVICE_PROFILES; window.getActiveProfile = getActiveProfile;
+    // ===== 冰堵 ΔPnorm 基準進氣量 Q0（依機型）=====
+    // ΔPnorm = ΔP × (Q0/Q_AIR_CB)²；Q0 與分級門檻由各機台紀錄自動基準動態生成（見下方自動基準模組）。
+    let currentNormQ0 = null;
+    let normQ0UserLocked = false;
+    function resolveDeviceQ0_(deviceName) {
+      const name = String(deviceName || "");
+      for (const p of Object.values(DEVICE_PROFILES)) {
+        if (!p.q0ByDevice) continue;
+        for (const [dev, q0] of Object.entries(p.q0ByDevice)) {
+          if (name === dev || name.indexOf(dev) !== -1) return { q0: Number(q0), device: dev, pending: (p.q0PendingConfirm || []).includes(dev) };
+        }
+      }
+      const prof = getProfileForDevice(name);
+      return { q0: Number(prof.defaultQ0) || 1360, device: name || null, pending: false };
+    }
+    function getNormQ0_() {
+      try { if (typeof currentBaseline !== "undefined" && currentBaseline && currentBaseline.q0 > 0) { currentNormQ0 = currentBaseline.q0; return currentNormQ0; } } catch (e) {}
+      if (currentNormQ0 && currentNormQ0 > 0) return currentNormQ0;
+      const r = resolveDeviceQ0_(typeof activeDevice !== "undefined" && activeDevice ? activeDevice : (typeof detectedModel !== "undefined" ? detectedModel : ""));
+      currentNormQ0 = r.q0;
+      return currentNormQ0;
+    }
+    function syncNormQ0ForActiveDevice_() {
+      // 切換/載入機台：由該機台紀錄自動計算基準（手動鎖定者讀 localStorage）
+      currentBaseline = null;
+      const base = (typeof getBaseline_ === "function") ? getBaseline_(true) : null;
+      const r = resolveDeviceQ0_(typeof activeDevice !== "undefined" && activeDevice ? activeDevice : (typeof detectedModel !== "undefined" ? detectedModel : ""));
+      normQ0UserLocked = !!(base && base.locked);
+      currentNormQ0 = base && base.q0 > 0 ? base.q0 : r.q0;
+      const el = document.getElementById("aiNormQ0Input");
+      if (el) { el.value = currentNormQ0; el.dataset.userLocked = ""; }
+      if (typeof renderT5ThresholdTables_ === "function") renderT5ThresholdTables_();
+      return r;
+    }
+    function calcDpNorm_(dp, q, q0) {
+      if (typeof dp !== "number" || typeof q !== "number" || !isFinite(dp) || !isFinite(q) || !(q0 > 0)) return null;
+      if (q < q0 * 0.5) return null; // 低流量時 (Q0/Q)² 放大失真，比照診斷引擎不判讀
+      return dp * Math.pow(q0 / q, 2);
+    }
+    function findRawMetaByTag_(tag) {
+      if (typeof parameterMetadata === "undefined") return null;
+      const norm = s => String(s || "").replace(/_VAL$/i, "").toUpperCase();
+      const cands = parameterMetadata.filter(m => !m.isCalculated && norm(m.tag) === norm(tag));
+      if (!cands.length) return null;
+      return cands.sort((a, b) => (b.validCount || 0) - (a.validCount || 0))[0];
+    }
+    function dpMetaHay_(meta) {
+      const norm = s => String(s || "").replace(/_VAL/gi, "").replace(/\s+/g, "").toUpperCase();
+      return norm(meta.tag) + "|" + norm(meta.key) + "|" + norm(meta.zhName) + "|" + norm(meta.fullName);
+    }
+    function isColdboxDpMeta_(meta) {
+      if (!meta || getActiveProfile().id !== "coldbox_molsieve") return false;
+      return dpMetaHay_(meta).indexOf("PT144-PT146") !== -1;
+    }
+    function isPreDpMeta_(meta) {
+      if (!meta || getActiveProfile().id !== "coldbox_molsieve") return false;
+      return dpMetaHay_(meta).indexOf("PT190-PT144") !== -1;
+    }
+    // 回傳 { data, q0, name } 或 null；startIdx/endIdx 省略 = 全域
+    function computeDpNormSeries_(startIdx, endIdx, q0Opt, kind) {
+      try {
+        if (typeof rawDataset === "undefined" || !rawDataset || !rawDataset.length) return null;
+        const isPre = kind === "pre";
+        const m144 = findRawMetaByTag_("PT144"), m146 = findRawMetaByTag_(isPre ? "PT190" : "PT146"), mQ = findRawMetaByTag_("Q_AIR_CB");
+        if (!m144 || !m146 || !mQ) return null;
+        const q0 = q0Opt && q0Opt > 0 ? Number(q0Opt) : getNormQ0_();
+        const s = startIdx == null ? 0 : startIdx, e = endIdx == null ? rawDataset.length - 1 : endIdx;
+        const data = [];
+        let valid = 0;
+        for (let i = s; i <= e; i++) {
+          const p144 = rawDataset[i][m144.key], p146 = rawDataset[i][m146.key], q = rawDataset[i][mQ.key];
+          const v = (typeof p144 === "number" && typeof p146 === "number") ? calcDpNorm_(isPre ? p146 - p144 : p144 - p146, q, q0) : null;
+          if (v !== null) valid++;
+          data.push(v);
+        }
+        if (!valid) return null;
+        return { data, q0, valid, kind: isPre ? "pre" : "coldbox",
+                 name: isPre ? `ΔPnorm 前處理正規化壓降 (mbar, Q0=${q0.toLocaleString()})`
+                             : `ΔPnorm 冷箱冰堵正規化壓降 (mbar, Q0=${q0.toLocaleString()})` };
+      } catch (err) { return null; }
+    }
+    function onNormQ0Change_(value) {
+      const q0 = Number(value);
+      if (!(q0 > 0)) return;
+      currentNormQ0 = q0;
+      normQ0UserLocked = true;
+      if (typeof setBaselineOverride_ === "function") setBaselineOverride_("q0", q0, true);
+      const el = document.getElementById("aiNormQ0Input");
+      if (el) { el.value = q0; el.dataset.userLocked = "1"; }
+      const sel = document.getElementById("aiNormQ0Preset");
+      if (sel) sel.value = ["1360", "1800", "2200"].includes(String(q0)) ? String(q0) : "";
+      if (typeof renderT5ThresholdTables_ === "function") renderT5ThresholdTables_();
+      // 即時重算：診斷判讀 + 雙Y軸圖 + 分組看板
+      try { if (typeof onAITrendWindowChange === "function") onAITrendWindowChange(); } catch (e) {}
+      try { if (document.getElementById("anaDualLeft1") && typeof renderDualYChart === "function") renderDualYChart(); } catch (e) {}
+      try { if (typeof rawDataset !== "undefined" && rawDataset && typeof renderGroupedCharts === "function") renderGroupedCharts(); } catch (e) {}
+    }
+    window.getNormQ0_ = getNormQ0_; window.resolveDeviceQ0_ = resolveDeviceQ0_;
+    window.calcDpNorm_ = calcDpNorm_; window.computeDpNormSeries_ = computeDpNormSeries_;
+    window.onNormQ0Change_ = onNormQ0Change_; window.syncNormQ0ForActiveDevice_ = syncNormQ0ForActiveDevice_;
+    window.isColdboxDpMeta_ = isColdboxDpMeta_;
+
+    // 動態門檻線 -> ECharts markLine data（僅掛在 ΔPnorm 曲線上；值 = 自動基準 × Profile 比例）
+    function profileThresholdMarkLines_(meta, opts) {
+      try {
+        if (!opts || !opts.norm) return [];
+        const kind = opts.kind === "pre" ? "pre" : "coldbox";
+        if (!meta || (kind === "pre" ? !isPreDpMeta_(meta) : !isColdboxDpMeta_(meta))) return [];
+        const th = getDynamicThresholds_();
+        const t = kind === "pre" ? th.ms : th.cb;
+        const labels = kind === "pre" ? ["分子篩一級", "分子篩二級", "分子篩三級"] : ["冰堵一級", "冰堵二級", "冰堵三級"];
+        const colors = ["#facc15", "#fb923c", "#f87171"];
+        return [t.advisory, t.warning, t.critical].map((v, i) => ({
+          yAxis: v,
+          lineStyle: { color: colors[i], type: "dashed", width: 1.4 },
+          label: { show: true, position: "insideEndTop", color: colors[i], fontSize: 11, fontWeight: 700,
+                   formatter: labels[i] + " " + v + " mbar（ΔPnorm, Q0=" + th.q0.toLocaleString() + "）" }
+        }));
+      } catch (e) { return []; }
+    }
+    window.profileThresholdMarkLines_ = profileThresholdMarkLines_;
+
+    // ===== 自動基準工況（由各機台紀錄計算，手動微調鎖定存 localStorage）=====
+    // 穩定區間：Q_AIR_CB 在中位數 ±15% 且非停機；基準取中位數。
+    // 無足夠數據時 fallback 至 YEASHIN_T5 規格基準（401.5/242.8/3.85），並標示來源。
+    let currentBaseline = null;
+    function median_(arr) {
+      const a = arr.filter(v => typeof v === "number" && isFinite(v)).sort((x, y) => x - y);
+      if (!a.length) return null;
+      const m = Math.floor(a.length / 2);
+      return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    }
+    function baselineDeviceKey_() {
+      const name = String((typeof activeDevice !== "undefined" && activeDevice) || (typeof detectedModel !== "undefined" ? detectedModel : "") || "");
+      const r = resolveDeviceQ0_(name);
+      return (r && r.device) || name || "UNKNOWN";
+    }
+    function computeAutoBaseline_() {
+      try {
+        if (typeof rawDataset === "undefined" || !rawDataset || rawDataset.length < 30) return null;
+        const mQ = findRawMetaByTag_("Q_AIR_CB"), m144 = findRawMetaByTag_("PT144"),
+              m146 = findRawMetaByTag_("PT146"), m190 = findRawMetaByTag_("PT190"),
+              m142 = findRawMetaByTag_("TT142"), m145 = findRawMetaByTag_("TT145");
+        if (!mQ || !m144 || !m146) return null;
+        const qs = rawDataset.map(r => r[mQ.key]).filter(v => typeof v === "number" && v > 0);
+        const qMed = median_(qs);
+        if (!qMed || qMed <= 0) return null;
+        const idx = [];
+        for (let i = 0; i < rawDataset.length; i++) {
+          const q = rawDataset[i][mQ.key];
+          if (typeof q === "number" && q > qMed * 0.5 && Math.abs(q - qMed) <= qMed * 0.15) idx.push(i);
+        }
+        if (idx.length < 30) return null;
+        const q0 = Math.round(median_(idx.map(i => rawDataset[i][mQ.key])));
+        const norm = (i, a, b) => {
+          const va = rawDataset[i][a.key], vb = rawDataset[i][b.key], q = rawDataset[i][mQ.key];
+          return (typeof va === "number" && typeof vb === "number" && q > 0) ? (va - vb) * Math.pow(q0 / q, 2) : null;
+        };
+        const cbBase = median_(idx.map(i => norm(i, m144, m146)));
+        const preBase = m190 ? median_(idx.map(i => norm(i, m190, m144))) : null;
+        const dTBase = (m142 && m145) ? median_(idx.map(i => {
+          const a = rawDataset[i][m142.key], b = rawDataset[i][m145.key];
+          return (typeof a === "number" && typeof b === "number") ? a - b : null;
+        })) : null;
+        const pt144Base = median_(idx.map(i => rawDataset[i][m144.key]));
+        if (!(cbBase > 0)) return null;
+        return { q0, cbBase: Math.round(cbBase * 10) / 10,
+                 preBase: preBase > 0 ? Math.round(preBase * 10) / 10 : 242.8,
+                 dTBase: dTBase !== null ? Math.round(dTBase * 100) / 100 : 3.85,
+                 pt144Base: pt144Base !== null ? Math.round(pt144Base) : null,
+                 stableCount: idx.length, totalCount: rawDataset.length, source: "auto", locked: false };
+      } catch (e) { return null; }
+    }
+    function getBaseline_(force) {
+      if (currentBaseline && !force) return currentBaseline;
+      const key = baselineDeviceKey_();
+      try {
+        const saved = JSON.parse(localStorage.getItem("ola_baseline_" + key) || "null");
+        if (saved && saved.locked && saved.q0 > 0 && saved.cbBase > 0) {
+          currentBaseline = Object.assign({ source: "manual", device: key }, saved);
+          return currentBaseline;
+        }
+      } catch (e) {}
+      const auto = computeAutoBaseline_();
+      if (auto) { auto.device = key; currentBaseline = auto; return currentBaseline; }
+      const r = resolveDeviceQ0_(key);
+      currentBaseline = { q0: r.q0, cbBase: 401.5, preBase: 242.8, dTBase: 3.85, pt144Base: null,
+                          stableCount: 0, source: "fallback", locked: false, device: key, pending: r.pending };
+      return currentBaseline;
+    }
+    function setBaselineOverride_(field, value, silent) {
+      const v = Number(value);
+      if (!(v > 0)) return;
+      const base = Object.assign({}, getBaseline_());
+      base[field] = field === "q0" ? Math.round(v) : v;
+      base.locked = true; base.source = "manual";
+      currentBaseline = base;
+      try { localStorage.setItem("ola_baseline_" + baselineDeviceKey_(), JSON.stringify(base)); } catch (e) {}
+      if (field === "q0") currentNormQ0 = base.q0;
+      if (!silent) {
+        if (typeof renderT5ThresholdTables_ === "function") renderT5ThresholdTables_();
+        try { if (typeof onAITrendWindowChange === "function") onAITrendWindowChange(); } catch (e) {}
+        try { if (document.getElementById("anaDualLeft1") && typeof renderDualYChart === "function") renderDualYChart(); } catch (e) {}
+        try { if (typeof rawDataset !== "undefined" && rawDataset && typeof renderGroupedCharts === "function") renderGroupedCharts(); } catch (e) {}
+      }
+    }
+    function resetBaseline_() {
+      try { localStorage.removeItem("ola_baseline_" + baselineDeviceKey_()); } catch (e) {}
+      currentBaseline = null;
+      const base = getBaseline_(true);
+      currentNormQ0 = base.q0; normQ0UserLocked = false;
+      const el = document.getElementById("aiNormQ0Input");
+      if (el) { el.value = base.q0; el.dataset.userLocked = ""; }
+      if (typeof renderT5ThresholdTables_ === "function") renderT5ThresholdTables_();
+      try { if (typeof onAITrendWindowChange === "function") onAITrendWindowChange(); } catch (e) {}
+      try { if (document.getElementById("anaDualLeft1") && typeof renderDualYChart === "function") renderDualYChart(); } catch (e) {}
+      try { if (typeof rawDataset !== "undefined" && rawDataset && typeof renderGroupedCharts === "function") renderGroupedCharts(); } catch (e) {}
+    }
+    // 動態分級門檻：基準 × Profile 比例；溫差採絕對值分級（規格 5.6/7.6/10.5 °C）
+    function getDynamicThresholds_() {
+      const base = getBaseline_();
+      const prof = getActiveProfile();
+      const ratios = prof.baselineRatios || DEVICE_PROFILES.coldbox_molsieve.baselineRatios;
+      const mk = (baseVal, r) => ({
+        normalMin: Math.round(baseVal * r.normalMin),
+        advisory: Math.round(baseVal * r.advisory),
+        warning: Math.round(baseVal * r.warning),
+        critical: Math.round(baseVal * r.critical),
+        sustainMin: (prof.anomalyThresholds && prof.anomalyThresholds.sustainMin) || 15
+      });
+      return { q0: base.q0, baseline: base,
+               cb: mk(base.cbBase, ratios.coldbox),
+               ms: mk(base.preBase, ratios.molsieve),
+               dT: { advisory: 5.6, warning: 7.6, critical: 10.5 },
+               ait: { normal: -95, advisory: -90, warning: -75, critical: -65 } };
+    }
+    window.computeAutoBaseline_ = computeAutoBaseline_; window.getBaseline_ = getBaseline_;
+    window.setBaselineOverride_ = setBaselineOverride_; window.resetBaseline_ = resetBaseline_;
+    window.getDynamicThresholds_ = getDynamicThresholds_; window.isPreDpMeta_ = isPreDpMeta_;
+
     // Global Application State
     let rawDataset = null;
+    let datasetsByDevice = {}; // { deviceName: { rows, label } }
+    let activeDevice = null;
     let detectedModel = "UNKNOWN";
     let parameterMetadata = []; // { key, tag, zhName, unit, fullName, min, max, mean, std, isCalculated }
     let timeSeriesDates = [];
@@ -2104,14 +2466,25 @@ License: MIT
           return;
         }
 
-        if (csvEntries.length === 1) {
-          parseCSVContent(csvEntries[0].text, csvEntries[0].name);
-        } else {
-          const label = files.length === 1 && /\.zip$/i.test(files[0].name)
-            ? `${files[0].name} (${csvEntries.length} 檔合併)`
-            : `${csvEntries[0].name} 等 ${csvEntries.length} 檔合併`;
-          parseMultipleCSVContents(csvEntries, label);
-        }
+        // 自動分機台：依表頭前綴分組，同機台多檔合併，不同機台分開切換
+        const byDevice = {};
+        csvEntries.forEach(e => {
+          const dev = detectDeviceFromHeader(e.text, e.name);
+          (byDevice[dev] = byDevice[dev] || []).push(e);
+        });
+        let firstDevice = null;
+        Object.keys(byDevice).forEach(dev => {
+          const rows = mergeEntriesToRows(byDevice[dev]);
+          if (!rows.length) return;
+          const prev = datasetsByDevice[dev];
+          const allRows = prev ? sortRowsByTime(prev.rows.concat(rows)) : rows;
+          const label = byDevice[dev].length === 1 ? byDevice[dev][0].name
+            : `${byDevice[dev][0].name} 等 ${byDevice[dev].length} 檔合併`;
+          datasetsByDevice[dev] = { rows: allRows, label: prev ? prev.label + ' + ' + label : label };
+          if (!firstDevice) firstDevice = dev;
+        });
+        if (!firstDevice) { alert("所有選取的檔案皆無有效數據列！"); return; }
+        switchDevice(activeDevice && byDevice[activeDevice] ? activeDevice : firstDevice);
       } catch (err) {
         alert("檔案讀取或解壓縮失敗: " + err.message);
       }
@@ -2242,6 +2615,69 @@ License: MIT
       return stdParsed.data || [];
     }
 
+
+    // 依表頭前綴辨識機台
+    function detectDeviceFromHeader(csvText, fileName) {
+      const head = (csvText || "").slice(0, 3000);
+      for (const p of Object.values(DEVICE_PROFILES)) for (const pat of p.devicePatterns) if (pat.test(head)) return p.deviceNames.find(n => pat.test(n)) || p.deviceNames[0];
+      if (/N2T-P/.test(head) && /O2T-P/.test(head)) return "Pen279";
+      if (/TW_N_LIN/.test(head) || /TW_N_LIN/i.test(fileName || "")) return "TW_N_LIN";
+      if (/LT_N2_(BAR|PCT)/.test(head)) return "TW_N_LIN";
+      const m = head.match(/([A-Za-z][A-Za-z0-9_]*)\s+-\s+\[?RAW\]?/);
+      if (m) return m[1];
+      if (/pen/i.test(fileName || "")) return "Pen279";
+      const base = (fileName || "").replace(/\.[^/.]+$/, "").trim();
+      return base || "其他";
+    }
+    window.detectDeviceFromHeader = detectDeviceFromHeader;
+
+    function sortRowsByTime(rows) {
+      if (!rows.length) return rows;
+      const headers = Object.keys(rows[0]);
+      const timeKey = headers.find(h => /date|time|時間/i.test(h)) || headers[0];
+      return rows.slice().sort((a, b) =>
+        String(a[timeKey] || "").localeCompare(String(b[timeKey] || "")));
+    }
+
+    // 多檔解析合併（同機台）：依首列時間排序後串接
+    function mergeEntriesToRows(entries) {
+      const chunks = [];
+      for (const entry of entries) {
+        const rows = parseSingleCSVText(entry.text);
+        if (!rows || !rows.length) continue;
+        const headers = Object.keys(rows[0]);
+        const timeKey = headers.find(h => /date|time|時間/i.test(h)) || headers[0];
+        const ms = new Date(String(rows[0][timeKey] || "").replace(" ", "T")).getTime();
+        chunks.push({ name: entry.name, rows, sortMs: isNaN(ms) ? Number.MAX_SAFE_INTEGER : ms });
+      }
+      chunks.sort((a, b) => a.sortMs - b.sortMs || a.name.localeCompare(b.name));
+      const merged = [];
+      chunks.forEach(c => merged.push(...c.rows));
+      return merged;
+    }
+
+    function renderDeviceTabs() {
+      const box = document.getElementById("deviceTabs");
+      if (!box) return;
+      const devs = Object.keys(datasetsByDevice);
+      if (devs.length < 2) { box.style.display = "none"; box.innerHTML = ""; return; }
+      box.style.display = "flex";
+      box.innerHTML = devs.map(dev => {
+        const active = dev === activeDevice;
+        const n = datasetsByDevice[dev].rows.length.toLocaleString();
+        return `<button type="button" onclick="switchDevice('${dev.replace(/'/g, "\\'")}')" style="padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700;border:1px solid ${active ? '#38bdf8' : 'rgba(148,163,184,.4)'};background:${active ? '#0284c7' : 'transparent'};color:${active ? '#fff' : '#cbd5e1'};">${dev}（${n} 筆）</button>`;
+      }).join("");
+    }
+
+    function switchDevice(dev) {
+      const ds = datasetsByDevice[dev];
+      if (!ds) return;
+      activeDevice = dev;
+      renderDeviceTabs();
+      processParsedData(ds.rows, ds.label, dev);
+    }
+    window.switchDevice = switchDevice;
+
     // Core Single CSV Content Parser
     function parseCSVContent(csvString, fileName) {
       try {
@@ -2321,7 +2757,7 @@ License: MIT
     }
 
     // Process Parsed Dataset
-    function processParsedData(data, fileName) {
+    function processParsedData(data, fileName, deviceName) {
       rawDataset = data;
       const headers = Object.keys(data[0]);
 
@@ -2351,7 +2787,9 @@ License: MIT
 
         // Chinese translation mapping
         const cleanTag = tag.replace(/_VAL$/, "");
-        const zhName = TAG_CHINESE_DICT[tag] || TAG_CHINESE_DICT[cleanTag] || "";
+        const profDict = getProfileForDevice(deviceName || model).tagDictionary;
+        const profEntry = profDict[cleanTag] || profDict[tag];
+        const zhName = (profEntry && profEntry.zhName) || TAG_CHINESE_DICT[tag] || TAG_CHINESE_DICT[cleanTag] || "";
 
         // Calculate basic statistics
         const values = [];
@@ -2366,23 +2804,30 @@ License: MIT
           key: h,
           tag: tag,
           zhName: zhName,
-          unit: unit,
+          unit: (unit && unit !== "-") ? unit : ((profEntry && profEntry.unit) || unit),
           model: model,
           fullName: h,
           min: min,
           max: max,
           mean: mean,
           std: std,
-          isCalculated: false
+          isCalculated: false,
+          specMin: profEntry ? profEntry.specMin : undefined,
+          specMax: profEntry ? profEntry.specMax : undefined,
+          validCount: values.length
         });
       });
 
-      if (detectedModels.size > 0) {
+      if (deviceName) {
+        detectedModel = deviceName;
+      } else if (detectedModels.size > 0) {
         detectedModel = Array.from(detectedModels)[0];
       } else {
         detectedModel = fileName.replace(/\.[^/.]+$/, "");
       }
 
+      activeDevice = deviceName || detectedModel;
+      if (typeof syncNormQ0ForActiveDevice_ === "function") syncNormQ0ForActiveDevice_();
       // Load and apply custom formulas for this model
       loadStoredFormulas();
       applyCustomFormulas();
@@ -2394,6 +2839,10 @@ License: MIT
       document.getElementById("valTimeRange").innerText = `${timeSeriesDates[0]} 至 ${timeSeriesDates[timeSeriesDates.length - 1]}`;
       document.getElementById("valRowsCount").innerText = `${data.length.toLocaleString()} 筆時間序列記錄`;
       document.getElementById("valParamsCount").innerText = `${parameterMetadata.length} 個位號與指標`;
+
+      // 換檔案/切換機台後，進階分析控制列須重建，否則 dataset.mode 殘留會沿用上一台的測點下拉
+      const anaCtrl = document.getElementById("analyticsChartControls");
+      if (anaCtrl) { anaCtrl.dataset.mode = ""; anaCtrl.innerHTML = ""; }
 
       // Load Saved Thresholds for this Model if exists
       loadStoredThresholds();
@@ -2449,6 +2898,12 @@ License: MIT
     }
 
     function getAdaptiveDefaultFormulas() {
+      const prof = getActiveProfile();
+      if (prof.derivedTags && prof.derivedTags.length) {
+        const slots = prof.derivedTags.map((d, i) => ({ id: i + 1, enabled: true, name: d.name, tagA: d.tagA, op: d.op, tagB: d.tagB, unit: d.unit }));
+        while (slots.length < 5) slots.push({ id: slots.length + 1, enabled: false, name: "自訂運算槽位 " + (slots.length + 1), tagA: "", op: "-", tagB: "", unit: "" });
+        return slots;
+      }
       const hasPenTags = findColumnKeyByTag("N2T-P") && findColumnKeyByTag("N2M-P");
       if (hasPenTags) {
         return [
@@ -3143,8 +3598,26 @@ License: MIT
           && group.items.some(m => (m.unit || "").trim() === "%")
           && group.items.some(m => (m.unit || "").trim().toLowerCase() === "bar");
 
+        let tankPeakTroughPoints = [];
+        if (group.id === "TANK_LEVEL" && typeof analyzeLinTankDataset === "function") {
+          try {
+            const tankRes = analyzeLinTankDataset();
+            if (tankRes) {
+              const dispIdxPT = displaySampleIndices_(0, rawDataset.length - 1, 4000);
+              const dispTimesPT = dispIdxPT.map(i => timeSeriesDates[i]);
+              const nearestDispTime = (t) => { let lo=0,hi=dispTimesPT.length-1; while(lo<hi){const mid=(lo+hi)>>1; if(dispTimesPT[mid]<t)lo=mid+1; else hi=mid;} return dispTimesPT[lo]; };
+              (tankRes.refills || []).forEach(r => {
+                tankPeakTroughPoints.push({ name: "波谷", coord: [nearestDispTime(r.startTime), r.prePct], value: r.prePct.toFixed(1) + "%", itemStyle: { color: "#f59e0b" } });
+                tankPeakTroughPoints.push({ name: "波峰", coord: [nearestDispTime(r.endTime), r.postPct], value: r.postPct.toFixed(1) + "%", itemStyle: { color: "#34d399" } });
+              });
+            }
+          } catch (e) { tankPeakTroughPoints = []; }
+        }
+
+        const dispIdxMain = displaySampleIndices_(0, rawDataset.length - 1, 4000);
+        const dispTimesMain = dispIdxMain.map(i => timeSeriesDates[i]);
         group.items.forEach(meta => {
-          const seriesData = rawDataset.map(row => row[meta.key]);
+          const seriesData = dispIdxMain.map(i => rawDataset[i][meta.key]);
           const rule = rules[meta.tag] || {};
           const useRightAxis = isDualAxisTank && (meta.unit || "").trim().toLowerCase() === "bar";
 
@@ -3154,6 +3627,7 @@ License: MIT
           if (rule.h) markLineData.push({ yAxis: Number(rule.h), lineStyle: { color: "#f59e0b", type: "dotted" }, label: { position: "insideEndTop", formatter: `${meta.tag} H: ${rule.h}` } });
           if (rule.l) markLineData.push({ yAxis: Number(rule.l), lineStyle: { color: "#38bdf8", type: "dotted" }, label: { position: "insideEndBottom", formatter: `${meta.tag} L: ${rule.l}` } });
           if (rule.ll) markLineData.push({ yAxis: Number(rule.ll), lineStyle: { color: "#6366f1", type: "dashed" }, label: { position: "insideEndBottom", formatter: `${meta.tag} LL: ${rule.ll}` } });
+          // 冰堵門檻線只畫在 ΔPnorm 曲線（見下方），原始壓降不掛線避免誤判
 
           const seriesName = meta.zhName && meta.zhName !== meta.tag ? `${meta.tag} ${meta.zhName} (${meta.unit})` : `${meta.tag} (${meta.unit})`;
           seriesList.push({
@@ -3168,10 +3642,40 @@ License: MIT
             sampling: "lttb", // Downsampling for smooth 10,000+ points rendering
             showSymbol: false,
             markLine: markLineData.length > 0 ? { data: markLineData.slice(), symbol: 'none' } : undefined,
+            baseMarkPointData: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%") ? tankPeakTroughPoints : [],
+            markPoint: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%" && tankPeakTroughPoints.length > 0)
+              ? { symbol: "pin", symbolSize: 42, label: { color: "#fff", fontSize: 9, fontWeight: "bold" }, data: tankPeakTroughPoints }
+              : undefined,
             lineStyle: {
               width: 1.5
             }
           });
+
+          // 冷箱/前處理壓降：同圖疊加 ΔPnorm 正規化曲線 + 動態門檻線
+          const dpKind = (typeof isColdboxDpMeta_ === "function" && isColdboxDpMeta_(meta)) ? "coldbox"
+                       : (typeof isPreDpMeta_ === "function" && isPreDpMeta_(meta)) ? "pre" : null;
+          if (dpKind && typeof computeDpNormSeries_ === "function") {
+            const normRes = computeDpNormSeries_(null, null, null, dpKind);
+            if (normRes) {
+              const normMarkLines = profileThresholdMarkLines_(meta, { norm: true, kind: dpKind });
+              seriesList.push({
+                name: normRes.name,
+                tag: dpKind === "pre" ? "ΔPnorm(PT190-PT144)" : "ΔPnorm(PT144-PT146)",
+                yAxisIndex: 0,
+                baseMarkLineData: normMarkLines,
+                baseMarkPointData: [],
+                type: "line",
+                data: dispIdxMain.map(i => normRes.data[i]),
+                connectNulls: true,
+                smooth: false,
+                sampling: "lttb",
+                showSymbol: false,
+                markLine: normMarkLines.length ? { data: normMarkLines.slice(), symbol: "none" } : undefined,
+                lineStyle: { width: 1.8, color: "#e879f9" },
+                itemStyle: { color: "#e879f9" }
+              });
+            }
+          }
         });
 
         const option = {
@@ -3209,7 +3713,7 @@ License: MIT
           },
           xAxis: {
             type: "category",
-            data: timeSeriesDates,
+            data: dispTimesMain,
             boundaryGap: false,
             axisLine: { lineStyle: { color: "#334155" } },
             axisLabel: { color: "#64748b", fontSize: 10 }
@@ -3341,6 +3845,51 @@ License: MIT
       // Synchronize All Charts across time axis!
       echarts.connect(chartInstances);
 
+
+    // 用量增減快速判斷：以 %/天 與基準比較，±5% 內持平
+    function linTankUsageCompare(cur, base) {
+      if (!base || base <= 0 || cur == null) return { text: "—", color: "#94a3b8", pct: null };
+      const pct = (cur - base) / base * 100;
+      if (Math.abs(pct) <= 5) return { text: "— 持平 " + (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%", color: "#94a3b8", pct };
+      return pct > 0
+        ? { text: "▲ 增加 " + pct.toFixed(1) + "%", color: "#f87171", pct }
+        : { text: "▼ 減少 " + Math.abs(pct).toFixed(1) + "%", color: "#34d399", pct };
+    }
+    window.linTankUsageCompare = linTankUsageCompare;
+    function linTankUsageSummary(segs) {
+      // 注意：本函數與 copyLinTankConsumptionTSV 定義在 renderGroupedCharts 作用域內，
+      // 須比照 linTankUsageCompare 掛到 window，renderLinTankSummaryPanel（全域）與按鈕 onclick 才呼叫得到
+      if (!segs || segs.length < 2) return "";
+      const recent = segs[segs.length - 1];
+      const prev = segs.slice(Math.max(0, segs.length - 4), segs.length - 1);
+      const base = prev.reduce((a, s) => a + s.consumePerDay, 0) / prev.length;
+      const cmp = linTankUsageCompare(recent.consumePerDay, base);
+      const label = cmp.pct === null ? "持平" : (Math.abs(cmp.pct) <= 5 ? "用量持平" : (cmp.pct > 0 ? "用量增加" : "用量減少"));
+      return { html: `<span style="color:${cmp.color}; font-weight:700;">${label} ${cmp.pct >= 0 ? "+" : ""}${cmp.pct.toFixed(1)}%</span>`
+        + `（最近週期 ${recent.consumePerDay.toFixed(2)} %/天 vs 前 ${prev.length} 週期平均 ${base.toFixed(2)} %/天）`,
+        text: label + " " + (cmp.pct >= 0 ? "+" : "") + cmp.pct.toFixed(1) + "%" };
+    }
+
+    function copyLinTankConsumptionTSV() {
+      if (!latestLinTankAnalysis || !latestLinTankAnalysis.consumptionSegments) return;
+      const header = ["次序", "區間類型", "高點時間", "低點時間", "時間差(hr)", "時間差(天)", "高點液位(%)", "低點液位(%)", "單次消耗Δ(%)", "%/hr", "%/天", "R2", "與上週期比較"].join("\t");
+      const rows = latestLinTankAnalysis.consumptionSegments.map((s, i) => [
+        i + 1, s.segType, s.startTime, s.endTime,
+        s.durationHours.toFixed(2), (s.durationHours / 24).toFixed(2),
+        s.startPct.toFixed(2), s.endPct.toFixed(2), s.deltaPct.toFixed(2),
+        s.consumePerHr.toFixed(3), s.consumePerDay.toFixed(2), s.r2.toFixed(3),
+        i === 0 ? "—" : linTankUsageCompare(s.consumePerDay, latestLinTankAnalysis.consumptionSegments[i-1].consumePerDay).text
+      ].join("\t"));
+      navigator.clipboard.writeText([header, ...rows].join("\n")).then(() => {
+        alert("已複製消耗週期明細（TSV 格式），可直接貼入 Excel！");
+      }).catch(() => {
+        alert("複製失敗，請確認瀏覽器剪貼簿權限。");
+      });
+    }
+
+    window.linTankUsageSummary = linTankUsageSummary;
+    window.copyLinTankConsumptionTSV = copyLinTankConsumptionTSV;
+
     // Render Top Global Group Navigation Toolbar
       renderGroupNavToolbar();
 
@@ -3378,19 +3927,38 @@ License: MIT
       const eIdx = endIdx === null ? rawDataset.length - 1 : Math.min(rawDataset.length - 1, endIdx);
       if (eIdx <= sIdx) return null;
 
-      // Identify Tank % and bar tags
-      const pctMeta = parameterMetadata.find(m => !m.isCalculated && /^LT_.*PCT/i.test(m.tag))
-        || parameterMetadata.find(m => !m.isCalculated && (m.tag.startsWith("LT_N2") || m.tag.startsWith("LT_O2") || m.tag.startsWith("N2T-%") || m.tag.startsWith("O2T-%")) && (m.unit || "").trim() === "%");
+      // Identify Tank % and bar tags（跳過整欄空白測點，如 BAR_1/PCT_1 空白、數據在 _2）
+      const countValidInRange = (meta) => {
+        let n = 0;
+        for (let i = sIdx; i <= eIdx; i++) { const v = rawDataset[i][meta.key]; if (typeof v === "number" && !isNaN(v)) n++; }
+        return n;
+      };
+      const pickWithData = (cands) => {
+        let best = null, bestN = 1; // 至少 2 筆有效值
+        cands.forEach(m => { const n = countValidInRange(m); if (n > bestN) { best = m; bestN = n; } });
+        return best;
+      };
+      let pctMeta = pickWithData(parameterMetadata.filter(m => !m.isCalculated && (/LT_.*PCT/i.test(m.tag)
+        || ((m.tag.startsWith("LT_N2") || m.tag.startsWith("LT_O2") || m.tag.startsWith("N2T-%") || m.tag.startsWith("O2T-%")) && (m.unit || "").trim() === "%"))));
+      const pctSuffix = pctMeta ? (pctMeta.tag.match(/_(\d+)$/) || [])[1] : null;
+      const barCands = parameterMetadata.filter(m => !m.isCalculated && (/LT_.*BAR/i.test(m.tag)
+        || ((m.tag.startsWith("LT_N2") || m.tag.startsWith("LT_O2") || m.tag.startsWith("N2T-P") || m.tag.startsWith("O2T-P")) && (m.unit || "").trim().toLowerCase() === "bar")));
+      // BAR 優先與 PCT 同序號配對（PCT_2 配 BAR_2），且須有數據
+      const barMeta = (pctSuffix && pickWithData(barCands.filter(m => m.tag.endsWith("_" + pctSuffix)))) || pickWithData(barCands);
+      // BAR-only 機台（如 UNT91800-2 只有 LT_N2_BAR_1）：以壓差 bar*100 換算液位% 分析
+      let derivedFromBar = false;
+      if (!pctMeta && barMeta) {
+        pctMeta = Object.assign({}, barMeta, { tag: barMeta.tag + "（壓差換算%）", unit: "%" });
+        derivedFromBar = true;
+      }
       if (!pctMeta) return null;
-
-      const barMeta = parameterMetadata.find(m => !m.isCalculated && /^LT_.*BAR/i.test(m.tag))
-        || parameterMetadata.find(m => !m.isCalculated && (m.tag.startsWith("LT_N2") || m.tag.startsWith("LT_O2") || m.tag.startsWith("N2T-P") || m.tag.startsWith("O2T-P")) && (m.unit || "").trim().toLowerCase() === "bar");
 
       const validPts = [];
       let eventSnapshotCount = 0;
 
       for (let i = sIdx; i <= eIdx; i++) {
-        const pct = rawDataset[i][pctMeta.key];
+        const pctRaw = rawDataset[i][pctMeta.key];
+        const pct = derivedFromBar && typeof pctRaw === "number" ? pctRaw * 100 : pctRaw;
         const timeStr = timeSeriesDates[i];
         const ms = parseTimestampMs(timeStr);
         if (typeof pct !== "number" || isNaN(pct) || isNaN(ms)) continue;
@@ -3497,11 +4065,11 @@ License: MIT
       let weightedRateSum = 0;
       let weightHrSum = 0;
 
-      for (const [bStart, bEnd] of segmentBounds) {
+      segmentBounds.forEach(([bStart, bEnd], segIdx) => {
         const pts = validPts.slice(bStart, bEnd + 1);
-        if (pts.length < 2) continue;
+        if (pts.length < 2) return;
         const durHr = (pts[pts.length - 1].ms - pts[0].ms) / 3600000;
-        if (durHr < 1.0) continue;
+        if (durHr < 1.0) return;
 
         const t0 = pts[0].ms;
         let sumX = 0, sumY = 0, sumXX = 0, sumXY = 0, sumYY = 0;
@@ -3512,7 +4080,7 @@ License: MIT
           sumX += x; sumY += y; sumXX += x * x; sumXY += x * y; sumYY += y * y;
         }
         const denom = n * sumXX - sumX * sumX;
-        if (denom <= 0) continue;
+        if (denom <= 0) return;
         const slopePerHr = (n * sumXY - sumX * sumY) / denom;
         const consumePerHr = -slopePerHr;
         const ssTot = sumYY - (sumY * sumY) / n;
@@ -3520,9 +4088,20 @@ License: MIT
         const r2 = ssTot > 0 ? Math.max(0, Math.min(1, 1 - ssRes / ssTot)) : 1;
 
         if (consumePerHr > 0) {
+          const segType = (segIdx === segmentBounds.length - 1 && bEnd >= validPts.length - 1)
+            ? "進行中（截至最新紀錄）"
+            : (bStart === 0 ? "初始未完整段" : "完整消耗週期");
           consumptionSegments.push({
+            segType,
+            startIdx: pts[0].idx,
+            endIdx: pts[pts.length - 1].idx,
             startTime: pts[0].time,
             endTime: pts[pts.length - 1].time,
+            startPct: pts[0].pct,
+            endPct: pts[pts.length - 1].pct,
+            deltaPct: pts[0].pct - pts[pts.length - 1].pct,
+            startBar: pts[0].bar,
+            endBar: pts[pts.length - 1].bar,
             durationHours: durHr,
             consumePerHr,
             consumePerDay: consumePerHr * 24,
@@ -3531,7 +4110,7 @@ License: MIT
           weightedRateSum += consumePerHr * durHr;
           weightHrSum += durHr;
         }
-      }
+      });
 
       const avgConsumePerHr = weightHrSum > 0 ? weightedRateSum / weightHrSum : null;
       const avgConsumePerDay = avgConsumePerHr !== null ? avgConsumePerHr * 24 : null;
@@ -3556,7 +4135,7 @@ License: MIT
 
       // 4. Dual Sensor Cross-Check (BAR * 100 vs PCT)
       let crossCheck = null;
-      if (barMeta) {
+      if (barMeta && !derivedFromBar) {
         const paired = validPts.filter(p => p.bar !== null);
         if (paired.length >= 2) {
           let sumDiff = 0, maxAbsDiff = 0;
@@ -3586,6 +4165,7 @@ License: MIT
       return {
         pctMeta,
         barMeta,
+        derivedFromBar,
         latestPct,
         latestBar: latestPt.bar,
         latestTime: latestPt.time,
@@ -3607,9 +4187,11 @@ License: MIT
       };
     }
 
+    window.analyzeLinTankDataset = analyzeLinTankDataset;
     function renderLinTankSummaryPanel() {
-      const container = document.getElementById("linTankSummaryPanel");
-      if (!container) return;
+      const containers = document.querySelectorAll("#linTankSummaryPanel");
+      if (!containers.length) return;
+      const container = { set innerHTML(v){containers.forEach(c=>c.innerHTML=v);}, set style(v){}, get style(){return {set display(v){containers.forEach(c=>c.style.display=v);}};} };
 
       const res = analyzeLinTankDataset();
       latestLinTankAnalysis = res;
@@ -3621,7 +4203,7 @@ License: MIT
 
       const {
         pctMeta, barMeta, latestPct, latestBar, latestTime,
-        refills, avgConsumePerHr, avgConsumePerDay, recentConsumePerHr, recentConsumePerDay,
+        refills, consumptionSegments, avgConsumePerHr, avgConsumePerDay, recentConsumePerHr, recentConsumePerDay,
         runway50Hr, runway40Hr, runway30Hr, runway50Eta, runway40Eta, runway30Eta,
         crossCheck, eventSnapshotCount
       } = res;
@@ -3659,6 +4241,32 @@ License: MIT
         });
       }
 
+      let consumeRowsHtml = "";
+      if (!consumptionSegments || consumptionSegments.length === 0) {
+        consumeRowsHtml = `<tr><td colspan="12" style="text-align:center; color:#94a3b8; padding:12px;">區間內未偵測到純消耗區段</td></tr>`;
+      } else {
+        consumptionSegments.forEach((s, idx) => {
+          const cmp = idx === 0 ? { text: "—", color: "#94a3b8" }
+            : linTankUsageCompare(s.consumePerDay, consumptionSegments[idx - 1].consumePerDay);
+          consumeRowsHtml += `
+            <tr>
+              <td style="text-align:center; color:#94a3b8;">#${idx + 1}</td>
+              <td style="font-size:0.78rem;">${s.segType}</td>
+              <td style="font-family:monospace; font-size:0.78rem;">${s.startTime}</td>
+              <td style="font-family:monospace; font-size:0.78rem;">${s.endTime}</td>
+              <td style="text-align:right; font-family:monospace;">${s.durationHours.toFixed(1)} hr / ${(s.durationHours / 24).toFixed(2)} 天</td>
+              <td style="text-align:right; font-family:monospace;">${s.startPct.toFixed(2)}%</td>
+              <td style="text-align:right; font-family:monospace;">${s.endPct.toFixed(2)}%</td>
+              <td style="text-align:right; font-family:monospace; color:#f59e0b; font-weight:700;">-${s.deltaPct.toFixed(2)}%</td>
+              <td style="text-align:right; font-family:monospace;">${s.consumePerHr.toFixed(3)}</td>
+              <td style="text-align:right; font-family:monospace;">${s.consumePerDay.toFixed(2)}</td>
+              <td style="text-align:right; font-family:monospace;">${s.r2.toFixed(3)}</td>
+              <td style="text-align:right; font-family:monospace; color:${cmp.color}; font-weight:700;">${cmp.text}</td>
+            </tr>
+          `;
+        });
+      }
+
       const crossCheckHtml = (barMeta && crossCheck)
         ? `<div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:8px 12px; border-radius:8px; background:rgba(15,23,42,0.55); border:1px solid rgba(51,65,85,0.6); font-size:0.78rem; color:#cbd5e1; margin-bottom:12px;">
             <span><strong style="color:#38bdf8;">雙測點線性檢核</strong> (${pctMeta.tag} vs ${barMeta.tag})：</span>
@@ -3679,6 +4287,7 @@ License: MIT
               </div>
               <div style="display:flex; gap:8px; align-items:center;">
                 <button class="toggle-all-btn" onclick="copyLinTankRefillsTSV()" style="color:#34d399; border-color:rgba(52,211,153,0.4);">複製補液紀錄 (TSV)</button>
+                <button class="toggle-all-btn" onclick="copyLinTankConsumptionTSV()" style="color:#f59e0b; border-color:rgba(245,158,11,0.4);">複製消耗週期 (TSV)</button>
               </div>
             </div>
           </div>
@@ -3728,6 +4337,32 @@ License: MIT
               </thead>
               <tbody>
                 ${refillRowsHtml}
+              </tbody>
+            </table>
+          </div>
+
+          <div style="margin:14px 0 6px; color:#f59e0b; font-weight:700; font-size:0.85rem;">高低點消耗週期明細（Consumption Cycles）</div>
+          ${(() => { const sm = linTankUsageSummary(consumptionSegments); return sm ? `<div style="margin-bottom:6px; font-size:0.82rem; color:#cbd5e1;">📊 客戶用量判斷：${sm.html}</div>` : ""; })()}
+          <div style="overflow-x:auto;">
+            <table class="threshold-table" style="margin-bottom:0; font-size:0.8rem;">
+              <thead>
+                <tr>
+                  <th style="width:52px; text-align:center;">次序</th>
+                  <th>區間類型</th>
+                  <th>高點時間</th>
+                  <th>低點時間</th>
+                  <th style="text-align:right;">時間差</th>
+                  <th style="text-align:right;">高點液位</th>
+                  <th style="text-align:right;">低點液位</th>
+                  <th style="text-align:right;">單次消耗 Δ</th>
+                  <th style="text-align:right;">%/hr</th>
+                  <th style="text-align:right;">%/天</th>
+                  <th style="text-align:right;">R²</th>
+                  <th style="text-align:right;">與上週期比較</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${consumeRowsHtml}
               </tbody>
             </table>
           </div>
@@ -4136,6 +4771,14 @@ License: MIT
       }
 
       // 3. Mark the exact anomaly position on charts & synchronize timeZoom
+      // Expand every group first: collapsed/hidden charts have 0 size and markers/zoom would not render
+      document.querySelectorAll(".chart-panel").forEach((p, gi) => {
+        p.classList.remove("panel-hidden", "collapsed");
+        const chip = document.getElementById(`nav_chip_${gi}`);
+        if (chip) chip.classList.remove("dimmed");
+        if (typeof updateCollapseButton === "function") updateCollapseButton(gi, false);
+      });
+      chartInstances.forEach(chart => { try { chart.resize(); } catch(e){} });
       chartInstances.forEach(chart => {
         // Apply dataZoom action
         chart.dispatchAction({
@@ -4155,7 +4798,7 @@ License: MIT
           const hasTargetTag = chart.baseSeriesConfig.some(s => s.tag === alert.tag);
           const updatedSeries = chart.baseSeriesConfig.map((s, sIdx) => {
             const mlData = s.baseMarkLineData ? s.baseMarkLineData.slice() : [];
-            let mpConfig = { data: [] };
+            let mpConfig = { symbol: 'pin', symbolSize: 42, label: { color: '#fff', fontSize: 9, fontWeight: 'bold' }, data: (s.baseMarkPointData || []).slice() };
 
             if (s.tag === alert.tag) {
               // Ensure this series is visible if user had hidden it
@@ -4168,7 +4811,7 @@ License: MIT
 
               // Primary Anomaly MarkLine (Vertical Solid Line with Anomaly Label)
               mlData.push({
-                xAxis: timeStr,
+                xAxis: index,
                 lineStyle: {
                   color: alert.level === 'danger' ? '#ef4444' : '#f59e0b',
                   width: 2,
@@ -4192,10 +4835,10 @@ License: MIT
                 symbol: 'pin',
                 symbolSize: 48,
                 animation: true,
-                data: [
+                data: (s.baseMarkPointData || []).concat([
                   {
                     name: `${alert.tag} 異常`,
-                    coord: [timeStr, alert.val],
+                    coord: [index, alert.val],
                     value: `${alert.tag}\n${typeof alert.val === 'number' ? alert.val.toFixed(2) : alert.val}`,
                     itemStyle: {
                       color: alert.level === 'danger' ? '#ef4444' : '#f59e0b',
@@ -4208,14 +4851,15 @@ License: MIT
                       fontWeight: 'bold'
                     }
                   }
-                ]
+                ])
               };
             } else if (!hasTargetTag && sIdx === 0) {
+              chart.dispatchAction({ type: 'legendSelect', name: s.name });
               // Auxiliary sync dashed vertical line on other charts
               mlData.push({
-                xAxis: timeStr,
+                xAxis: index,
                 lineStyle: {
-                  color: 'rgba(239, 68, 68, 0.65)',
+                  color: 'rgba(239, 68, 68, 0.9)',
                   width: 1.5,
                   type: 'dashed'
                 },
@@ -4250,6 +4894,7 @@ License: MIT
         }
       });
 
+      requestAnimationFrame(() => chartInstances.forEach(c => { try { c.resize(); } catch(e){} }));
       // 4. Auto-wakeup & Auto-expand target panel if collapsed or hidden
       let targetPanel = null;
       let targetGroupIdx = -1;
@@ -4301,7 +4946,8 @@ License: MIT
         const bg = f.level === "danger" ? "rgba(239,68,68,0.14)" : (f.level === "warn" ? "rgba(245,158,11,0.12)" : "rgba(56,189,248,0.12)");
         const shortT = f.title.length > 26 ? f.title.slice(0, 26) + "…" : f.title;
         const safeT = String(f.title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        return `<button type="button" onclick="pickPriorityTarget_('${safeT}')" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${shortT}</button>`;
+        const safeK = String(f.metaKey || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button type="button" onclick="pickPriorityTarget_('${safeT}','${safeK}')" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${shortT}</button>`;
       }).join("");
       bar.innerHTML = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🎯 優先觀測異常清單（點選分析）：</span>${pills}`;
       bar.style.display = "flex";
@@ -4434,7 +5080,7 @@ License: MIT
           </td>
           <td><span class="badge" style="font-size:0.7rem;">${meta.unit}</span></td>
           <td style="font-family: monospace; font-size: 0.75rem; color: #94a3b8;">
-            ${meta.min.toFixed(2)} ~ ${meta.max.toFixed(2)} (μ: ${meta.mean.toFixed(1)})
+            ${(meta.validCount !== undefined && meta.validCount < 2) ? "（整欄無數據）" : `${meta.min.toFixed(2)} ~ ${meta.max.toFixed(2)} (μ: ${meta.mean.toFixed(1)})`}
           </td>
           <td><input type="number" step="any" id="th_hh_${meta.tag}" value="${rule.hh !== undefined ? rule.hh : ''}"></td>
           <td><input type="number" step="any" id="th_h_${meta.tag}" value="${rule.h !== undefined ? rule.h : ''}"></td>
@@ -4451,6 +5097,7 @@ License: MIT
       if (!confirm("是否依據當前實測數據統計值（平均值 ± 3 倍標準差）自動生成各參數警戒上下限？")) return;
 
       parameterMetadata.forEach(meta => {
+        if (meta.validCount !== undefined && meta.validCount < 2) return; // 空白測點不生成 0 閾值
         const hhInput = document.getElementById(`th_hh_${meta.tag}`);
         const hInput = document.getElementById(`th_h_${meta.tag}`);
         const lInput = document.getElementById(`th_l_${meta.tag}`);
@@ -5541,6 +6188,15 @@ License: MIT
       return out;
     }
 
+    // 顯示降採樣：65k 筆 category 軸會讓 ECharts 渲染卡死/空白，圖表只畫取樣點（分析仍用全量）
+    function displaySampleIndices_(startIdx, endIdx, maxPoints) {
+      const len = endIdx - startIdx + 1;
+      if (len <= maxPoints) { const a=[]; for(let i=startIdx;i<=endIdx;i++)a.push(i); return a; }
+      const step = Math.ceil(len / maxPoints); const a=[];
+      for (let i=startIdx;i<=endIdx;i+=step) a.push(i);
+      if (a[a.length-1] !== endIdx) a.push(endIdx);
+      return a;
+    }
     function getNumericValuesInRange(colKey, startIdx, endIdx) {
       const vals = [];
       for (let i = startIdx; i <= endIdx; i++) {
@@ -5600,7 +6256,9 @@ License: MIT
     }
 
     function getMetaByKey(key) {
-      return parameterMetadata.find(m => m.key === key) || parameterMetadata[0];
+      return parameterMetadata.find(m => m.key === key)
+        || parameterMetadata.find(m => m.validCount === undefined || m.validCount >= 2)
+        || parameterMetadata[0];
     }
 
     function bindChartDragZoom_(chart, box) {
@@ -5708,6 +6366,7 @@ License: MIT
         });
       }
       analyticsChartInstance.clear();
+      if (box.clientWidth > 0 && box.clientHeight > 0) analyticsChartInstance.resize();
       return analyticsChartInstance;
     }
 
@@ -5718,7 +6377,7 @@ License: MIT
 
       const isAI = activeAnalyticsTab === "ai";
       const isGlossary = activeAnalyticsTab === "glossary";
-      const hideChart = isAI || isGlossary;
+      const hideChart = isAI || isGlossary; // AI診斷為獨立頁面，不與趨勢圖同屏
       document.getElementById("analyticsChartControls").style.display = hideChart ? "none" : "flex";
       document.getElementById("analyticsChartBox").style.display = hideChart ? "none" : "block";
       document.getElementById("analyticsAIPanel").style.display = isAI ? "block" : "none";
@@ -5726,21 +6385,18 @@ License: MIT
       if (gPane) gPane.style.display = isGlossary ? "block" : "none";
       document.getElementById("btnExportAnalyticsPNG").style.display = hideChart ? "none" : "inline-flex";
 
-      if (isGlossary) {
+      if (hideChart) {
         document.getElementById("analyticsMetricStrip").style.display = "none";
         const pBar = document.getElementById("priorityTargetsBar");
         if (pBar) pBar.style.display = "none";
-        return;
-      }
-      if (isAI) {
-        document.getElementById("analyticsMetricStrip").style.display = "none";
-        const pBar = document.getElementById("priorityTargetsBar");
-        if (pBar) pBar.style.display = "none";
-        renderOfflineExpertDiagnostics(range.startIdx, range.endIdx);
+        const segChips = document.getElementById("anaSegChips");
+        if (segChips) segChips.style.display = "none";
+        if (isAI) renderOfflineExpertDiagnostics(range.startIdx, range.endIdx);
         return;
       }
       renderPriorityTargetsBar_(range.startIdx, range.endIdx);
 
+      if (activeAnalyticsTab !== "dualY") { const cb = document.getElementById("anaSegChips"); if (cb) cb.style.display = "none"; }
       if (activeAnalyticsTab === "dualY") setupDualYControlsAndRender(range);
       else if (activeAnalyticsTab === "scatter") setupScatterControlsAndRender(range);
       else if (activeAnalyticsTab === "dist") setupDistControlsAndRender(range);
@@ -5753,8 +6409,13 @@ License: MIT
 
     function setupDualYControlsAndRender(range) {
       const ctrl = document.getElementById("analyticsChartControls");
-      const defaultLeft = parameterMetadata[0].key;
-      const defaultRight = (parameterMetadata.find(m => m.unit !== parameterMetadata[0].unit) || parameterMetadata[1] || parameterMetadata[0]).key;
+      const hasData = (m) => m && (m.validCount === undefined || m.validCount >= 2);
+      const firstWithData = parameterMetadata.find(hasData) || parameterMetadata[0];
+      const cd = getActiveProfile().chartDefaults || {};
+      const profLeft = cd.dualYLeftTag ? parameterMetadata.find(m => hasData(m) && (m.tag || "").indexOf(cd.dualYLeftTag) !== -1) : null;
+      const profRight = cd.dualYRightTag ? parameterMetadata.find(m => hasData(m) && (m.tag || "").indexOf(cd.dualYRightTag) !== -1) : null;
+      const defaultLeft = profLeft ? profLeft.key : firstWithData.key;
+      const defaultRight = profRight ? profRight.key : (parameterMetadata.find(m => hasData(m) && m.unit !== firstWithData.unit) || parameterMetadata.find(m => hasData(m) && m !== firstWithData) || firstWithData).key;
 
       if (!ctrl.dataset.mode || ctrl.dataset.mode !== "dualY") {
         ctrl.dataset.mode = "dualY";
@@ -5767,6 +6428,14 @@ License: MIT
       renderDualYChart(range);
     }
 
+    function highlightAnaSegment(midIdx, midPct) {
+      const chart = analyticsChartInstance;
+      if (!chart) return;
+      try {
+        chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: midIdx });
+      } catch (e) {}
+    }
+
     function renderDualYChart(rangeOpt) {
       const range = rangeOpt || getAnalyticsRangeIndices();
       const leftMeta = getMetaByKey(document.getElementById("anaDualLeft1").value);
@@ -5775,7 +6444,9 @@ License: MIT
       const scaleMode = document.getElementById("anaDualScaleMode")?.value || "auto";
       const chart = ensureAnalyticsChart();
 
-      const times = timeSeriesDates.slice(range.startIdx, range.endIdx + 1);
+      const dispIdx = displaySampleIndices_(range.startIdx, range.endIdx, 4000);
+      const dispStep = dispIdx.length > 1 ? (dispIdx[1] - dispIdx[0]) : 1;
+      const times = dispIdx.map(i => timeSeriesDates[i]);
       const leftData = [];
       const rightData = [];
       let gMin = Infinity, gMax = -Infinity;
@@ -5784,8 +6455,6 @@ License: MIT
       for (let i = range.startIdx; i <= range.endIdx; i++) {
         const lv = rawDataset[i][leftMeta.key];
         const rv = rightMeta ? rawDataset[i][rightMeta.key] : null;
-        leftData.push(lv);
-        if (rightMeta) rightData.push(rv);
 
         const lValid = typeof lv === "number" && !isNaN(lv) && isFinite(lv);
         const rValid = rightMeta && typeof rv === "number" && !isNaN(rv) && isFinite(rv);
@@ -5805,6 +6474,7 @@ License: MIT
         }
       }
 
+      dispIdx.forEach(i => { leftData.push(rawDataset[i][leftMeta.key]); if (rightMeta) rightData.push(rawDataset[i][rightMeta.key]); });
       const lUnitNorm = (leftMeta.unit || "").trim().toLowerCase();
       const rUnitNorm = rightMeta ? (rightMeta.unit || "").trim().toLowerCase() : "";
       const isSameUnit = !!(rightMeta && lUnitNorm !== "" && lUnitNorm !== "-" && lUnitNorm === rUnitNorm);
@@ -5821,12 +6491,12 @@ License: MIT
 
       const strip = document.getElementById("analyticsMetricStrip");
       const corr = rightMeta ? computePearsonAndRegression(leftMeta.key, rightMeta.key, range.startIdx, range.endIdx) : null;
-      const validL = leftData.filter(v => typeof v === "number" && !isNaN(v) && isFinite(v));
+      const validL = []; for (let i = range.startIdx; i <= range.endIdx; i++) { const v = rawDataset[i][leftMeta.key]; if (typeof v === "number" && !isNaN(v) && isFinite(v)) validL.push(v); }
       const ln = validL.length;
       const lLatest = ln > 0 ? validL[ln - 1] : null;
       const lFirst = ln > 0 ? validL[0] : null;
-      const lMin = ln > 0 ? Math.min(...validL) : null;
-      const lMax = ln > 0 ? Math.max(...validL) : null;
+      let lMin = null; for (const v of validL) if (lMin === null || v < lMin) lMin = v; // 65k筆 spread 會爆堆疊
+      let lMax = null; for (const v of validL) if (lMax === null || v > lMax) lMax = v;
       const lMean = ln > 0 ? (validL.reduce((a, b) => a + b, 0) / ln) : null;
       const lStd = ln > 1 ? Math.sqrt(validL.reduce((a, b) => a + Math.pow(b - lMean, 2), 0) / (ln - 1)) : 0;
       const lDelta = (lLatest !== null && lFirst !== null) ? (lLatest - lFirst) : 0;
@@ -5866,6 +6536,22 @@ License: MIT
       const corrDesc = ar >= 0.75 ? "高度連動" : (ar >= 0.4 ? "中度相關" : "低度相關(獨立變化)");
       const uStr = leftMeta.unit ? ` ${leftMeta.unit}` : "";
 
+      // LT_N2_* 鋸齒數據：斜率卡改顯示純消耗平均斜率，取代全區間迴歸
+      let slopeLabel = "趨勢斜率 (每筆)";
+      let slopeValue = (lSlope >= 0 ? "+" : "") + lSlope.toFixed(3) + "/筆";
+      let slopeSub = "區間淨變化 Δ = " + (lDelta >= 0 ? "+" : "") + lDelta.toFixed(2).replace(/\.?0+$/, "");
+      let tankDiag = null;
+      if (/LT_N2_|LT_.*(BAR|PCT)|N2T-%|O2T-%/i.test(leftMeta.tag || "") && typeof analyzeLinTankDataset === "function") {
+        try {
+          tankDiag = analyzeLinTankDataset(range.startIdx, range.endIdx);
+          if (tankDiag && tankDiag.avgConsumePerHr !== null) {
+            slopeLabel = "純消耗平均斜率（排除補液）";
+            slopeValue = "-" + tankDiag.avgConsumePerHr.toFixed(3) + " %/hr";
+            slopeSub = "-" + tankDiag.avgConsumePerDay.toFixed(2) + " %/天（" + tankDiag.consumptionSegments.length + " 段消耗週期加權" + (tankDiag.derivedFromBar ? "，壓差換算" : "") + "）";
+          }
+        } catch (e) { /* 維持原斜率顯示 */ }
+      }
+
       strip.style.display = "block";
       strip.innerHTML = `
         <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;width:100%;">
@@ -5885,9 +6571,9 @@ License: MIT
             <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">峰谷全距 P-P = ${lMin !== null ? (lMax - lMin).toFixed(2).replace(/\.?0+$/, "") : "-"}</div>
           </div>
           <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
-            <div style="font-size:11px;color:#94a3b8;font-weight:700;">趨勢斜率 (每筆)</div>
-            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${Math.abs(lDelta) > 2.2 * Math.max(lStd, 1e-6) ? "#fbbf24" : "#f1f5f9"};margin-top:2px;">${(lSlope >= 0 ? "+" : "") + lSlope.toFixed(3)}/筆</div>
-            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">區間淨變化 Δ = ${(lDelta >= 0 ? "+" : "") + lDelta.toFixed(2).replace(/\.?0+$/, "")}</div>
+            <div style="font-size:11px;color:#94a3b8;font-weight:700;">${slopeLabel}</div>
+            <div style="font-family:monospace;font-size:15px;font-weight:800;color:${Math.abs(lDelta) > 2.2 * Math.max(lStd, 1e-6) ? "#fbbf24" : "#f1f5f9"};margin-top:2px;">${slopeValue}</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:1px;">${slopeSub}</div>
           </div>
           <div style="background:rgba(6,11,24,0.72);border:1px solid #263b6a;border-radius:8px;padding:8px 11px;">
             <div style="font-size:11px;color:#94a3b8;font-weight:700;">預計觸及紅線 (TTL)</div>
@@ -5913,9 +6599,55 @@ License: MIT
         splitLine: { lineStyle: { color: "rgba(51,65,85,0.35)" } }
       };
       const yAxes = [yAxisLeft];
+      const segMarkData = [];
+      const segChips = [];
+      if (tankDiag && tankDiag.consumptionSegments) {
+        tankDiag.consumptionSegments.forEach((s, i) => {
+          const prev = i > 0 ? tankDiag.consumptionSegments[i - 1] : null;
+          const cmp = prev && typeof linTankUsageCompare === "function" ? linTankUsageCompare(s.consumePerDay, prev.consumePerDay) : null;
+          const midIdx = Math.min(dispIdx.length - 1, Math.round((Math.round(((s.startIdx != null ? s.startIdx : range.startIdx) + (s.endIdx != null ? s.endIdx : range.endIdx)) / 2) - range.startIdx) / dispStep));
+          const midPctRaw = (s.startPct + s.endPct) / 2;
+          const midPct = /BAR/i.test(leftMeta.tag || "") && (leftMeta.unit || "").toLowerCase() === "bar" ? midPctRaw / 100 : midPctRaw;
+          segMarkData.push({
+            coord: [midIdx, midPct],
+            value: "-" + s.consumePerDay.toFixed(1) + "%/天\nΔ-" + Math.abs(s.deltaPct).toFixed(1) + "%",
+            itemStyle: { color: "rgba(15,23,42,0.88)", borderColor: cmp ? cmp.color : "#38bdf8", borderWidth: 1 }
+          });
+          segChips.push({ i: i + 1, perDay: s.consumePerDay, delta: s.deltaPct, cmp: cmp, midIdx: midIdx, midPct: midPct });
+        });
+      }
+      const chipsBox = document.getElementById("anaSegChips");
+      if (chipsBox) {
+        if (segChips.length && activeAnalyticsTab === "dualY") {
+          chipsBox.style.display = "flex";
+          chipsBox.innerHTML = '<span style="font-size:12px;color:#94a3b8;font-weight:700;align-self:center;">每段平均消耗：</span>' + segChips.map(c =>
+            '<button type="button" onclick="highlightAnaSegment(' + c.midIdx + ',' + c.midPct.toFixed(2) + ')" style="background:rgba(15,23,42,0.85);border:1px solid ' + (c.cmp ? c.cmp.color : "#334155") + ';color:#e2e8f0;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;">段' + c.i + ' -' + c.perDay.toFixed(1) + '%/天 Δ-' + Math.abs(c.delta).toFixed(1) + '%' + (c.cmp ? ' ' + c.cmp.text : '') + '</button>'
+          ).join("");
+        } else { chipsBox.style.display = "none"; chipsBox.innerHTML = ""; }
+      }
       const chartSeries = [
-        { name: `${leftMeta.tag} ${leftMeta.zhName || ""} (${leftMeta.unit})`, type: "line", yAxisIndex: 0, data: leftData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#38bdf8" }, itemStyle: { color: "#38bdf8" } }
+        { name: `${leftMeta.tag} ${leftMeta.zhName || ""} (${leftMeta.unit})`, type: "line", yAxisIndex: 0, data: leftData, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.6, color: "#38bdf8" }, itemStyle: { color: "#38bdf8" },
+          markPoint: segMarkData.length ? { symbol: "roundRect", symbolSize: [92, 34], label: { show: true, color: "#f1f5f9", fontSize: 11, fontWeight: 700, formatter: function(p) { return p.value; } }, data: segMarkData } : undefined }
       ];
+      // 左軸為冷箱/前處理壓降：疊加 ΔPnorm 曲線，動態門檻線畫在正規化空間
+      const dpKindDual = (typeof isColdboxDpMeta_ === "function" && isColdboxDpMeta_(leftMeta)) ? "coldbox"
+                       : (typeof isPreDpMeta_ === "function" && isPreDpMeta_(leftMeta)) ? "pre" : null;
+      if (dpKindDual && typeof computeDpNormSeries_ === "function") {
+        const normRes = computeDpNormSeries_(range.startIdx, range.endIdx, null, dpKindDual);
+        if (normRes) {
+          const normMarkLines = profileThresholdMarkLines_(leftMeta, { norm: true, kind: dpKindDual });
+          chartSeries.push({ name: normRes.name, type: "line", yAxisIndex: 0, data: dispIdx.map(i => normRes.data[i - range.startIdx]), sampling: "lttb", showSymbol: false,
+            lineStyle: { width: 1.8, color: "#e879f9" }, itemStyle: { color: "#e879f9" },
+            markLine: normMarkLines.length ? { symbol: ["none", "none"], silent: true, data: normMarkLines } : undefined });
+          // 左軸範圍涵蓋三級門檻，線不被裁掉（同單位對齊模式不干預）
+          if (!shouldAlignY) {
+            const normValid = normRes.data.filter(v => typeof v === "number" && isFinite(v));
+            const topThresh = Math.max(...normMarkLines.map(m => m.yAxis), 0);
+            const needMax = Math.max(topThresh, normValid.length ? Math.max(...normValid) : 0, lMax !== null ? lMax : 0);
+            if (needMax > 0) yAxisLeft.max = Math.ceil(needMax * 1.05);
+          }
+        }
+      }
       if (rightMeta) {
         yAxes.push({
           type: "value",
@@ -5935,7 +6667,8 @@ License: MIT
         animation: false,
         tooltip: {
           trigger: "axis",
-          axisPointer: { type: "cross" },
+          axisPointer: { type: "cross", snap: true },
+          confine: true,
           formatter: function(params) {
             if (!params || params.length === 0) return "";
             let html = `<div style="font-family:monospace;font-weight:bold;margin-bottom:4px;color:#38bdf8;">${params[0].axisValue}</div>`;
@@ -5961,15 +6694,17 @@ License: MIT
         ],
         series: chartSeries
       }, true);
-      setTimeout(() => {
-        try { chart.dispatchAction({ type: "takeGlobalCursor", key: "dataZoomSelect", dataZoomSelectActive: true }); } catch (e) {}
-      }, 0);
+      requestAnimationFrame(() => { try { chart.resize(); } catch (e) {} });
+      // 不啟用 dataZoomSelect 全域游標：會壓掉 tooltip；框選縮放由自訂 drag overlay 處理
     }
 
     function setupScatterControlsAndRender(range) {
       const ctrl = document.getElementById("analyticsChartControls");
-      const defaultX = parameterMetadata[0].key;
-      const defaultY = (parameterMetadata[1] || parameterMetadata[0]).key;
+      // 預設跳過整欄空白測點（如 LT_N2_BAR_1/PCT_1），比照 dualY 的 hasData
+      const hasDataS = (m) => m && (m.validCount === undefined || m.validCount >= 2);
+      const firstWithDataS = parameterMetadata.find(hasDataS) || parameterMetadata[0];
+      const defaultX = firstWithDataS.key;
+      const defaultY = (parameterMetadata.find(m => hasDataS(m) && m !== firstWithDataS) || firstWithDataS).key;
 
       if (!ctrl.dataset.mode || ctrl.dataset.mode !== "scatter") {
         ctrl.dataset.mode = "scatter";
@@ -6057,7 +6792,7 @@ License: MIT
 
     function setupDistControlsAndRender(range) {
       const ctrl = document.getElementById("analyticsChartControls");
-      const defaultTag = parameterMetadata[0].key;
+      const defaultTag = (parameterMetadata.find(m => m.validCount === undefined || m.validCount >= 2) || parameterMetadata[0]).key;
       if (!ctrl.dataset.mode || ctrl.dataset.mode !== "dist") {
         ctrl.dataset.mode = "dist";
         ctrl.innerHTML = `
@@ -6146,7 +6881,7 @@ License: MIT
 
     function setupRocControlsAndRender(range) {
       const ctrl = document.getElementById("analyticsChartControls");
-      const defaultTag = parameterMetadata[0].key;
+      const defaultTag = (parameterMetadata.find(m => m.validCount === undefined || m.validCount >= 2) || parameterMetadata[0]).key;
       if (!ctrl.dataset.mode || ctrl.dataset.mode !== "roc") {
         ctrl.dataset.mode = "roc";
         ctrl.innerHTML = `
@@ -6251,7 +6986,7 @@ License: MIT
         backgroundColor: "transparent",
         animation: false,
         tooltip: { trigger: "axis", axisPointer: { type: "cross" } },
-        legend: { top: 4, textStyle: { color: "#cbd5e1" } },
+        legend: { top: 4, selectedMode: true, textStyle: { color: "#cbd5e1" }, inactiveColor: "#475569" },
         axisPointer: { link: [{ xAxisIndex: "all" }] },
         grid: [
           { left: "6%", right: "4%", top: "12%", height: "38%" },
@@ -6270,9 +7005,9 @@ License: MIT
           { type: "slider", xAxisIndex: [0, 1], height: 18, bottom: 4 }
         ],
         series: [
-          { name: `${meta.tag} 原始值`, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: rawArr, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.2, color: "rgba(56, 189, 248, 0.55)" }, markLine: rocMarkLines.length > 0 ? { symbol: ["none", "none"], silent: true, data: rocMarkLines } : undefined },
-          { name: `${win} 筆移動平均`, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: maArr, sampling: "lttb", showSymbol: false, lineStyle: { width: 2, color: "#f59e0b" } },
-          { name: "線性迴歸趨勢線", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: trendArr, showSymbol: false, connectNulls: true, lineStyle: { width: 2, type: "dashed", color: "#fb7185" } },
+          { name: `${meta.tag} 原始值`, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: rawArr, sampling: "lttb", showSymbol: false, z: 1, itemStyle: { color: "rgba(56,189,248,0.5)" }, lineStyle: { width: 1, color: "rgba(56, 189, 248, 0.35)" }, markLine: rocMarkLines.length > 0 ? { symbol: ["none", "none"], silent: true, data: rocMarkLines } : undefined },
+          { name: `${win} 筆移動平均`, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: maArr, sampling: "lttb", showSymbol: false, z: 3, itemStyle: { color: "#34d399" }, lineStyle: { width: 3, color: "#34d399", shadowColor: "rgba(52,211,153,0.6)", shadowBlur: 4 } },
+          { name: "線性迴歸趨勢線", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: trendArr, showSymbol: false, connectNulls: true, z: 4, itemStyle: { color: "#f472b6" }, lineStyle: { width: 2.5, type: [8,5], color: "#f472b6" } },
           { name: "相鄰點變化率 (dV)", type: "line", xAxisIndex: 1, yAxisIndex: 1, data: diffArr, sampling: "lttb", showSymbol: false, lineStyle: { width: 1.2, color: "#f43f5e" } }
         ]
       });
@@ -6497,10 +7232,10 @@ License: MIT
         const isCyclicTimerTag = tagUp.indexOf("TC_DESSIC") !== -1;
 
         // Rule 1: Frozen sensor / communication stall
-        if (!isStaticConstTag && !isVentValveClosed && maxRunSame >= Math.max(300, Math.floor(count * 0.15)) && count > 100) {
+        if (!isStaticConstTag && !isVentValveClosed && maxRunSame >= Math.max(getActiveProfile().anomalyThresholds.freezeMinRun, Math.floor(count * getActiveProfile().anomalyThresholds.freezeRunRatio)) && count > 100) {
           findings.push({
             level: "warn",
-            title: `[訊號凍結/停機嫌疑] ${meta.tag} ${meta.zhName || ""}`,
+            metaKey: meta.key, title: `[訊號凍結/停機嫌疑] ${meta.tag} ${meta.zhName || ""}`,
             detail: `最長連續 ${maxRunSame.toLocaleString()} 筆數值完全不變（佔總樣本 ${((maxRunSame / count) * 100).toFixed(1)}%）。建議確認感測器通訊或該時段設備是否停機。`
           });
         }
@@ -6510,20 +7245,20 @@ License: MIT
         const isValvePct = uLow.indexOf("%") !== -1 && (meta.tag || "").toUpperCase().indexOf("LT") === -1;
         const isPressMbar = uLow.indexOf("mbar") !== -1;
         const stdThresh = isValvePct ? 3.0 : (isPressMbar ? 30.0 : Math.max(Math.abs(mean) * 0.05, 2.0));
-        if (flipRate > 0.65 && std > stdThresh) {
+        if (flipRate > getActiveProfile().anomalyThresholds.oscillationFlipRate && std > stdThresh) {
           findings.push({
             level: "warn",
-            title: `[高頻震盪偵測] ${meta.tag} ${meta.zhName || ""}`,
+            metaKey: meta.key, title: `[高頻震盪偵測] ${meta.tag} ${meta.zhName || ""}`,
             detail: `相鄰點方向反轉率達 ${(flipRate * 100).toFixed(1)}%（標準差 ${std.toFixed(3)} ${meta.unit}），可能存在控制閥 Hunting 或管壓脈動。`
           });
         }
 
         // Rule 3: Significant net drift
-        if (!isCyclicTimerTag && std > 0 && Math.abs(delta) > std * 2.5) {
+        if (!isCyclicTimerTag && std > 0 && Math.abs(delta) > std * getActiveProfile().anomalyThresholds.driftStdMultiple) {
           const dir = delta > 0 ? "上升" : "下降";
           findings.push({
             level: "info",
-            title: `[顯著趨勢漂移] ${meta.tag} ${meta.zhName || ""}`,
+            metaKey: meta.key, title: `[顯著趨勢漂移] ${meta.tag} ${meta.zhName || ""}`,
             detail: `區間內淨${dir} ${Math.abs(delta).toFixed(2)} ${meta.unit}（起點 ${firstVal.toFixed(2)} -> 終點 ${lastVal.toFixed(2)}），變化幅度超過 2.5 倍標準差。`
           });
         }
@@ -6555,7 +7290,7 @@ License: MIT
           ttlFindings.push({
             days: p.days,
             level,
-            title: `[預計超標預警] ${meta.tag} ${meta.zhName || ""} 預計 ${formatDurationBrief(p.days)} 後觸及 ${p.label}`,
+            metaKey: meta.key, title: `[預計超標預警] ${meta.tag} ${meta.zhName || ""} 預計 ${formatDurationBrief(p.days)} 後觸及 ${p.label}`,
             detail: `近 ${reg.n} 筆平均每筆${dirText} ${ratePerStep.toFixed(stepDecimals)} ${meta.unit}（每日 ${ratePerDay.toFixed(dayDecimals)} ${meta.unit}/天，R^2 = ${reg.r2.toFixed(2)}）。目前最新值 ${reg.lastVal.toFixed(3)} ${meta.unit} 雖仍在安全區，依目前劣化斜率，預計再過 ${etaText} 將觸及 ${p.label} ${p.limit} ${meta.unit}${secondaryNote}。`
           });
         }
@@ -6592,7 +7327,7 @@ License: MIT
             const reg = computePearsonAndRegression(tKey, mKey, startIdx, endIdx);
             findings.push({
               level: negCount > 0 ? "danger" : "ok",
-              title: `[${label}] ${tTag} - ${mTag}`,
+              metaKey: tKey, title: `[${label}] ${tTag} - ${mTag}`,
               detail: `平均壓差 ${avgDp.toFixed(3)} Bar（最大 ${maxDp.toFixed(3)} Bar），雙點相關係數 r = ${reg.r.toFixed(4)}。${negCount > 0 ? `注意：偵測到 ${negCount} 筆入口壓力高於儲槽壓力的逆差現象！` : "壓力順向傳遞正常。"}`
             });
           }
@@ -6607,10 +7342,13 @@ License: MIT
         });
       }
 
-      // === 標準化壓降與四級預警引擎（自動適配機型基準流量 Q0） ===
-      const q0El = document.getElementById("aiNormQ0Input");
-      let q0 = (q0El && Number(q0El.value) > 0) ? Number(q0El.value) : 0;
-      const findMetaByTagPrefix = (pfx) => parameterMetadata.find(m => !m.isDerived && (m.tag || "").indexOf("-") === -1 && (m.tag || "").toUpperCase().indexOf(pfx.toUpperCase()) !== -1);
+      // === 標準化壓降與四級預警引擎（Q0 依機型自動帶入，手動修改即時重算） ===
+      const dynTh = (typeof getDynamicThresholds_ === "function") ? getDynamicThresholds_() : null;
+      const q0 = dynTh ? dynTh.q0 : ((typeof getNormQ0_ === "function") ? getNormQ0_() : 1360);
+      const cbTh = dynTh ? dynTh.cb : { advisory: 436, warning: 476, critical: 530, sustainMin: 15 };
+      const msTh = dynTh ? dynTh.ms : { normalMin: 220, advisory: 271, warning: 321, critical: 380, sustainMin: 15 };
+      const baseInfo = dynTh ? dynTh.baseline : null;
+      const findMetaByTagPrefix = (pfx) => parameterMetadata.find(m => !m.isCalculated && (m.tag || "").indexOf("-") === -1 && (m.tag || "").toUpperCase().indexOf(pfx.toUpperCase()) !== -1);
       const mPt144 = findMetaByTagPrefix("PT144");
       const mPt146 = findMetaByTagPrefix("PT146");
       const mPt190 = findMetaByTagPrefix("PT190");
@@ -6619,25 +7357,13 @@ License: MIT
       const mTt145 = findMetaByTagPrefix("TT145");
       const mAit119 = findMetaByTagPrefix("AIT119");
 
-      if (mQAir) {
-        const qSamples = [];
-        for (let i = startIdx; i <= endIdx; i++) {
-          const qv = rawDataset[i][mQAir.key];
-          if (typeof qv === "number" && qv > 200) qSamples.push(qv);
-        }
-        if (qSamples.length > 0) {
-          qSamples.sort((a, b) => a - b);
-          const qMed = qSamples[Math.floor(qSamples.length / 2)];
-          if (!q0 || Math.abs(qMed - q0) / qMed > 0.35) {
-            q0 = Math.round(qMed);
-            if (q0El && !q0El.dataset.userLocked) q0El.value = q0;
-          }
-        }
-      }
-      if (!q0) q0 = 1360;
-
-      if (mPt144 && mPt146 && mQAir) {
+      const mColdBoxDp = parameterMetadata.find(m => (m.tag || "").indexOf("PT144-PT146") !== -1) || mPt144;
+      const mPreDp = parameterMetadata.find(m => (m.tag || "").indexOf("PT190-PT144") !== -1) || mPt190;
+      if (getActiveProfile().analysisModules.coldboxIcing && mPt144 && mPt146 && mQAir) {
         let cbNormMax = -Infinity, cbCritMin = 0, cbWarnMin = 0, cbAdvMin = 0, cbLastNorm = null;
+        let cbRunCrit = 0, cbRunWarn = 0, cbRunAdv = 0;
+        let lt131Min = Infinity, lt131Max = -Infinity, at116Max = -Infinity;
+        const mLt131 = findMetaByTagPrefix("LT131"), mAt116 = findMetaByTagPrefix("AT116");
         let dtLast = null, dtMax = -Infinity;
         for (let i = startIdx; i <= endIdx; i++) {
           const p144 = rawDataset[i][mPt144.key];
@@ -6650,9 +7376,12 @@ License: MIT
             const dtMin = (i > startIdx && timeSeriesDates[i] && timeSeriesDates[i - 1])
               ? Math.max(0, (new Date(timeSeriesDates[i]) - new Date(timeSeriesDates[i - 1])) / 60000) : 1;
             const stepMin = isFinite(dtMin) && dtMin > 0 && dtMin < 120 ? dtMin : 1;
-            if (dpNorm > 530) cbCritMin += stepMin;
-            else if (dpNorm >= 476) cbWarnMin += stepMin;
-            else if (dpNorm >= 436) cbAdvMin += stepMin;
+            // 持續時間：連續高於該級門檻才累計，跌回即歸零（規格：持續 >15 分鐘）
+            if (dpNorm > cbTh.critical) { cbRunCrit += stepMin; cbRunWarn += stepMin; cbRunAdv += stepMin; }
+            else if (dpNorm >= cbTh.warning) { cbRunCrit = 0; cbRunWarn += stepMin; cbRunAdv += stepMin; }
+            else if (dpNorm >= cbTh.advisory) { cbRunCrit = 0; cbRunWarn = 0; cbRunAdv += stepMin; }
+            else { cbRunCrit = 0; cbRunWarn = 0; cbRunAdv = 0; }
+            cbCritMin = Math.max(cbCritMin, cbRunCrit); cbWarnMin = Math.max(cbWarnMin, cbRunWarn); cbAdvMin = Math.max(cbAdvMin, cbRunAdv);
           }
           if (mTt142 && mTt145) {
             const t142 = rawDataset[i][mTt142.key], t145 = rawDataset[i][mTt145.key];
@@ -6662,31 +7391,41 @@ License: MIT
               if (dt > dtMax) dtMax = dt;
             }
           }
+          if (mLt131) { const v = rawDataset[i][mLt131.key]; if (typeof v === "number") { if (v < lt131Min) lt131Min = v; if (v > lt131Max) lt131Max = v; } }
+          if (mAt116) { const v = rawDataset[i][mAt116.key]; if (typeof v === "number" && v > at116Max) at116Max = v; }
         }
         if (cbLastNorm !== null) {
-          if (cbCritMin >= 15) {
+          const compNotes = [];
+          if (dtMax > 10.5) compNotes.push(`熱端溫差最高 ${dtMax.toFixed(2)} °C（>10.5 三級）`);
+          else if (dtMax >= 7.6) compNotes.push(`熱端溫差最高 ${dtMax.toFixed(2)} °C（7.6~10.5 二級）`);
+          else if (dtMax >= 5.6) compNotes.push(`熱端溫差最高 ${dtMax.toFixed(2)} °C（5.6~7.6 一級）`);
+          if (lt131Max > -Infinity && lt131Max - lt131Min > 20) compNotes.push(`LT131 液位波動幅度 ${(lt131Max - lt131Min).toFixed(1)}%（劇烈波動）`);
+          if (at116Max > 1) compNotes.push(`AT116 純度最高 ${at116Max.toFixed(2)} ppm（>1 ppm 惡化）`);
+          const compTxt = compNotes.length ? `複合條件：${compNotes.join("；")}。` : "";
+          const baseTxt = baseInfo ? `基準（${baseInfo.source === "auto" ? "紀錄自動計算" : baseInfo.source === "manual" ? "手動鎖定" : "規格 fallback"}）：Q0=${baseInfo.q0.toLocaleString()}、冷箱基準 ${baseInfo.cbBase} mbar。` : "";
+          if (cbCritMin >= cbTh.sustainMin) {
             findings.unshift({
               level: "danger",
-              title: `[冷箱冰堵三級跳機] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbCritMin.toFixed(0)} 分鐘）`,
-              detail: `物理機制：嚴重冰堵或板翅結構超壓風險（> 530 mbar，熱端溫差最新 ${dtLast !== null ? dtLast.toFixed(2) : "-"} °C）。處置：立即啟動有序停機程序，切斷進氣並啟用備援液氮蒸發系統，嚴禁硬推。`
+              metaKey: mColdBoxDp ? mColdBoxDp.key : "", title: `[冷箱冰堵三級跳機] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbCritMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：嚴重冰堵或板翅結構超壓風險（ΔPnorm > ${cbTh.critical} mbar，Q0=${q0.toLocaleString()} Nm³/h，熱端溫差最新 ${dtLast !== null ? dtLast.toFixed(2) : "-"} °C）。處置：立即啟動有序停機程序，切斷進氣並啟用備援液氮蒸發系統，嚴禁硬推。${compTxt}${baseTxt}`
             });
-          } else if (cbWarnMin >= 15) {
+          } else if (cbWarnMin >= cbTh.sustainMin) {
             findings.unshift({
               level: "warn",
-              title: `[冷箱冰堵二級警報] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbWarnMin.toFixed(0)} 分鐘）`,
-              detail: `物理機制：中度通道堵塞（476~530 mbar）。處置：降低空壓機負荷至 1,100~1,200 Nm³/h 並啟用液氮補壓，規劃 7 天內停機執行冷箱加溫吹掃（Derime）。`
+              metaKey: mColdBoxDp ? mColdBoxDp.key : "", title: `[冷箱冰堵二級警報] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbWarnMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：中度通道堵塞（ΔPnorm ${cbTh.warning}~${cbTh.critical} mbar，Q0=${q0.toLocaleString()} Nm³/h）。處置：降低空壓機負荷至約 ${(Math.round(q0 * 0.81 / 10) * 10).toLocaleString()}~${(Math.round(q0 * 0.88 / 10) * 10).toLocaleString()} Nm³/h（Q0 的 81~88%）並啟用液氮補壓，規劃 7 天內停機執行冷箱加溫吹掃（Derime）。${compTxt}${baseTxt}`
             });
-          } else if (cbAdvMin >= 15) {
+          } else if (cbAdvMin >= cbTh.sustainMin) {
             findings.unshift({
               level: "info",
-              title: `[冷箱冰堵一級注意] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbAdvMin.toFixed(0)} 分鐘）`,
-              detail: `物理機制：早期微冰堵／通道偏流（436~475 mbar）。處置：立即核查 AIT119 露點是否上升，並縮短分子篩再生週期（如 75 min 調降至 65 min）。`
+              metaKey: mColdBoxDp ? mColdBoxDp.key : "", title: `[冷箱冰堵一級注意] ΔP_CB,norm 達 ${cbNormMax.toFixed(1)} mbar（持續 ${cbAdvMin.toFixed(0)} 分鐘）`,
+              detail: `物理機制：早期微冰堵／通道偏流（ΔPnorm ${cbTh.advisory}~${cbTh.warning - 1} mbar，Q0=${q0.toLocaleString()} Nm³/h）。處置：立即核查 AIT119 露點是否上升，並縮短分子篩再生週期（如 75 min 調降至 65 min）。${compTxt}${baseTxt}`
             });
           } else {
             findings.push({
               level: "ok",
-              title: `[冷箱冰堵檢核：正常綠燈] ΔP_CB,norm 最新 ${cbLastNorm.toFixed(1)} mbar`,
-              detail: `標準化冷箱壓降於正常區間（380~435 mbar，最高 ${cbNormMax.toFixed(1)} mbar），熱端溫差最新 ${dtLast !== null ? dtLast.toFixed(2) : "-"} °C。`
+              metaKey: mColdBoxDp ? mColdBoxDp.key : "", title: `[冷箱冰堵檢核：正常綠燈] ΔP_CB,norm 最新 ${cbLastNorm.toFixed(1)} mbar`,
+              detail: `標準化冷箱壓降於正常區間（ΔPnorm < ${cbTh.advisory} mbar，Q0=${q0.toLocaleString()} Nm³/h，最高 ${cbNormMax.toFixed(1)} mbar），熱端溫差最新 ${dtLast !== null ? dtLast.toFixed(2) : "-"} °C。`
             });
           }
         }
@@ -6695,6 +7434,7 @@ License: MIT
       if (mPt190 && mPt144 && mQAir) {
         let preNormMax = -Infinity, preLastNorm = null, aitMax = -Infinity;
         let preCritMin = 0, preWarnMin = 0, preAdvMin = 0;
+        let preRunCrit = 0, preRunWarn = 0, preRunAdv = 0;
         for (let i = startIdx; i <= endIdx; i++) {
           const p190 = rawDataset[i][mPt190.key], p144 = rawDataset[i][mPt144.key], q = rawDataset[i][mQAir.key];
           const ait = mAit119 ? rawDataset[i][mAit119.key] : null;
@@ -6706,28 +7446,30 @@ License: MIT
             const dtMin = (i > startIdx && timeSeriesDates[i] && timeSeriesDates[i - 1])
               ? Math.max(0, (new Date(timeSeriesDates[i]) - new Date(timeSeriesDates[i - 1])) / 60000) : 1;
             const stepMin = isFinite(dtMin) && dtMin > 0 && dtMin < 120 ? dtMin : 1;
-            if (dpPre > 380 || (typeof ait === "number" && ait > -65)) preCritMin += stepMin;
-            else if (dpPre >= 321 || (typeof ait === "number" && ait > -75)) preWarnMin += stepMin;
-            else if (dpPre >= 271 || (typeof ait === "number" && ait > -90)) preAdvMin += stepMin;
+            if (dpPre > msTh.critical || (typeof ait === "number" && ait > -65)) { preRunCrit += stepMin; preRunWarn += stepMin; preRunAdv += stepMin; }
+            else if (dpPre >= msTh.warning || (typeof ait === "number" && ait > -75)) { preRunCrit = 0; preRunWarn += stepMin; preRunAdv += stepMin; }
+            else if (dpPre >= msTh.advisory || (typeof ait === "number" && ait > -90)) { preRunCrit = 0; preRunWarn = 0; preRunAdv += stepMin; }
+            else { preRunCrit = 0; preRunWarn = 0; preRunAdv = 0; }
+            preCritMin = Math.max(preCritMin, preRunCrit); preWarnMin = Math.max(preWarnMin, preRunWarn); preAdvMin = Math.max(preAdvMin, preRunAdv);
           }
         }
         if (preLastNorm !== null) {
-          if (preCritMin >= 15) {
+          if (preCritMin >= msTh.sustainMin) {
             findings.unshift({
               level: "danger",
-              title: `[分子篩老化三級緊急] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preCritMin.toFixed(0)} 分鐘）`,
+              metaKey: mPreDp ? mPreDp.key : "", title: `[分子篩老化三級緊急] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preCritMin.toFixed(0)} 分鐘）`,
               detail: `物理機制：分子篩嚴重粉碎或吸附失效（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：立即停機檢修，防止粉塵吹穿濾網灌入冷箱造成永久性堵塞。`
             });
-          } else if (preWarnMin >= 15) {
+          } else if (preWarnMin >= msTh.sustainMin) {
             findings.unshift({
               level: "warn",
-              title: `[分子篩老化二級警報] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preWarnMin.toFixed(0)} 分鐘）`,
+              metaKey: mPreDp ? mPreDp.key : "", title: `[分子篩老化二級警報] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preWarnMin.toFixed(0)} 分鐘）`,
               detail: `物理機制：分子篩明顯老化或單塔偏流（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：立即將再生週期縮短至 50~60 分鐘，安排下次歲修開人孔抽檢更換。`
             });
-          } else if (preAdvMin >= 15) {
+          } else if (preAdvMin >= msTh.sustainMin) {
             findings.unshift({
               level: "info",
-              title: `[分子篩老化一級注意] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preAdvMin.toFixed(0)} 分鐘）`,
+              metaKey: mPreDp ? mPreDp.key : "", title: `[分子篩老化一級注意] ΔP_Pre,norm 最高 ${preNormMax.toFixed(1)} mbar（持續 ${preAdvMin.toFixed(0)} 分鐘）`,
               detail: `物理機制：早期粉化或吸附前緣推進（AIT119 最高 ${aitMax > -Infinity ? aitMax.toFixed(1) : "-"} °C）。處置：調慢均壓閥開啟速度消除負壓衝擊，檢查除油過濾器壓差與 K01 排水。`
             });
           }
@@ -6748,7 +7490,7 @@ License: MIT
           if (refPerHr !== null) {
             findings.unshift({
               level: "ok",
-              title: `[儲槽消耗率診斷] ${pctMeta.tag} 平均日消耗 ${refPerDay.toFixed(2)} %/天（${refPerHr.toFixed(3)} %/hr）`,
+              metaKey: pctMeta.key, title: `[儲槽消耗率診斷] ${pctMeta.tag} 平均日消耗 ${refPerDay.toFixed(2)} %/天（${refPerHr.toFixed(3)} %/hr）`,
               detail: `最新液位 ${latestPct.toFixed(2)}%（${latestTime}），共偵測到 ${refills.length} 次補液事件，平均單次補液量 ${refills.length > 0 ? (refills.reduce((s, r) => s + r.deltaPct, 0) / refills.length).toFixed(2) : "-"}%。區間共記錄 ${eventSnapshotCount} 筆非整點觸發快照。`
             });
           }
@@ -6759,7 +7501,7 @@ License: MIT
               ? `[儲槽低液位警示] ${pctMeta.tag} 目前 ${latestPct.toFixed(2)}% 已低於 40% 安全水位`
               : `[儲槽補液排程預估] 距離 40% 警戒線剩餘約 ${runway40Hr.toFixed(1)} 小時`;
             const rwDetail = `距離 50% 約 ${runway50Hr !== null ? runway50Hr.toFixed(1) + " hr" : "-"}，距離 40% 約 ${runway40Hr.toFixed(1)} hr，距離 30% 低限約 ${runway30Hr !== null ? runway30Hr.toFixed(1) + " hr" : "-"}（以近期消耗率 ${refPerHr !== null ? refPerHr.toFixed(3) : "-"} %/hr 推算）。`;
-            findings.unshift({ level: rwLevel, title: rwTitle, detail: rwDetail });
+            findings.unshift({ level: rwLevel, metaKey: pctMeta.key, title: rwTitle, detail: rwDetail });
           }
 
           const lowPreRefills = refills.filter(r => r.prePct < 45);
@@ -6767,7 +7509,7 @@ License: MIT
             const minPre = lowPreRefills.reduce((m, r) => r.prePct < m.prePct ? r : m, lowPreRefills[0]);
             findings.unshift({
               level: "warn",
-              title: `[補前低液位紀錄] 共有 ${lowPreRefills.length} 次補液前液位低於 45%`,
+              metaKey: pctMeta.key, title: `[補前低液位紀錄] 共有 ${lowPreRefills.length} 次補液前液位低於 45%`,
               detail: `最低補前液位發生於 ${minPre.startTime}（降至 ${minPre.prePct.toFixed(2)}% 後開始補液至 ${minPre.postPct.toFixed(2)}%），建議檢視叫車前置時間。`
             });
           }
@@ -6776,7 +7518,7 @@ License: MIT
             const ccLevel = crossCheck.maxAbsDiff > 3.0 ? "warn" : "ok";
             findings.push({
               level: ccLevel,
-              title: `[雙測點一致性檢核] ${pctMeta.tag} vs ${barMeta.tag} R^2 = ${crossCheck.r2.toFixed(4)}`,
+              metaKey: pctMeta.key, title: `[雙測點一致性檢核] ${pctMeta.tag} vs ${barMeta.tag} R^2 = ${crossCheck.r2.toFixed(4)}`,
               detail: `共有 ${crossCheck.count} 筆同步有效點，換算平均偏差 ${crossCheck.meanDiff >= 0 ? "+" : ""}${crossCheck.meanDiff.toFixed(2)}%，最大絕對偏差 ${crossCheck.maxAbsDiff.toFixed(2)}%${crossCheck.maxAbsDiff > 3.0 ? "（建議複核差壓液位計零點與密度設定）" : "（感測器線性一致性良好）"}。`
             });
           }
@@ -6801,7 +7543,8 @@ License: MIT
         const bg = f.level === "danger" ? "rgba(239,68,68,0.14)" : (f.level === "warn" ? "rgba(245,158,11,0.12)" : "rgba(56,189,248,0.12)");
         const shortT = f.title.length > 26 ? f.title.slice(0, 26) + "…" : f.title;
         const safeT = String(f.title).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        return `<button type="button" onclick="pickPriorityTarget_('${safeT}')" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${shortT}</button>`;
+        const safeK = String(f.metaKey || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button type="button" onclick="pickPriorityTarget_('${safeT}','${safeK}')" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${shortT}</button>`;
       }).join("");
       bar.innerHTML = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🎯 優先觀測異常清單（點選分析）：</span>${pills}`;
       bar.style.display = "flex";
@@ -6906,47 +7649,98 @@ License: MIT
       }
     }
 
-    function openThresholdModal() {
+    // 分級預警標準表（依目前 Q0 動態生成；勿與「設定參數警示閾值」openThresholdModal 同名）
+    function renderT5ThresholdTables_() {
+      const box = document.getElementById("t5ThresholdTables");
+      if (!box) return;
+      const dynTh = (typeof getDynamicThresholds_ === "function") ? getDynamicThresholds_() : null;
+      const q0 = dynTh ? dynTh.q0 : ((typeof getNormQ0_ === "function") ? getNormQ0_() : 1360);
+      const cb = dynTh ? dynTh.cb : { normalMin: 380, advisory: 436, warning: 476, critical: 530, sustainMin: 15 };
+      const ms = dynTh ? dynTh.ms : { normalMin: 220, advisory: 271, warning: 321, critical: 380, sustainMin: 15 };
+      const base = dynTh ? dynTh.baseline : null;
+      const baseSrc = !base ? "" : base.source === "auto" ? `紀錄自動計算（穩定區間 ${base.stableCount.toLocaleString()} 筆中位數）`
+                    : base.source === "manual" ? "手動微調鎖定（localStorage）" : "規格 fallback（數據不足）";
+      const inp = (field, val, step) => `<input type="number" step="${step}" value="${val}" onchange="setBaselineOverride_('${field}', this.value)" style="width:82px;padding:3px 6px;background:#020617;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;font-family:monospace;font-weight:700;">`;
+      const devName = (typeof activeDevice !== "undefined" && activeDevice) || (typeof detectedModel !== "undefined" ? detectedModel : "");
+      const r = (typeof resolveDeviceQ0_ === "function") ? resolveDeviceQ0_(devName) : { pending: false };
+      const rawAt = (normVal, qRatio) => Math.round(normVal * qRatio * qRatio);
+      const qLabel = (ratio) => Math.round(q0 * ratio).toLocaleString();
+      const downLo = (Math.round(q0 * 0.81 / 10) * 10).toLocaleString();
+      const downHi = (Math.round(q0 * 0.88 / 10) * 10).toLocaleString();
+      const th = 'style="padding:8px;border:1px solid #334155;"';
+      const td = th;
+      const row = (color, level, normRange, lo, hi, extra, action) =>
+        `<tr><td ${td} style="padding:8px;border:1px solid #334155;color:${color};font-weight:700;">${level}</td>` +
+        `<td ${td}>${normRange}</td>` +
+        `<td ${td}>${lo === null ? "-" : rawAt(lo, 0.8) + (hi === null ? " 以上" : " ~ " + rawAt(hi, 0.8))}</td>` +
+        `<td ${td}>${lo === null ? "-" : lo + (hi === null ? " 以上" : " ~ " + hi)}</td>` +
+        `<td ${td}>${lo === null ? "-" : rawAt(lo, 1.2) + (hi === null ? " 以上" : " ~ " + rawAt(hi, 1.2))}</td>` +
+        `<td ${td}>${extra}</td><td ${td}>${action}</td></tr>`;
+      const head = (normName, extraName) =>
+        `<tr style="background:#1e293b;color:#f8fafc;"><th ${th}>等級</th><th ${th}>${normName} (mbar)</th>` +
+        `<th ${th}>原始壓降等效<br>Q=${qLabel(0.8)} (0.8Q0)</th><th ${th}>原始壓降等效<br>Q=${qLabel(1)} (Q0)</th>` +
+        `<th ${th}>原始壓降等效<br>Q=${qLabel(1.2)} (1.2Q0)</th><th ${th}>${extraName}</th><th ${th}>處置重點</th></tr>`;
+      box.innerHTML =
+        `<div style="margin-bottom:12px;padding:10px 14px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;line-height:1.7;">` +
+        `<b>目前機台：</b>${devName || "-"}　<b>Q0 = ${q0.toLocaleString()} Nm³/h</b><br>` +
+        (base ? `<b>自動基準工況</b>（${baseSrc}）：冷箱基準 ΔPnorm ${inp("cbBase", base.cbBase, "0.1")} mbar、前處理基準 ${inp("preBase", base.preBase, "0.1")} mbar、熱端溫差基準 ${inp("dTBase", base.dTBase, "0.01")} °C` +
+                `${base.pt144Base ? `、PT144 基準 ${base.pt144Base.toLocaleString()} mbar` : ""} ` +
+                `<button type="button" onclick="resetBaseline_()" style="padding:3px 10px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:5px;cursor:pointer;">↺ 重算自動基準</button><br>` : "") +
+        `<b>標準化公式：</b>ΔPnorm = ΔP_actual × (Q0 / Q_AIR_CB)²。分級門檻 = 基準 × 比例（冷箱 +8.6%/+18.6%/+32.0%，前處理 +11.6%/+32.2%/+56.6%），隨各機台基準動態生成；` +
+        `下表「原始壓降等效門檻」= ΔPnorm 門檻 × (Q/Q0)²。溫差分級採絕對值 5.6/7.6/10.5 °C。Q &lt; 0.5Q0 時不判讀，觸發需連續持續 &gt;${cb.sustainMin} 分鐘。</div>` +
+        `<div style="font-weight:800;color:#38bdf8;margin:8px 0 6px 0;font-size:0.95rem;">一、冷箱冰堵 / 乾冰堵塞（需持續大於 ${cb.sustainMin} 分鐘）</div>` +
+        `<table style="width:100%;border-collapse:collapse;font-size:0.84rem;margin-bottom:16px;">${head("ΔP_CB,norm", "溫差 TT142-TT145")}` +
+        row("#34d399", "正常綠燈", `${cb.normalMin} ~ ${cb.advisory - 1}`, cb.normalMin, cb.advisory - 1, "2.5 ~ 5.5 °C", "例行記錄，無需介入") +
+        row("#fbbf24", "一級注意", `${cb.advisory} ~ ${cb.warning - 1}`, cb.advisory, cb.warning - 1, "5.6 ~ 7.5 °C", "核查 AIT119 露點是否上升、縮短分子篩再生週期（如 75→65 min）") +
+        row("#fb923c", "二級警報", `${cb.warning} ~ ${cb.critical}`, cb.warning, cb.critical, "7.6 ~ 10.5 °C", `降載至 ${downLo}~${downHi} Nm³/h（Q0 的 81~88%）、液氮補壓、7 天內停機冷箱加溫吹掃（Derime，乾燥氮氣加溫至 +20 °C 以上）`) +
+        row("#f87171", "三級跳機", `> ${cb.critical}`, cb.critical, null, "> 10.5 °C", "立即有序停機、隔離冷箱、啟用液氮備援，嚴禁提高空壓機壓力硬推") +
+        `</table>` +
+        `<div style="font-weight:800;color:#a5b4fc;margin:8px 0 6px 0;font-size:0.95rem;">二、前處理分子篩老化與吸附床劣化</div>` +
+        `<table style="width:100%;border-collapse:collapse;font-size:0.84rem;">${head("ΔP_Pre,norm", "露點 AIT119")}` +
+        row("#34d399", "正常綠燈", `${ms.normalMin} ~ ${ms.advisory - 1}`, ms.normalMin, ms.advisory - 1, "< -95.0 °C", "維持現行 75 分鐘再生時序") +
+        row("#fbbf24", "一級注意", `${ms.advisory} ~ ${ms.warning - 1}`, ms.advisory, ms.warning - 1, "-90 ~ -80 °C", "調慢均壓閥開啟速度消除負壓衝擊、檢查除油過濾器壓差與 K01 排水") +
+        row("#fb923c", "二級警報", `${ms.warning} ~ ${ms.critical}`, ms.warning, ms.critical, "持續 > -75 °C", "再生週期縮短至 50~60 min、歲修開人孔抽檢粉化率並備品更換") +
+        row("#f87171", "三級緊急", `> ${ms.critical}`, ms.critical, null, "> -65 °C 以上", "立即停機檢修，防止粉塵吹穿灌入冷箱") +
+        `</table>`;
+      const titleEl = document.getElementById("t5ThresholdTitle");
+      if (titleEl) titleEl.textContent = `📋 分級預警標準對照表（${devName || "冷箱機型"}，Q0=${q0.toLocaleString()} Nm³/h）`;
+    }
+    window.renderT5ThresholdTables_ = renderT5ThresholdTables_;
+
+    function openT5ThresholdModal() {
       let m = document.getElementById("t5ThresholdModal");
       if (!m) {
         m = document.createElement("div");
         m.id = "t5ThresholdModal";
         m.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(4,8,18,0.88);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;";
         m.innerHTML = `
-          <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;max-width:980px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+          <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;max-width:1080px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
             <div style="padding:14px 20px;background:#1e293b;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;">
-              <div style="font-size:1.05rem;font-weight:800;color:#7dd3fc;">📋 分級預警標準對照表（TW_YEASHIN_T5 基準）</div>
+              <div id="t5ThresholdTitle" style="font-size:1.05rem;font-weight:800;color:#7dd3fc;">📋 分級預警標準對照表</div>
               <button type="button" onclick="document.getElementById('t5ThresholdModal').style.display='none'" style="background:#e11d48;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-weight:700;cursor:pointer;">✖ 關閉</button>
             </div>
             <div style="padding:18px 22px;overflow-y:auto;font-size:0.86rem;color:#e2e8f0;line-height:1.6;">
               <div style="margin-bottom:12px;padding:10px 14px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-                <span><b>標準化公式：</b>ΔP_norm = ΔP_actual × (Q₀ / Q_AIR_CB)²</span>
-                <span>機型預設：<select onchange="if(this.value){document.getElementById('aiNormQ0Input').value=this.value;onAITrendWindowChange();}" style="padding:3px 6px;background:#020617;border:1px solid #334155;color:#e2e8f0;border-radius:5px;font-size:0.8rem;"><option value="1360">TW_YEASHIN_T5 (1,360)</option><option value="1800">APSA_T6 (1,800)</option><option value="2200">TW_HTC_T7 (2,200)</option></select></span>
-                <span>基準進氣量 Q₀：<input type="number" id="aiNormQ0Input" value="1360" onchange="onAITrendWindowChange()" style="width:88px;padding:4px 8px;background:#020617;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;font-family:monospace;font-weight:700;"> Nm³/h</span>
+                <span><b>標準化公式：</b>ΔPnorm = ΔP_actual × (Q₀ / Q_AIR_CB)²</span>
+                <span>機型預設：<select id="aiNormQ0Preset" onchange="if(this.value){onNormQ0Change_(this.value);}" style="padding:3px 6px;background:#020617;border:1px solid #334155;color:#e2e8f0;border-radius:5px;font-size:0.8rem;"><option value="">（自訂）</option><option value="1360">TW_YEASHIN_T5 (1,360)</option><option value="1360">TW_ATC_T5 (1,360，待確認)</option><option value="1800">APSA_T6 (1,800)</option><option value="2200">TW_HTC_T7 (2,200)</option></select></span>
+                <span>基準進氣量 Q₀：<input type="number" id="aiNormQ0Input" value="1360" onchange="onNormQ0Change_(this.value)" style="width:88px;padding:4px 8px;background:#020617;border:1px solid #38bdf8;color:#38bdf8;border-radius:5px;font-family:monospace;font-weight:700;"> Nm³/h</span>
               </div>
-              <div style="font-weight:800;color:#38bdf8;margin:8px 0 6px 0;font-size:0.95rem;">一、冷箱冰堵 / 乾冰堵塞（需持續大於 15 分鐘）</div>
-              <table style="width:100%;border-collapse:collapse;font-size:0.84rem;margin-bottom:16px;">
-                <tr style="background:#1e293b;color:#f8fafc;"><th style="padding:8px;border:1px solid #334155;">等級</th><th style="padding:8px;border:1px solid #334155;">ΔP_CB,norm (mbar)</th><th style="padding:8px;border:1px solid #334155;">溫差 TT142-TT145</th><th style="padding:8px;border:1px solid #334155;">處置重點</th></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#34d399;font-weight:700;">正常綠燈</td><td style="padding:8px;border:1px solid #334155;">380 ~ 435</td><td style="padding:8px;border:1px solid #334155;">2.5 ~ 5.5 °C</td><td style="padding:8px;border:1px solid #334155;">例行記錄，無需介入</td></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#fbbf24;font-weight:700;">一級注意</td><td style="padding:8px;border:1px solid #334155;">436 ~ 475</td><td style="padding:8px;border:1px solid #334155;">5.6 ~ 7.5 °C</td><td style="padding:8px;border:1px solid #334155;">核查 AIT119 露點、縮短再生週期至 65 min</td></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#fb923c;font-weight:700;">二級警報</td><td style="padding:8px;border:1px solid #334155;">476 ~ 530</td><td style="padding:8px;border:1px solid #334155;">7.6 ~ 10.5 °C</td><td style="padding:8px;border:1px solid #334155;">降載至 1,100~1,200 Nm³/h、7 天內安排冷箱加溫吹掃</td></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#f87171;font-weight:700;">三級跳機</td><td style="padding:8px;border:1px solid #334155;">&gt; 530 (原始 &gt; 560)</td><td style="padding:8px;border:1px solid #334155;">&gt; 10.5 °C</td><td style="padding:8px;border:1px solid #334155;">立即有序停機並啟用液氮備援，嚴禁硬推</td></tr>
-              </table>
-              <div style="font-weight:800;color:#a5b4fc;margin:8px 0 6px 0;font-size:0.95rem;">二、前處理分子篩老化與吸附床劣化</div>
-              <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
-                <tr style="background:#1e293b;color:#f8fafc;"><th style="padding:8px;border:1px solid #334155;">等級</th><th style="padding:8px;border:1px solid #334155;">ΔP_Pre,norm (mbar)</th><th style="padding:8px;border:1px solid #334155;">露點 AIT119</th><th style="padding:8px;border:1px solid #334155;">處置重點</th></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#34d399;font-weight:700;">正常綠燈</td><td style="padding:8px;border:1px solid #334155;">220 ~ 270</td><td style="padding:8px;border:1px solid #334155;">&lt; -95.0 °C</td><td style="padding:8px;border:1px solid #334155;">維持現行 75 分鐘再生時序</td></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#fbbf24;font-weight:700;">一級注意</td><td style="padding:8px;border:1px solid #334155;">271 ~ 320</td><td style="padding:8px;border:1px solid #334155;">-90 ~ -80 °C</td><td style="padding:8px;border:1px solid #334155;">調慢均壓閥開度、檢查除油過濾器與 K01 排水</td></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#fb923c;font-weight:700;">二級警報</td><td style="padding:8px;border:1px solid #334155;">321 ~ 380</td><td style="padding:8px;border:1px solid #334155;">持續 &gt; -75 °C</td><td style="padding:8px;border:1px solid #334155;">再生縮短至 50~60 min、安排歲修抽檢更換</td></tr>
-                <tr><td style="padding:8px;border:1px solid #334155;color:#f87171;font-weight:700;">三級緊急</td><td style="padding:8px;border:1px solid #334155;">&gt; 380 (原始 &gt; 420)</td><td style="padding:8px;border:1px solid #334155;">&gt; -65 °C 以上</td><td style="padding:8px;border:1px solid #334155;">立即停機檢修，防止粉塵吹穿灌入冷箱</td></tr>
-              </table>
+              <div id="t5ThresholdTables"></div>
             </div>
           </div>
         `;
         document.body.appendChild(m);
       }
+      // 每次開啟同步目前機型 Q0（手動鎖定值優先）並重算對照表
+      const q0 = (typeof getNormQ0_ === "function") ? getNormQ0_() : 1360;
+      const el = document.getElementById("aiNormQ0Input");
+      if (el) el.value = q0;
+      const sel = document.getElementById("aiNormQ0Preset");
+      if (sel) sel.value = ["1360", "1800", "2200"].includes(String(q0)) ? String(q0) : "";
+      renderT5ThresholdTables_();
       m.style.display = "flex";
     }
+    window.openT5ThresholdModal = openT5ThresholdModal;
 
     function openOfflineReportFullscreen() {
       let m = document.getElementById("t5ReportFsModal");
@@ -7047,8 +7841,9 @@ License: MIT
       container.innerHTML = findings.map(f => {
         const p = palette[f.level] || palette.info;
         const safeTitle = String(f.title || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const safeKey = String(f.metaKey || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         const jumpBtn = f.level !== "ok"
-          ? `<button type="button" onclick="jumpFromOfflineFinding('${safeTitle}')" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);color:#fff;border-radius:4px;padding:2px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;">📈 繪圖對比</button>`
+          ? `<button type="button" onclick="jumpFromOfflineFinding('${safeTitle}','${safeKey}')" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);color:#fff;border-radius:4px;padding:2px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;white-space:nowrap;">📈 繪圖對比</button>`
           : "";
         return `
           <div style="border-left: 3px solid ${p.border}; background: ${p.bg}; padding: 8px 12px; border-radius: 4px;">
@@ -7062,30 +7857,66 @@ License: MIT
       }).join("");
     }
 
-    function jumpFromOfflineFinding(titleStr) {
-      const fsModal = document.getElementById("t5ReportFsModal");
-      if (fsModal) fsModal.style.display = "none";
-      const sel = document.getElementById("anaDualLeft1");
-      if (sel) {
-        for (let i = 0; i < sel.options.length; i++) {
-          const optTxt = sel.options[i].textContent || "";
-          const tagPart = optTxt.split(" ")[0];
-          if ((tagPart && titleStr.indexOf(tagPart) !== -1) || titleStr.indexOf(optTxt) !== -1) {
-            sel.value = sel.options[i].value;
-            break;
-          }
+    // 異常膠囊/診斷繪圖共用：優先以 findings 帶的 metaKey 精確定位測點，
+    // 其次最長 tag 子字串比對，最後關鍵字對應（儲槽類標題本身不含 tag，舊寫法必然失敗）
+    function resolveFindingMeta_(titleStr, metaKey) {
+      const metas = parameterMetadata || [];
+      const hasData = (m) => m && (m.validCount === undefined || m.validCount >= 2);
+      if (metaKey) {
+        const byKey = metas.find(m => m.key === metaKey);
+        if (byKey) return byKey;
+      }
+      let best = null;
+      metas.forEach(m => {
+        if (!hasData(m)) return;
+        if (m.tag && titleStr.indexOf(m.tag) !== -1 && (!best || m.tag.length > best.tag.length)) best = m;
+      });
+      if (best) return best;
+      const kwMap = [
+        ["冷箱冰堵", "PT144-PT146"], ["ΔP_CB", "PT144-PT146"],
+        ["分子篩老化", "PT190-PT144"], ["ΔP_Pre", "PT190-PT144"],
+        ["儲槽", "LT_N2_PCT"], ["補液", "LT_N2_PCT"], ["補前低液位", "LT_N2_PCT"]
+      ];
+      for (const [kw, tag] of kwMap) {
+        if (titleStr.indexOf(kw) !== -1) {
+          const hit = metas.find(m => hasData(m) && (m.tag || "").indexOf(tag) !== -1);
+          if (hit) return hit;
         }
       }
-      const isRoc = titleStr.indexOf("高頻震盪") !== -1;
-      const targetTab = isRoc ? "roc" : "dualY";
-      if (isRoc) {
-        const rocSel = document.getElementById("anaRocTarget");
-        if (rocSel && sel) rocSel.value = sel.value;
+      return null;
+    }
+
+    // 切到目標分頁並把測點下拉設為 meta 後重繪；下拉選項過期（切機台殘留）時重建控制列再設
+    function applyFindingMetaToTab_(tabId, meta) {
+      if (!meta) return false;
+      const selIdByTab = { dualY: "anaDualLeft1", roc: "anaRocTag", dist: "anaDistTag", scatter: "anaScatterX" };
+      const renderByTab = { dualY: renderDualYChart, roc: renderRocChart, dist: renderDistChart, scatter: renderScatterChart };
+      const selId = selIdByTab[tabId] || "anaDualLeft1";
+      const tabBtn = document.querySelector('#analyticsModal .filter-chip[data-atab="' + tabId + '"]');
+      if (typeof switchAnalyticsTab === "function") switchAnalyticsTab(tabId, tabBtn);
+      let sel = document.getElementById(selId);
+      const hasOpt = sel && Array.from(sel.options).some(o => o.value === meta.key);
+      if (!hasOpt) {
+        const ctrl = document.getElementById("analyticsChartControls");
+        if (ctrl) { ctrl.dataset.mode = ""; ctrl.innerHTML = ""; }
+        if (typeof switchAnalyticsTab === "function") switchAnalyticsTab(tabId, tabBtn);
+        sel = document.getElementById(selId);
       }
-      const tabBtn = document.querySelector('[data-atab="' + targetTab + '"]');
-      if (typeof switchAnalyticsTab === "function") {
-        switchAnalyticsTab(targetTab, tabBtn);
-      }
+      if (!sel) return false;
+      sel.value = meta.key;
+      if (sel.value !== meta.key) return false;
+      const renderFn = renderByTab[tabId] || renderDualYChart;
+      if (typeof renderFn === "function") renderFn();
+      return true;
+    }
+
+    function jumpFromOfflineFinding(titleStr, metaKey) {
+      const fsModal = document.getElementById("t5ReportFsModal");
+      if (fsModal) fsModal.style.display = "none";
+      const meta = resolveFindingMeta_(titleStr, metaKey);
+      if (!meta) return;
+      const targetTab = titleStr.indexOf("高頻震盪") !== -1 ? "roc" : "dualY";
+      applyFindingMetaToTab_(targetTab, meta);
     }
 
     function buildAISummaryPrompt(startIdx, endIdx) {
@@ -7214,6 +8045,15 @@ License: MIT
       }
     }
 
+
+    // 優先觀測膠囊：在目前圖表分頁切換測點（AI/指南分頁則跳雙Y軸），以 metaKey 精確定位
+    window.pickPriorityTarget_ = function(titleStr, metaKey) {
+      const meta = resolveFindingMeta_(titleStr, metaKey);
+      if (!meta) return;
+      const cur = (typeof activeAnalyticsTab !== "undefined") ? activeAnalyticsTab : "dualY";
+      const tabId = ["dualY", "roc", "dist", "scatter"].indexOf(cur) !== -1 ? cur : "dualY";
+      applyFindingMetaToTab_(tabId, meta);
+    };
   </script>
 </body>
 </html>
