@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.3.1 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.3.2 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.2</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1672,7 +1672,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.2</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -3633,13 +3633,14 @@ License: MIT
           seriesList.push({
             name: seriesName,
             tag: meta.tag,
+            srcKey: meta.key,
             yAxisIndex: useRightAxis ? 1 : 0,
             baseMarkLineData: markLineData,
             type: "line",
             data: seriesData,
             connectNulls: true,
             smooth: false,
-            sampling: "lttb", // Downsampling for smooth 10,000+ points rendering
+            // 不用 lttb 二次降採樣：顯示點已降採樣，再採樣會把事件點採掉、tooltip 與事件清單不吻合
             showSymbol: false,
             markLine: markLineData.length > 0 ? { data: markLineData.slice(), symbol: 'none' } : undefined,
             baseMarkPointData: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%") ? tankPeakTroughPoints : [],
@@ -3660,6 +3661,7 @@ License: MIT
               const normMarkLines = profileThresholdMarkLines_(meta, { norm: true, kind: dpKind });
               seriesList.push({
                 name: normRes.name,
+                normKind: dpKind,
                 tag: dpKind === "pre" ? "ΔPnorm(PT190-PT144)" : "ΔPnorm(PT144-PT146)",
                 yAxisIndex: 0,
                 baseMarkLineData: normMarkLines,
@@ -3668,7 +3670,6 @@ License: MIT
                 data: dispIdxMain.map(i => normRes.data[i]),
                 connectNulls: true,
                 smooth: false,
-                sampling: "lttb",
                 showSymbol: false,
                 markLine: normMarkLines.length ? { data: normMarkLines.slice(), symbol: "none" } : undefined,
                 lineStyle: { width: 1.8, color: "#e879f9" },
@@ -4790,6 +4791,44 @@ License: MIT
         if (typeof updateCollapseButton === "function") updateCollapseButton(gi, false);
       });
       chartInstances.forEach(chart => { try { chart.resize(); } catch(e){} });
+      // V5.3.2 事件點精確插入：顯示降採樣（step>1）會跳過事件原始列，
+      // 舊版把標記映射到最近顯示點，時間/數值就與事件清單差一格
+      // （例：事件 15:53 177.00，圖上 tooltip 變 15:54 227.00）。
+      // 點擊時把事件原始列插入每張圖的軸與每條 series，標記/tooltip 才與清單完全吻合。
+      const normCache_ = {};
+      const ensureExactEventPoint_ = (chart) => {
+        if (!chart.dispIdx || !chart.baseSeriesConfig) return;
+        if (chart.dispIdx.includes(index)) return;
+        let pos = chart.dispIdx.findIndex(v => v > index);
+        if (pos < 0) pos = chart.dispIdx.length;
+        const opt = chart.getOption();
+        const times = (opt.xAxis && opt.xAxis[0] && Array.isArray(opt.xAxis[0].data))
+          ? opt.xAxis[0].data.slice()
+          : chart.dispIdx.map(i => timeSeriesDates[i]);
+        times.splice(pos, 0, timeSeriesDates[index]);
+        const patch = chart.baseSeriesConfig.map(s => {
+          const data = (s.data || []).slice();
+          let v = null;
+          if (s.srcKey) {
+            v = rawDataset[index][s.srcKey];
+          } else if (s.normKind) {
+            if (!(s.normKind in normCache_)) {
+              try {
+                const r = computeDpNormSeries_(null, null, null, s.normKind);
+                normCache_[s.normKind] = r ? r.data : null;
+              } catch (e) { normCache_[s.normKind] = null; }
+            }
+            const arr = normCache_[s.normKind];
+            v = arr ? arr[index] : null;
+          }
+          data.splice(pos, 0, (typeof v === 'number' && isFinite(v)) ? v : null);
+          s.data = data;
+          return { data };
+        });
+        chart.dispIdx.splice(pos, 0, index);
+        chart.setOption({ xAxis: { data: times }, series: patch });
+      };
+      chartInstances.forEach(ensureExactEventPoint_);
       chartInstances.forEach(chart => {
         const dStart = toDispPos(chart, startIdx);
         const dEnd = Math.max(dStart + 1, toDispPos(chart, endIdx));
@@ -4797,7 +4836,8 @@ License: MIT
         const dLen = (chart.dispIdx && chart.dispIdx.length) || total;
         const dStartPct = (dStart / Math.max(1, dLen - 1)) * 100;
         const dEndPct = (dEnd / Math.max(1, dLen - 1)) * 100;
-        chart._focusDisp = { dStart, dEnd, dIndex, dStartPct, dEndPct };
+        const targetSIdx = chart.baseSeriesConfig ? chart.baseSeriesConfig.findIndex(s => s.tag === alert.tag) : -1;
+        chart._focusDisp = { dStart, dEnd, dIndex, dStartPct, dEndPct, targetSIdx };
         chart.dispatchAction({
           type: "dataZoom",
           startValue: dStart,
@@ -4807,7 +4847,7 @@ License: MIT
         });
         chart.dispatchAction({
           type: "showTip",
-          seriesIndex: 0,
+          seriesIndex: targetSIdx >= 0 ? targetSIdx : 0,
           dataIndex: dIndex
         });
 
@@ -4837,7 +4877,7 @@ License: MIT
                 },
                 label: {
                   show: true,
-                  formatter: `${alert.tag} 異常 (${typeof alert.val === 'number' ? alert.val.toFixed(2) : alert.val} ${alert.unit || ''})`,
+                  formatter: `${timeStr.slice(11)} ${alert.tag} 異常 (${typeof alert.val === 'number' ? alert.val.toFixed(2) : alert.val} ${alert.unit || ''})`,
                   position: 'insideEndTop',
                   color: '#ffffff',
                   backgroundColor: alert.level === 'danger' ? '#b91c1c' : '#d97706',
@@ -4912,7 +4952,7 @@ License: MIT
         }
       });
 
-      requestAnimationFrame(() => chartInstances.forEach(c => { try { c.resize(); if (c._focusDisp) c.dispatchAction({ type: "dataZoom", startValue: c._focusDisp.dStart, endValue: c._focusDisp.dEnd, start: c._focusDisp.dStartPct, end: c._focusDisp.dEndPct }); } catch(e){} }));
+      requestAnimationFrame(() => chartInstances.forEach(c => { try { c.resize(); if (c._focusDisp) { c.dispatchAction({ type: "dataZoom", startValue: c._focusDisp.dStart, endValue: c._focusDisp.dEnd, start: c._focusDisp.dStartPct, end: c._focusDisp.dEndPct }); c.dispatchAction({ type: "showTip", seriesIndex: c._focusDisp.targetSIdx >= 0 ? c._focusDisp.targetSIdx : 0, dataIndex: c._focusDisp.dIndex }); } } catch(e){} }));
       // 4. Auto-wakeup & Auto-expand target panel if collapsed or hidden
       let targetPanel = null;
       let targetGroupIdx = -1;
