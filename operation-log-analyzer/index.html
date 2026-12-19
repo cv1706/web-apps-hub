@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.3.4 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.3.5 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.4</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.5</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1672,7 +1672,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.4</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.5</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1755,6 +1755,18 @@ License: MIT
             <h4>實務運算參數 (5 組動態公式)</h4>
             <ul>
               <li>點擊「實務運算參數 (5組)」可自訂壓差（如 <span class="help-kbd">PT144 - PT146</span>）或溫差公式，依位號自動適配並獨立繪製於「運算與差值指標」看板。</li>
+            </ul>
+          </div>
+          <div class="help-card">
+            <h4>ΔPnorm 冷箱／前處理正規化壓降：應用時機</h4>
+            <ul>
+              <li><strong>為什麼要正規化</strong>：原始壓降隨流量平方變化，負載不同不能直接比較。ΔPnorm = ΔP × (Q0 / Q_AIR_CB)² 把壓降換算回基準流量 Q0，同一把尺才能看趨勢、比門檻。流量低於 Q0 時正規化值會高於原始值，高於 Q0 時則相反。</li>
+              <li><strong>ΔPnorm 冷箱冰堵（粉紫色實線，PT144-PT146）</strong>：冷箱機型（HTC/ATC/YEASHIN）判讀冷箱本體冰堵／結垢時使用。與動態分級門檻線比較，持續超過 15 分鐘才觸發，再配合主換熱器熱端溫差（TT142-TT145）、AIT119 露點、LT131 液位與 AT116 純度複合判讀。</li>
+              <li><strong>ΔPnorm 前處理（青綠色虛線，PT190-PT144）</strong>：判讀分子篩／前處理段阻塞、吸附劑粉化時使用。與前處理分級門檻比較，配合 AIT119 露點（週期末段是否上升）一起判讀。</li>
+              <li><strong>範例</strong>：HTC 2026-12-13 12:24 實際流量 3,638、Q0=3,988，換算倍率約 1.20，前處理原始壓降 323 mbar → ΔPnorm 388.09 mbar，冷箱原始 210 mbar → ΔPnorm 252.32 mbar。</li>
+              <li><strong>不判讀時機</strong>：Q_AIR_CB &lt; 0.5Q0 低流量、停機或切換瞬態時正規化會放大失真，程式不判讀；單一尖峰多為流量驟降造成，不可單獨當冰堵或阻塞。</li>
+              <li><strong>顯示規則</strong>：ΔPnorm 跟隨母測點——關閉冷箱壓降時冷箱 ΔPnorm 一併隱藏，關閉前處理壓降時前處理 ΔPnorm 一併隱藏；母測點開啟或事件定位到該測點時一併顯示。雙 Y 軸左軸選冷箱／前處理壓降時自動疊加對應 ΔPnorm 與門檻線。</li>
+              <li><strong>基準注意</strong>：Q0 與基準 ΔPnorm 由各機台自己紀錄的穩定區間自動計算，可手動微調鎖定；紀錄本身異常時自動基準會把異常當正常，確認後應鎖定基準，不要套用其他機型的數值。</li>
             </ul>
           </div>
           <div class="help-card">
