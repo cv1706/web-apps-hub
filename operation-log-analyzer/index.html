@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.3.3 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.3.4 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.3</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.4</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1672,7 +1672,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.3</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.3.4</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -2074,6 +2074,13 @@ License: MIT
                              : `ΔPnorm 冷箱冰堵正規化壓降 (mbar, Q0=${q0.toLocaleString()})` };
       } catch (err) { return null; }
     }
+    // ΔPnorm 兩條曲線固定配色：冷箱粉紫實線、前處理青綠虛線，顏色+線型雙重區分
+    function dpNormStyle_(kind) {
+      return kind === "pre"
+        ? { color: "#2dd4bf", type: [7, 4] }
+        : { color: "#e879f9", type: "solid" };
+    }
+    window.dpNormStyle_ = dpNormStyle_;
     function onNormQ0Change_(value) {
       const q0 = Number(value);
       if (!(q0 > 0)) return;
@@ -3673,8 +3680,8 @@ License: MIT
                 smooth: false,
                 showSymbol: false,
                 markLine: normMarkLines.length ? { data: normMarkLines.slice(), symbol: "none" } : undefined,
-                lineStyle: { width: 1.8, color: "#e879f9" },
-                itemStyle: { color: "#e879f9" }
+                lineStyle: { width: 2, color: dpNormStyle_(dpKind).color, type: dpNormStyle_(dpKind).type },
+                itemStyle: { color: dpNormStyle_(dpKind).color }
               });
             }
           }
@@ -6719,7 +6726,7 @@ License: MIT
         if (normRes) {
           const normMarkLines = profileThresholdMarkLines_(leftMeta, { norm: true, kind: dpKindDual });
           chartSeries.push({ name: normRes.name, type: "line", yAxisIndex: 0, data: dispIdx.map(i => normRes.data[i - range.startIdx]), sampling: "lttb", showSymbol: false,
-            lineStyle: { width: 1.8, color: "#e879f9" }, itemStyle: { color: "#e879f9" },
+            lineStyle: { width: 2, color: dpNormStyle_(dpKindDual).color, type: dpNormStyle_(dpKindDual).type }, itemStyle: { color: dpNormStyle_(dpKindDual).color },
             markLine: normMarkLines.length ? { symbol: ["none", "none"], silent: true, data: normMarkLines } : undefined });
           // 左軸範圍涵蓋三級門檻，線不被裁掉（同單位對齊模式不干預）
           if (!shouldAlignY) {
