@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.2 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.4.3 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.2</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.3</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1677,7 +1677,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.2</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.3</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -4975,6 +4975,17 @@ License: MIT
     }
 
     // Focus on Specific Anomaly Timestamp in All Charts and Mark Position
+    // 只在目標面板完全不在畫面內時才捲動，且只捲到最近邊緣，
+    // 避免點右側事件清單時左邊畫面跳回最上方打斷閱讀。
+    function scrollPanelIntoViewIfNeeded_(el) {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      if (r.bottom < 0 || r.top > vh) {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
     function focusChartTimestamp(index, timeStr, alertObj, itemDom) {
       if (!rawDataset || chartInstances.length === 0) return;
       const total = rawDataset.length;
@@ -5248,10 +5259,10 @@ License: MIT
           chartInstances[targetGroupIdx].resize();
         }
 
-        targetPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        scrollPanelIntoViewIfNeeded_(targetPanel);
         targetPanel.classList.add("chart-panel-highlight");
       } else {
-        document.getElementById("chartsWrapper").scrollIntoView({ behavior: "smooth", block: "start" });
+        scrollPanelIntoViewIfNeeded_(document.getElementById("chartsWrapper"));
       }
     }
 
