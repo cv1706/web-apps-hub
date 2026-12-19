@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.6 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.4.7 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.6</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.7</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1677,7 +1677,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.6</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.7</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -2712,7 +2712,7 @@ License: MIT
           const rows = mergeEntriesToRows(byDevice[dev]);
           if (!rows.length) return;
           const prev = datasetsByDevice[dev];
-          const allRows = prev ? sortRowsByTime(prev.rows.concat(rows)) : rows;
+          const allRows = prev ? dedupeRowsByTime_(prev.rows.concat(rows)) : rows;
           const label = byDevice[dev].length === 1 ? byDevice[dev][0].name
             : `${byDevice[dev][0].name} 等 ${byDevice[dev].length} 檔合併`;
           datasetsByDevice[dev] = { rows: allRows, label: prev ? prev.label + ' + ' + label : label };
@@ -2874,7 +2874,28 @@ License: MIT
         String(a[timeKey] || "").localeCompare(String(b[timeKey] || "")));
     }
 
-    // 多檔解析合併（同機台）：依首列時間排序後串接
+    // 同機台重疊紀錄去重：同一時間戳只保留一筆（欄位互補合併，後檔非空值補前檔空值，
+    // 同欄位衝突保留先出現的值），避免下載天數重疊造成統計/事件段重複計算。
+    function dedupeRowsByTime_(rows) {
+      if (!rows.length) return rows;
+      const headers = Object.keys(rows[0]);
+      const timeKey = headers.find(h => /date|time|時間/i.test(h)) || headers[0];
+      const byTime = new Map();
+      rows.forEach(r => {
+        const key = String(r[timeKey] || "").trim();
+        if (!key) return;
+        const prev = byTime.get(key);
+        if (!prev) { byTime.set(key, Object.assign({}, r)); return; }
+        Object.keys(r).forEach(k => {
+          if ((prev[k] === undefined || prev[k] === null || String(prev[k]).trim() === "") &&
+              r[k] !== undefined && r[k] !== null && String(r[k]).trim() !== "") prev[k] = r[k];
+        });
+      });
+      return sortRowsByTime(Array.from(byTime.values()));
+    }
+    window.dedupeRowsByTime_ = dedupeRowsByTime_;
+
+    // 多檔解析合併（同機台）：依首列時間排序後串接，重疊時間戳去重
     function mergeEntriesToRows(entries) {
       const chunks = [];
       for (const entry of entries) {
@@ -2888,7 +2909,7 @@ License: MIT
       chunks.sort((a, b) => a.sortMs - b.sortMs || a.name.localeCompare(b.name));
       const merged = [];
       chunks.forEach(c => merged.push(...c.rows));
-      return merged;
+      return dedupeRowsByTime_(merged);
     }
 
     function renderDeviceTabs() {
