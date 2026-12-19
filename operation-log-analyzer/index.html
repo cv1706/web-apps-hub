@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.5.1 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.6.0 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1083,7 +1083,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.6.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1581,6 +1581,7 @@ License: MIT
         <!-- ECharts Canvas -->
         <div id="analyticsChartBox" style="position: relative; z-index: 0; clear: both; width: 100%; height: 430px; border: 1px solid var(--border-color); border-radius: 8px; background: rgba(15, 23, 42, 0.45);"></div>
         <div id="anaSegChips" style="display:none; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        <div id="analyticsNarrationPanel" style="display:none;margin-top:10px;background:rgba(8,47,73,0.55);border:1px solid #155e75;border-left:4px solid #38bdf8;border-radius:8px;padding:10px 14px;"></div>
 
         <!-- AI Diagnostics Panel (Tab 5) -->
         <div id="analyticsAIPanel" style="display: none;">
@@ -1689,7 +1690,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.6.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -6745,6 +6746,140 @@ License: MIT
       document.getElementById("analyticsModal").style.display = "none";
     }
 
+/* ===== V5.6.0 圖形自動解說（規則式，混合式：自動解說＋保留 AI Prompt） ===== */
+const _narrCache = {};
+let _lastNarrationText = "";
+function _fmtN(v, d) { return (v === null || v === undefined ||!isFinite(v))? "-": Number(v).toFixed(d === undefined? 2: d);}
+function _escN(s) { return String(s == null? "": s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");}
+function _seriesStats_(key, s, e) {
+const vals = getNumericValuesInRange(key, s, e);
+if (!vals.length) return null;
+const sorted = vals.slice().sort((a, b) => a - b);
+const st = calcArrayStats(vals);
+const q = computeQuartiles(sorted);
+let slope = 0; const n = vals.length;
+if (n >= 3) { let sx=0,sy=0,sxy=0,sxx=0; for (let k=0;k<n;k++){sx+=k;sy+=vals[k];sxy+=k*vals[k];sxx+=k*k;} const den=n*sxx-sx*sx; if (Math.abs(den)>1e-9) slope=(n*sxy-sx*sy)/den;}
+return { vals, n, mean: st.mean, std: st.std, min: q[0], q1: q[1], med: q[2], q3: q[3], max: q[4], first: vals[0], last: vals[n-1], slopePer100: slope*100};
+}
+function _trendWord_(st) {
+const span = st.max - st.min, delta = st.last - st.first;
+if (span <= 0) return "全程幾乎不變（常數訊號）";
+const rel = Math.abs(delta) / span;
+if (rel < 0.1) return "起訖變化小，整體平穩";
+return (delta > 0? "整體上升": "整體下降") + "，淨變化 " + (delta>0?"+":"") + _fmtN(delta) + "（佔全距 " + Math.round(rel*100) + "%）";
+}
+function _corrGrade_(r) { const a=Math.abs(r); return a>=0.8?"高度":a>=0.6?"中高度":a>=0.4?"中度":a>=0.2?"低度":"幾乎無";}
+function narrateDualY_(range) {
+const lEl=document.getElementById("anaDualLeft1"), rEl=document.getElementById("anaDualRight1");
+if(!lEl) return null;
+const lm=getMetaByKey(lEl.value), rm=rEl&&rEl.value?getMetaByKey(rEl.value):null;
+const ls=_seriesStats_(lm.key,range.startIdx,range.endIdx); if(!ls) return null;
+const b=[];
+b.push("左軸 "+lm.tag+"（"+(lm.unit||"-")+"）："+_trendWord_(ls)+"；中位數 "+_fmtN(ls.med)+"，中間 50% 落在 "+_fmtN(ls.q1)+"～"+_fmtN(ls.q3)+"，全距 "+_fmtN(ls.min)+"～"+_fmtN(ls.max)+"。");
+if (rm) {
+const rs=_seriesStats_(rm.key,range.startIdx,range.endIdx);
+const corr=computePearsonAndRegression(lm.key,rm.key,range.startIdx,range.endIdx);
+if (rs) b.push("右軸 "+rm.tag+"（"+(rm.unit||"-")+"）："+_trendWord_(rs)+"；中位數 "+_fmtN(rs.med)+"，全距 "+_fmtN(rs.min)+"～"+_fmtN(rs.max)+"。");
+if (corr && isFinite(corr.r)) {
+b.push("兩者"+(corr.r>=0?"同向":"反向")+"連動，r="+_fmtN(corr.r,3)+"（"+_corrGrade_(corr.r)+"相關，R²="+_fmtN(corr.r2,3)+"）："+(Math.abs(corr.r)>=0.6?"一邊動另一邊多半跟著動，可互為查修線索。":Math.abs(corr.r)>=0.4?"有連動但非決定性，需搭配其他測點判讀。":"連動弱，兩者多半受不同因素主導。"));
+}
+if (lm.unit && rm.unit && lm.unit===rm.unit && rs) {
+const d=ls.med-rs.med;
+b.push("同單位對照：左軸中位數比右軸"+(d>=0?"高":"低")+" "+_fmtN(Math.abs(d))+" "+lm.unit+"，差距"+(Math.abs(d)> (ls.q3-ls.q1)?"大於左軸 IQR，屬實質偏移，建議查兩測點工況差異。":"在左軸 IQR 內，屬正常波動範圍。"));
+}
+} else {
+b.push("目前為單參數檢視；右軸疊加另一測點可看連動方向與相關強度。");
+}
+const ng = (lm.min!=null&&lm.min!=="")||(lm.max!=null&&lm.max!=="")? ls.vals.filter(v=>(lm.min!=null&&lm.min!==""&&v<Number(lm.min))||(lm.max!=null&&lm.max!==""&&v>Number(lm.max))).length: 0;
+if (ng>0) b.push("左軸超規格 "+ng.toLocaleString()+" 筆（"+_fmtN(ng/ls.n*100,1)+"%），規格 "+(lm.min??"-")+"～"+(lm.max??"-")+"，最新值 "+_fmtN(ls.last)+( (lm.max!=null&&lm.max!==""&&ls.last>Number(lm.max))||(lm.min!=null&&lm.min!==""&&ls.last<Number(lm.min))? " 仍超標。": " 已回到規格內。"));
+return { title: lm.tag+(rm?" × "+rm.tag:""), bullets: b};
+}
+function narrateScatter_(range) {
+const xEl=document.getElementById("anaScatterX"), yEl=document.getElementById("anaScatterY");
+if(!xEl||!yEl) return null;
+const xm=getMetaByKey(xEl.value), ym=getMetaByKey(yEl.value);
+const reg=computePearsonAndRegression(xm.key,ym.key,range.startIdx,range.endIdx);
+if(!reg||!reg.n) return null;
+const b=[];
+b.push(xm.tag+"（X）與 "+ym.tag+"（Y）"+(reg.r>=0?"正":"負")+"相關，r="+_fmtN(reg.r,3)+"（"+_corrGrade_(reg.r)+"），R²="+_fmtN(reg.r2,3)+"：X 可解釋 Y 約 "+Math.round(reg.r2*100)+"% 的變異。");
+b.push("斜率 "+_fmtN(reg.slope,4)+"：X 每增加 1 "+(xm.unit||"單位")+"，Y 平均"+(reg.slope>=0?"增加":"減少")+" "+_fmtN(Math.abs(reg.slope),4)+" "+(ym.unit||"")+"。");
+// residual outliers
+let out=0, tot=0, outAbove=0;
+const ys=_seriesStats_(ym.key,range.startIdx,range.endIdx);
+const sd = ys?ys.std:0;
+for(let i=range.startIdx;i<=range.endIdx;i++){const xv=rawDataset[i][xm.key],yv=rawDataset[i][ym.key]; if(typeof xv==="number"&&typeof yv==="number"&&isFinite(xv)&&isFinite(yv)){tot++; const res=yv-(reg.slope*xv+reg.intercept); if(sd>0&&Math.abs(res)>2*sd){out++; if(res>0)outAbove++;}}}
+if(tot) b.push("偏離迴歸線超過 2σ 的離群點 "+out.toLocaleString()+" 筆（"+_fmtN(out/tot*100,1)+"%）"+(out?("，其中 "+outAbove.toLocaleString()+" 筆在線上方（Y 偏高）"):"")+"；離群比例高時相關係數易被少數時段主導，建議切視窗區間複核。");
+b.push(Math.abs(reg.r)>=0.7?"連動夠強，可把 X 當 Y 的先行指標；但相關不等於因果，處置前先確認物理機制。":Math.abs(reg.r)>=0.4?"中度連動，適合作輔助判讀，不宜單獨下結論。":"連動弱，這組配對查修價值低，建議改看 Top 5 關聯參數。");
+return { title: xm.tag+" → "+ym.tag, bullets: b};
+}
+function narrateDist_(range) {
+const el=document.getElementById("anaDistTag"); if(!el) return null;
+const meta=getMetaByKey(el.value);
+const st=_seriesStats_(meta.key,range.startIdx,range.endIdx); if(!st) return null;
+const b=[]; const iqr=st.q3-st.q1;
+// skew heuristic + bimodal heuristic
+const skew = st.std>0? (st.mean-st.med)/st.std: 0;
+let shape = Math.abs(skew)<0.1? "接近對稱（近常態）": skew>0.1? "右偏（高值長尾）": "左偏（低值長尾）";
+const bins=new Array(20).fill(0), span=st.max-st.min;
+if(span>0){for(const v of st.vals){let i=Math.floor((v-st.min)/span*20); if(i>=20)i=19; bins[i]++;}
+let peaks=0; for(let i=1;i<19;i++) if(bins[i]>bins[i-1]&&bins[i]>bins[i+1]&&bins[i]>st.n*0.08) peaks++;
+if(peaks>=2) shape += "，且疑似雙峰（可能混合兩種工況/停機與運轉）";
+}
+if(iqr>0&&Math.abs(st.med)>0&&iqr/Math.abs(st.med)<0.001) shape="幾乎定值（IQR 僅 "+_fmtN(iqr,3)+"）";
+      b.push(meta.tag+" 分佈"+shape+"：中位數 "+_fmtN(st.med)+" "+(meta.unit||"")+"，中間 50% 集中在 "+_fmtN(st.q1)+"～"+_fmtN(st.q3)+"（IQR "+_fmtN(iqr)+"），Mean "+_fmtN(st.mean)+(Math.abs(skew)>=0.1?("，Mean "+(st.mean>st.med?"高於":"低於")+" Median，平均被"+(st.mean>st.med?"高":"低")+"值時段拉動，判讀以中位數為準。"):" 與 Median 接近。"));
+const tailHi=st.max-st.q3, tailLo=st.q1-st.min;
+if(iqr>0&&(tailHi>3*iqr||tailLo>3*iqr)) b.push("長尾明顯："+(tailHi>3*iqr?("上尾至 "+_fmtN(st.max)+"（超出 Q3 達 "+_fmtN(tailHi/iqr,1)+" 倍 IQR）"):"")+(tailHi>3*iqr&&tailLo>3*iqr?"；":"")+(tailLo>3*iqr?("下尾至 "+_fmtN(st.min)+"（低於 Q1 達 "+_fmtN(tailLo/iqr,1)+" 倍 IQR）"):"")+"，極值多半來自停機/啟動/異常段，建議切運轉區間再看分佈。");
+else b.push("全距 "+_fmtN(st.min)+"～"+_fmtN(st.max)+"，尾部不長，無明顯極值污染。");
+// boxplot same-unit
+const same=parameterMetadata.filter(m=>m.unit===meta.unit).slice(0,8);
+const boxes=[];
+for(const m of same){const s2=m.key===meta.key?st:_seriesStats_(m.key,range.startIdx,range.endIdx); if(s2) boxes.push({tag:m.tag,med:s2.med,iqr:s2.q3-s2.q1,range:s2.max-s2.min});}
+if(boxes.length>1){
+const widest=boxes.slice().sort((a,b2)=>b2.iqr-a.iqr)[0];
+const meds=boxes.map(x=>x.med); const medSpan=Math.max(...meds)-Math.min(...meds);
+b.push("同單位（"+(meta.unit||"-")+"）"+boxes.length+" 個測點箱型比較：中位數跨距 "+_fmtN(medSpan)+"，波動最大（IQR 最寬）為 "+widest.tag+"（IQR "+_fmtN(widest.iqr)+"）。");
+const polluted=boxes.filter(x=>x.iqr>0&&x.range>8*x.iqr);
+if(polluted.length) b.push("鬚線異常："+polluted.map(x=>x.tag).join("、")+" 全距超過 IQR 8 倍，箱體被停機/異常段拉歪，比較前建議排除非運轉段。");
+}
+return { title: meta.tag+" 分佈", bullets: b};
+}
+function narrateRoc_(range) {
+const el=document.getElementById("anaRocTag"); if(!el) return null;
+const meta=getMetaByKey(el.value);
+const winEl=document.getElementById("anaRocWin"); const win=winEl?parseInt(winEl.value,10)||60:60;
+const st=_seriesStats_(meta.key,range.startIdx,range.endIdx); if(!st) return null;
+const b=[];
+b.push(meta.tag+" "+_trendWord_(st)+"；迴歸斜率約 "+(st.slopePer100>=0?"+":"")+_fmtN(st.slopePer100,3)+" "+(meta.unit||"")+"/100筆，最新值 "+_fmtN(st.last)+"，中位數 "+_fmtN(st.med)+"。");
+// MA head vs tail
+const vals=st.vals, n=vals.length, w=Math.min(win,Math.max(1,Math.floor(n/4)));
+const headMa=vals.slice(0,w).reduce((a,v)=>a+v,0)/w, tailMa=vals.slice(n-w).reduce((a,v)=>a+v,0)/w;
+const maDelta=tailMa-headMa;
+b.push("移動平均（"+win+"筆）由前段 "+_fmtN(headMa)+" 移到後段 "+_fmtN(tailMa)+"（"+(maDelta>=0?"+":"")+_fmtN(maDelta)+"）："+(Math.abs(maDelta)<0.25*(st.q3-st.q1)?"均線大致走平，趨勢未成形。":maDelta>0?"均線墊高，上升趨勢成立。":"均線下移，下降趨勢成立。"));
+// dV/dt peaks with time
+let maxD=0,maxIdx=-1,minD=0,minIdx=-1,flips=0,prevSign=0,prev=null;
+for(let i=range.startIdx;i<=range.endIdx;i++){const v=rawDataset[i][meta.key]; if(typeof v!=="number"||!isFinite(v))continue; if(prev!==null){const d=v-prev; if(d>maxD){maxD=d;maxIdx=i;} if(d<minD){minD=d;minIdx=i;} const s=d>0?1:d<0?-1:0; if(s&&prevSign&&s!==prevSign)flips++; if(s)prevSign=s;} prev=v;}
+if(maxIdx>=0) b.push("最大單步跳升 +"+_fmtN(maxD,3)+" 於 "+(timeSeriesDates[maxIdx]||"")+"，最大跳降 "+_fmtN(minD,3)+" 於 "+(timeSeriesDates[minIdx]||"")+(Math.max(maxD,-minD)>(st.q3-st.q1)?"；跳變大於 IQR（"+_fmtN(st.q3-st.q1)+"），優先查該時刻事件/閥門動作。":"；跳變在 IQR（"+_fmtN(st.q3-st.q1)+"）內，無突波跡象。"));
+const flipRate=n>2?flips/(n-2):0;
+b.push("方向反轉率 "+_fmtN(flipRate*100,1)+"%："+(flipRate>0.45?"高頻反轉，疑似迴路震盪（Hunting）或訊號雜訊大。":flipRate>0.3?"反轉偏多，控制不算平穩。":"反轉率低，訊號平順。"));
+return { title: meta.tag+" 趨勢/變化率", bullets: b};
+}
+function renderAnalyticsNarration_(tab, range) {
+const panel=document.getElementById("analyticsNarrationPanel"); if(!panel) return;
+if(tab==="ai"||tab==="glossary"){panel.style.display="none";return;}
+const key=tab+"|"+range.startIdx+"-"+range.endIdx+"|"+["anaDualLeft1","anaDualRight1","anaScatterX","anaScatterY","anaDistTag","anaRocTag","anaRocWin"].map(id=>{const e=document.getElementById(id);return e?e.value:"";}).join("|");
+let res=_narrCache[key];
+if(!res){
+try{ res = tab==="dualY"?narrateDualY_(range):tab==="scatter"?narrateScatter_(range):tab==="dist"?narrateDist_(range):tab==="roc"?narrateRoc_(range):null;}catch(e){ res=null;}
+if(res) _narrCache[key]=res;
+}
+if(!res){panel.style.display="none";_lastNarrationText="";return;}
+const rangeLbl=(timeSeriesDates[range.startIdx]||"")+" ~ "+(timeSeriesDates[range.endIdx]||"");
+_lastNarrationText=""+res.title+"（"+rangeLbl+"）\n"+res.bullets.map(x=>"・"+x).join("\n");
+panel.style.display="block";
+panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;margin-bottom:6px;">🧭 圖形自動解說 — '+_escN(res.title)+' <span style="font-weight:400;font-size:0.72rem;color:#94a3b8;">（'+_escN(rangeLbl)+'，規則式即時判讀；深度分析見分頁 5 複製 Prompt）</span></div>'+
+'<ul style="margin:0;padding-left:18px;font-size:0.82rem;line-height:1.65;color:#e2e8f0;">'+res.bullets.map(x=>"<li>"+_escN(x)+"</li>").join("")+"</ul>";
+}
+
     function switchAnalyticsTab(tabId, btnEl) {
       activeAnalyticsTab = tabId;
       document.querySelectorAll("#analyticsModal .filter-chip[data-atab]").forEach(b => b.classList.remove("active"));
@@ -6990,6 +7125,8 @@ License: MIT
         if (pBar) pBar.style.display = "none";
         const segChips = document.getElementById("anaSegChips");
         if (segChips) segChips.style.display = "none";
+        const narrP = document.getElementById("analyticsNarrationPanel");
+        if (narrP) narrP.style.display = "none";
         if (isAI) renderOfflineExpertDiagnostics(range.startIdx, range.endIdx);
         return;
       }
@@ -8547,9 +8684,21 @@ License: MIT
       return prompt;
     }
 
+
+    /* V5.6.0 解說與圖原子更新：包裝四個 render，圖畫完同 tick 更新解說，測點變更不留舊解說 */
+    (function(){
+      const wraps=[["dualY","renderDualYChart"],["scatter","renderScatterChart"],["dist","renderDistChart"],["roc","renderRocChart"]];
+      wraps.forEach(function(w){
+        const orig=window[w[1]] || eval(w[1]);
+        const fn=function(rangeOpt){ orig(rangeOpt); renderAnalyticsNarration_(w[0], rangeOpt||getAnalyticsRangeIndices()); };
+        try{ eval(w[1]+" = fn"); }catch(e){}
+        window[w[1]]=fn;
+      });
+    })();
+
     function copyAISummaryPrompt() {
       const range = getAnalyticsRangeIndices();
-      const prompt = buildAISummaryPrompt(range.startIdx, range.endIdx);
+      const prompt = buildAISummaryPrompt(range.startIdx, range.endIdx) + (_lastNarrationText ? "\n\n" + _lastNarrationText : "");
       navigator.clipboard.writeText(prompt).then(() => {
         alert("已複製濃縮診斷 Prompt 至剪貼簿！您可直接貼上至任何 AI 工具進行深度判讀。");
       }).catch(() => {
