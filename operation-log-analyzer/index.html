@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.4.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1677,7 +1677,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -4890,12 +4890,18 @@ License: MIT
       if (!chartInstances || chartInstances.length === 0) return;
       chartInstances.forEach(chart => {
         if (!chart.baseSeriesConfig) return;
-        const restoredSeries = chart.baseSeriesConfig.map(s => ({
-          name: s.name,
-          markLine: s.baseMarkLineData && s.baseMarkLineData.length > 0 ? { data: s.baseMarkLineData.slice(), symbol: 'none' } : undefined,
-          markPoint: { data: [] }
+        // 用完整 series + replaceMerge 還原：只送 name/markLine/markPoint 的 merge 寫法
+        // 在部分情況下圖釘標記會殘留清不掉；同時還原 LIN 波峰/波谷等原本標記，
+        // 冰堵/分子篩事件色帶（markArea）在 base 設定內，一併保留不清除。
+        const restoredSeries = chart.baseSeriesConfig.map(s => Object.assign({}, s, {
+          markLine: { data: (s.baseMarkLineData || []).slice(), symbol: 'none' },
+          markPoint: { symbol: 'pin', symbolSize: 42,
+                       label: { color: '#fff', fontSize: 9, fontWeight: 'bold' },
+                       data: (s.baseMarkPointData || []).slice() }
         }));
-        chart.setOption({ series: restoredSeries });
+        chart._focusDisp = null;
+        chart.setOption({ series: restoredSeries }, { replaceMerge: ['series'] });
+        try { chart.dispatchAction({ type: 'hideTip' }); } catch (e) {}
       });
 
       // Remove active class from alert drawer items and panel highlights
@@ -5197,7 +5203,7 @@ License: MIT
 
             return {
               name: s.name,
-              markLine: mlData.length > 0 ? { data: mlData, symbol: 'none' } : undefined,
+              markLine: { data: mlData, symbol: 'none' },
               markPoint: mpConfig
             };
           });
