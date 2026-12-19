@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.8 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.5.0 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1082,7 +1082,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.8</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1237,6 +1237,9 @@ License: MIT
         <button class="filter-chip" id="chipAlertSpike" onclick="filterAlerts('SPIKE', this)">突波斜率 (0)</button>
         <button class="filter-chip" id="chipAlertIcing" onclick="filterAlerts('ICING', this)">冰堵 (0)</button>
         <button class="filter-chip" id="chipAlertMolsieve" onclick="filterAlerts('MOLSIEVE', this)">分子篩 (0)</button>
+          <button class="filter-chip" id="chipAlertDewpoint" onclick="filterAlerts('DEWPOINT', this)">露點 (0)</button>
+          <button class="filter-chip" id="chipAlertDtemp" onclick="filterAlerts('DTEMP', this)">溫差 (0)</button>
+          <button class="filter-chip" id="chipAlertLin" onclick="filterAlerts('LIN', this)">LIN (0)</button>
       </div>
 
       <!-- Sync Visible Charts Toolbar -->
@@ -1684,7 +1687,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.8</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -2361,7 +2364,7 @@ License: MIT
     function scanDpAlerts_() {
       dpAlertState = null;
       try {
-        if (getActiveProfile().id !== "coldbox_molsieve") { renderDpAlertPanel_(); return []; }
+        if (getActiveProfile().id !== "coldbox_molsieve") { const ex = scanExtraAlerts_(); renderDpAlertPanel_(); return ex; }
         const th = getDynamicThresholds_();
         const configs = [
           { kind: "coldbox", type: "ICING", label: "冷箱冰堵", tag: "PT144-PT146", th: th.cb,
@@ -2420,14 +2423,17 @@ License: MIT
           };
         });
         dpAlertState = state;
+        const ex = scanExtraAlerts_();
         renderDpAlertPanel_();
-        return alerts.sort((a, b) => a.index - b.index);
+        return alerts.concat(ex).sort((a, b) => a.index - b.index);
       } catch (e) { renderDpAlertPanel_(); return []; }
     }
     function renderDpAlertPanel_() {
       const panel = document.getElementById("dpAlertPanel");
       if (!panel) return;
-      if (!dpAlertState || (!dpAlertState.kinds.coldbox && !dpAlertState.kinds.pre)) { panel.style.display = "none"; panel.innerHTML = ""; return; }
+      const hasDp = dpAlertState && (dpAlertState.kinds.coldbox || dpAlertState.kinds.pre);
+      const hasEx = extraAlertState && extraAlertState.cards.length;
+      if (!hasDp && !hasEx) { panel.style.display = "none"; panel.innerHTML = ""; return; }
       const colors = ["#34d399", "#facc15", "#fb923c", "#f87171"];
       const names = ["正常", "一級注意", "二級警報", "三級緊急"];
       const card = (k) => {
@@ -2447,12 +2453,26 @@ License: MIT
           <div style="font-size:0.78rem;color:#94a3b8;">全區間事件段 ${k.episodes.length} 段${k.worstLevel ? `，最高${names[k.worstLevel]}` : ""}${k.trend && k.curLevel === 0 ? `；日中位數斜率 +${k.trend.slopePerDay.toFixed(1)} mbar/天` : ""}（點卡片看事件清單）</div>
         </div>`;
       };
+      const exCard = (c) => {
+        const color = (c.curLevel === 0 && c.trend) ? "#facc15" : colors[c.curLevel];
+        const status = (c.curLevel === 0 && c.trend) ? "趨勢注意" : names[c.curLevel];
+        return `<div onclick="filterAlerts('${c.type}')" title="點擊篩選右側${c.label}事件" style="flex:1;min-width:260px;cursor:pointer;background:rgba(15,23,42,0.72);border:1px solid ${color}66;border-left:5px solid ${color};border-radius:8px;padding:10px 14px;">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#e2e8f0;">
+            <span style="width:11px;height:11px;border-radius:50%;background:${color};box-shadow:0 0 9px ${color};display:inline-block;"></span>
+            ${c.label} <span style="color:${color};">${status}</span>
+          </div>
+          <div style="font-size:0.78rem;color:#cbd5e1;margin-top:4px;">${c.detail}</div>
+          <div style="font-size:0.78rem;color:#94a3b8;">${c.sub}（點卡片看事件清單）</div>
+        </div>`;
+      };
       panel.style.display = "flex";
-      panel.innerHTML = card(dpAlertState.kinds.coldbox) + card(dpAlertState.kinds.pre);
+      panel.style.flexWrap = "wrap";
+      panel.innerHTML = (hasDp ? card(dpAlertState.kinds.coldbox) + card(dpAlertState.kinds.pre) : "")
+        + (hasEx ? extraAlertState.cards.map(exCard).join("") : "");
     }
     function refreshDpAlerts_() {
       const dpAlerts = scanDpAlerts_();
-      detectedAlerts = dpAlerts.concat(detectedAlerts.filter(a => a.type !== "ICING" && a.type !== "MOLSIEVE"));
+      detectedAlerts = dpAlerts.concat(detectedAlerts.filter(a => !["ICING","MOLSIEVE","DEWPOINT","DTEMP","LIN","DATAQ"].includes(a.type)));
       const el = document.getElementById("valAlertsCount");
       if (el) el.innerText = `${detectedAlerts.length.toLocaleString()} 筆`;
       try { updateFilterChipCounts(); } catch (e) {}
@@ -2473,6 +2493,127 @@ License: MIT
         { xAxis: pos(ep.endIdx) }
       ]));
     }
+    // ===== 第一期新增預警：露點穿透 / 熱端溫差 / LIN 存量 / 數據品質 =====
+    let extraAlertState = null;
+    function scanSeriesEpisodes_(vals, levelFn, sustainMin) {
+      const eps = []; let i = 0;
+      while (i < vals.length) {
+        if (levelFn(vals[i]) >= 1) {
+          let j = i;
+          while (j + 1 < vals.length && levelFn(vals[j + 1]) >= 1) j++;
+          const dur = dpDurationMin_(i, j);
+          if (dur >= sustainMin) {
+            let peakIdx = i, level = 0;
+            for (let k = i; k <= j; k++) { if (vals[k] > vals[peakIdx]) peakIdx = k; level = Math.max(level, levelFn(vals[k])); }
+            eps.push({ startIdx: i, endIdx: j, peakIdx, peak: vals[peakIdx], level, durationMin: dur,
+                       startTime: timeSeriesDates[i], endTime: timeSeriesDates[j] });
+          }
+          i = j + 1;
+        } else i++;
+      }
+      return eps;
+    }
+    function seriesLatest_(vals) {
+      for (let k = vals.length - 1; k >= 0; k--) if (typeof vals[k] === "number" && isFinite(vals[k])) return { idx: k, val: vals[k], time: timeSeriesDates[k], trailing: vals.length - 1 - k };
+      return null;
+    }
+    function scanExtraAlerts_() {
+      extraAlertState = null;
+      const alerts = []; const cards = [];
+      try {
+        if (!rawDataset || !rawDataset.length) return alerts;
+        const names = ["正常", "一級注意", "二級警報", "三級緊急"];
+        const isCold = getActiveProfile().id === "coldbox_molsieve";
+        // 1) AIT119 露點穿透：>-90 一級、>-75 二級、>-65 三級，持續 >=15 分鐘
+        if (isCold) {
+          const meta = findRawMetaByTag_("AIT119");
+          if (meta) {
+            const vals = rawDataset.map(r => typeof r[meta.key] === "number" ? r[meta.key] : null);
+            const lvl = v => (typeof v !== "number" ? 0 : v > -65 ? 3 : v > -75 ? 2 : v > -90 ? 1 : 0);
+            const eps = scanSeriesEpisodes_(vals, lvl, 15);
+            eps.forEach(ep => alerts.push({ time: timeSeriesDates[ep.peakIdx], index: ep.peakIdx, tag: "AIT119",
+              zhName: "露點穿透 AIT119", name: "AIT119", unit: "°C", val: ep.peak, type: "DEWPOINT",
+              level: ep.level >= 3 ? "danger" : "warning",
+              rule: `露點穿透${names[ep.level]}：${ep.startTime} ~ ${ep.endTime}，持續 ${Math.round(ep.durationMin)} 分鐘，峰值 ${ep.peak.toFixed(1)} °C（門檻 -90/-75/-65）。處置：查分子篩再生週期與週期末段抬頭，必要時縮短再生至 50~60 min` }));
+            const lat = seriesLatest_(vals);
+            // 日峰值連升趨勢：近 3 日每日最大值連升且最新日峰值 >-95
+            const byDay = {};
+            vals.forEach((v, i) => { if (typeof v === "number") { const d = String(timeSeriesDates[i] || "").slice(0, 10); if (d) byDay[d] = Math.max(byDay[d] ?? -Infinity, v); } });
+            const days = Object.keys(byDay).sort().slice(-3);
+            const trend = days.length === 3 && byDay[days[1]] > byDay[days[0]] && byDay[days[2]] > byDay[days[1]] && byDay[days[2]] > -95;
+            cards.push({ label: "露點穿透", type: "DEWPOINT", curLevel: lat ? lvl(lat.val) : 0, trend,
+              detail: `最新 AIT119 ${lat ? lat.val.toFixed(1) : "-"} °C（${lat ? lat.time : "-"}）・門檻 -90/-75/-65`,
+              sub: `全區間事件段 ${eps.length} 段${eps.length ? "，最高" + names[Math.max(...eps.map(e => e.level))] : ""}${trend ? "；近 3 日峰值連升" : ""}` });
+          }
+          // 2) 熱端溫差 TT142-TT145：>=5.6/7.6/10.5，持續 >=15 分鐘
+          const m142 = findRawMetaByTag_("TT142"), m145 = findRawMetaByTag_("TT145");
+          if (m142 && m145) {
+            const vals = rawDataset.map(r => (typeof r[m142.key] === "number" && typeof r[m145.key] === "number") ? r[m142.key] - r[m145.key] : null);
+            // 門檻取規格絕對值與基準比例（5.6/3.85、7.6/3.85、10.5/3.85）較高者，避免基準溫差本就較高的機型（如 HTC）大量誤報
+            let dTBase = 3.85;
+            try { const b = getBaseline_(); if (b && b.dTBase) dTBase = b.dTBase; } catch (e) {}
+            const th1 = Math.max(5.6, dTBase * 1.455), th2 = Math.max(7.6, dTBase * 1.974), th3 = Math.max(10.5, dTBase * 2.727);
+            const lvl = v => (typeof v !== "number" ? 0 : v > th3 ? 3 : v >= th2 ? 2 : v >= th1 ? 1 : 0);
+            const eps = scanSeriesEpisodes_(vals, lvl, 15);
+            eps.forEach(ep => alerts.push({ time: timeSeriesDates[ep.peakIdx], index: ep.peakIdx, tag: "TT142-TT145",
+              zhName: "熱端溫差 TT142-TT145", name: "TT142-TT145", unit: "°C", val: ep.peak, type: "DTEMP",
+              level: ep.level >= 3 ? "danger" : "warning",
+              rule: `熱端溫差${names[ep.level]}：${ep.startTime} ~ ${ep.endTime}，持續 ${Math.round(ep.durationMin)} 分鐘，峰值 ${ep.peak.toFixed(2)} °C（門檻 ${th1.toFixed(1)}/${th2.toFixed(1)}/${th3.toFixed(1)}，基準 ${dTBase} °C）。處置：查冷箱冰堵與冷量回收，配合 ΔPnorm 判讀` }));
+            const lat = seriesLatest_(vals);
+            const trend = lat && lvl(lat.val) === 0 ? !!dpTrendWarning_(vals, { advisory: th1 }) : false;
+            cards.push({ label: "熱端溫差", type: "DTEMP", curLevel: lat ? lvl(lat.val) : 0, trend,
+              detail: `最新 ΔT ${lat ? lat.val.toFixed(2) : "-"} °C（${lat ? lat.time : "-"}）・門檻 ${th1.toFixed(1)}/${th2.toFixed(1)}/${th3.toFixed(1)}（基準 ${dTBase} °C）`,
+              sub: `全區間事件段 ${eps.length} 段${eps.length ? "，最高" + names[Math.max(...eps.map(e => e.level))] : ""}${trend ? "；日中位數上升趨勢" : ""}` });
+          }
+        }
+        // 3) LIN 存量：液位 <=50/40/35、至 40% runway <=72/24 hr、消耗速率較前三段 +20%
+        try {
+          const lin = (typeof window.analyzeLinTankDataset === "function") ? window.analyzeLinTankDataset() : null;
+          if (lin && typeof lin.latestPct === "number") {
+            let level = lin.latestPct <= 35 ? 3 : lin.latestPct <= 40 ? 2 : lin.latestPct <= 50 ? 1 : 0;
+            if (lin.runway40Hr !== null && lin.runway40Hr !== undefined) {
+              if (lin.runway40Hr <= 24) level = Math.max(level, 2);
+              else if (lin.runway40Hr <= 72) level = Math.max(level, 1);
+            }
+            const segs = (lin.consumptionSegments || []).filter(s => s.consumePerDay > 0);
+            let surge = null;
+            if (segs.length >= 2) {
+              const recent = segs[segs.length - 1].consumePerDay;
+              const prev = segs.slice(-4, -1);
+              const avg = prev.reduce((a, s) => a + s.consumePerDay, 0) / prev.length;
+              if (avg > 0 && recent >= avg * 1.2) { surge = (recent / avg - 1) * 100; level = Math.max(level, 1); }
+            }
+            if (level >= 1) alerts.push({ time: lin.latestTime, index: rawDataset.length - 1, tag: lin.pctMeta ? lin.pctMeta.tag : "LT_N2_PCT",
+              zhName: "LIN 存量預警", name: lin.pctMeta ? lin.pctMeta.tag : "LT_N2_PCT", unit: "%", val: lin.latestPct, type: "LIN",
+              level: level >= 3 ? "danger" : "warning",
+              rule: `LIN 存量${names[level]}：最新液位 ${lin.latestPct.toFixed(1)}%，至 40% 預估 ${lin.runway40Hr !== null && lin.runway40Hr !== undefined ? lin.runway40Hr.toFixed(1) + " hr（" + lin.runway40Eta + "）" : "-"}${surge !== null ? `，消耗速率較前段平均增加 ${surge.toFixed(0)}%` : ""}。處置：安排補液並確認客戶用量` });
+            cards.push({ label: "LIN 存量", type: "LIN", curLevel: level, trend: false,
+              detail: `最新液位 ${lin.latestPct.toFixed(1)}%（${lin.latestTime || "-"}）・至 40% ${lin.runway40Hr !== null && lin.runway40Hr !== undefined ? lin.runway40Hr.toFixed(1) + " hr" : "-"}`,
+              sub: `消耗 ${lin.recentConsumePerDay ? lin.recentConsumePerDay.toFixed(2) : (lin.avgConsumePerDay ? lin.avgConsumePerDay.toFixed(2) : "-")} %/天${surge !== null ? `，較前段平均 +${surge.toFixed(0)}%` : ""}` });
+          }
+        } catch (e) {}
+        // 4) 數據品質：時間缺口、空白測點、取樣間隔
+        try {
+          const times = timeSeriesDates.map(t => new Date(String(t).replace(" ", "T")).getTime()).filter(t => !isNaN(t));
+          const steps = [];
+          for (let i = 1; i < times.length; i++) { const d = (times[i] - times[i - 1]) / 60000; if (d > 0) steps.push(d); }
+          const medStep = steps.length ? median_(steps) : null;
+          const gaps = medStep ? steps.filter(d => d > medStep * 3) : [];
+          const maxGap = gaps.length ? Math.max(...gaps) : 0;
+          const blank = (parameterMetadata || []).filter(m => !m.isCalculated && (m.validCount === 0)).map(m => m.tag);
+          const level = (gaps.length > 0 || blank.length > 0) ? 1 : 0;
+          if (level >= 1) alerts.push({ time: timeSeriesDates[timeSeriesDates.length - 1], index: rawDataset.length - 1, tag: "DATA",
+            zhName: "數據品質", name: "DATA", unit: "", val: gaps.length, type: "DATAQ", level: "warning",
+            rule: `數據品質注意：時間缺口 ${gaps.length} 處（最大 ${maxGap.toFixed(0)} 分鐘，正常間隔約 ${medStep ? medStep.toFixed(0) : "-"} 分鐘）${blank.length ? "；空白測點 " + blank.join("、") : ""}。判讀前先確認紀錄完整性` });
+          cards.push({ label: "數據品質", type: "DATAQ", curLevel: level, trend: false,
+            detail: `${rawDataset.length.toLocaleString()} 筆・取樣間隔約 ${medStep ? medStep.toFixed(0) : "-"} 分鐘・缺口 ${gaps.length} 處${maxGap ? "（最大 " + maxGap.toFixed(0) + " 分鐘）" : ""}`,
+            sub: blank.length ? `空白測點：${blank.join("、")}` : "無空白測點" });
+        } catch (e) {}
+      } catch (e) {}
+      extraAlertState = { cards };
+      return alerts;
+    }
+    window.scanExtraAlerts_ = scanExtraAlerts_;
     window.scanDpAlerts_ = scanDpAlerts_; window.refreshDpAlerts_ = refreshDpAlerts_;
 
     // Global Application State
@@ -3568,6 +3709,9 @@ License: MIT
       let spikeCount = 0;
       let icingCount = 0;
       let molsieveCount = 0;
+      let dewpointCount = 0;
+      let dtempCount = 0;
+      let linCount = 0;
       const len = activeAlerts.length;
       for (let i = 0; i < len; i++) {
         const t = activeAlerts[i].type;
@@ -3576,6 +3720,9 @@ License: MIT
         else if (t === "SPIKE") spikeCount++;
         else if (t === "ICING") icingCount++;
         else if (t === "MOLSIEVE") molsieveCount++;
+        else if (t === "DEWPOINT") dewpointCount++;
+        else if (t === "DTEMP") dtempCount++;
+        else if (t === "LIN") linCount++;
       }
       const chipAll = document.getElementById("chipAlertAll");
       const chipHigh = document.getElementById("chipAlertHigh");
@@ -3589,6 +3736,12 @@ License: MIT
       const chipMolsieve = document.getElementById("chipAlertMolsieve");
       if (chipIcing) chipIcing.innerText = `冰堵 (${icingCount})`;
       if (chipMolsieve) chipMolsieve.innerText = `分子篩 (${molsieveCount})`;
+      const chipDewpoint = document.getElementById("chipAlertDewpoint");
+      const chipDtemp = document.getElementById("chipAlertDtemp");
+      const chipLin = document.getElementById("chipAlertLin");
+      if (chipDewpoint) chipDewpoint.innerText = `露點 (${dewpointCount})`;
+      if (chipDtemp) chipDtemp.innerText = `溫差 (${dtempCount})`;
+      if (chipLin) chipLin.innerText = `LIN (${linCount})`;
     }
 
     // Update Status and Truncation Summary Bar below Filter Chips (Options C & D)
@@ -3740,7 +3893,7 @@ License: MIT
       if (target) {
         target.classList.add("active");
       } else {
-        const fallback = document.getElementById(type === "HIGH" ? "chipAlertHigh" : type === "LOW" ? "chipAlertLow" : type === "SPIKE" ? "chipAlertSpike" : type === "ICING" ? "chipAlertIcing" : type === "MOLSIEVE" ? "chipAlertMolsieve" : "chipAlertAll");
+        const fallback = document.getElementById(type === "HIGH" ? "chipAlertHigh" : type === "LOW" ? "chipAlertLow" : type === "SPIKE" ? "chipAlertSpike" : type === "ICING" ? "chipAlertIcing" : type === "MOLSIEVE" ? "chipAlertMolsieve" : type === "DEWPOINT" ? "chipAlertDewpoint" : type === "DTEMP" ? "chipAlertDtemp" : type === "LIN" ? "chipAlertLin" : "chipAlertAll");
         if (fallback) fallback.classList.add("active");
       }
       renderAlertList();
