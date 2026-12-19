@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.1 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.4.2 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.2</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1677,7 +1677,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.2</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -2417,9 +2417,9 @@ License: MIT
         const trendOnly = k.curLevel === 0 && k.trend;
         const color = trendOnly ? "#facc15" : colors[k.curLevel];
         const status = k.latest === null ? "無可判讀數據"
-          : k.trailingInvalid > 30 ? `低流量/停機待判讀（最新 ${k.latestTime}）`
           : trendOnly ? `趨勢注意（約 ${k.trend.etaDays.toFixed(1)} 天碰一級門檻）`
-          : names[k.curLevel] + (k.curLevel >= 1 ? `（持續 ${Math.round(k.curRunMin)} 分鐘）` : "");
+          : names[k.curLevel] + (k.curLevel >= 1 ? `（持續 ${Math.round(k.curRunMin)} 分鐘）` : "")
+            + (k.trailingInvalid > 30 ? `（尾端低流量/停機，最新可判讀 ${k.latestTime}）` : "");
         return `<div onclick="filterAlerts('${k.type}')" title="點擊篩選右側${k.label}事件段" style="flex:1;min-width:260px;cursor:pointer;background:rgba(15,23,42,0.72);border:1px solid ${color}66;border-left:5px solid ${color};border-radius:8px;padding:10px 14px;">
           <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#e2e8f0;">
             <span style="width:11px;height:11px;border-radius:50%;background:${color};box-shadow:0 0 9px ${color};display:inline-block;"></span>
