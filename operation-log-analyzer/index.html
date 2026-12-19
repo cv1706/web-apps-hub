@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.5 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.4.6 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.5</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.6</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1677,7 +1677,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.5</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.6</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1779,6 +1779,11 @@ License: MIT
               <li><strong>基準注意</strong>：Q0 與基準 ΔPnorm 由各機台自己紀錄的穩定區間自動計算，可手動微調鎖定；紀錄本身異常時自動基準會把異常當正常，確認後應鎖定基準，不要套用其他機型的數值。</li>
               <li><strong>自動警示（V5.4.0）</strong>：冷箱機型上傳、切換機台或基準/Q0 變更後自動掃描，主畫面出現「冷箱冰堵」「分子篩老化」狀態燈（綠正常／黃一級／橘二級／紅三級），顯示最新 ΔPnorm、門檻與全區間事件段數。ΔPnorm 連續超一級門檻 15 分鐘以上抓成一筆事件段，進右側清單「冰堵／分子篩」分類並置於全部清單最前，點事件聚焦峰值時刻，圖上以色帶標出超標區間。複合條件（熱端溫差、AIT119 露點、LT131、AT116）標示已確認／待確認，不擋警示。趨勢預警：近 3 日中位數連升且已達一級門檻 92%、依斜率 7 天內碰門檻時，狀態燈顯示趨勢注意。此為上傳後掃描警示，非即時推播。</li>
               <li><strong>預警公式</strong>：冷箱 ΔP<sub>CB,norm</sub>＝(PT144−PT146)×(Q0/Q_AIR_CB)²；前處理 ΔP<sub>Pre,norm</sub>＝(PT190−PT144)×(Q0/Q_AIR_CB)²。Q0 與基準 ΔPnorm 由各機台紀錄穩定區間（Q 在中位數 ±15% 內、非停機）取中位數自動計算，可手動鎖定。分級門檻＝基準×比例：冷箱一級 ×1.086、二級 ×1.186、三級 ×1.320；前處理一級 ×1.116、二級 ×1.322、三級 ×1.566（比例源自 YEASHIN 規格 401.5→436/476/530、242.8→271/321/380，不可把 YEASHIN 絕對值套其他機型）。觸發：ΔPnorm 連續 ≥一級門檻持續 15 分鐘以上抓成一段，等級以段內峰值判定；Q_AIR_CB &lt; 0.5Q0 低流量/停機不判讀、尖峰不算。複合確認：冷箱熱端溫差 TT142−TT145 ≥5.6°C（5.6–7.5 一級／7.6–10.5 二級／&gt;10.5 三級）、AIT119 &gt;−90°C、LT131 波動 &gt;20%、AT116 &gt;1 ppm 任一成立標已確認；分子篩 AIT119 &gt;−90°C 標已確認，否則待確認（不擋警示）。趨勢預警：近 3 日 ΔPnorm 中位數連升、最新日中位數 ≥一級門檻 92% 且近 7 日中位數迴歸斜率推估 7 天內碰門檻。原始壓降等效門檻＝ΔPnorm 門檻×(Q/Q0)²，Q=0.8Q0/1.2Q0 時分別為 0.64/1.44 倍。</li>
+              <li><strong>冷箱冰堵／乾冰堵塞（Cold Box Icing / CO₂ Plugging）分級預警表</strong>（Yang 提供規格，數值為 TW_YEASHIN_T5 基準工況 Q0=1,360 Nm³/h、冷箱基準 ΔPnorm 401.5 mbar、前處理基準 242.8 mbar；其他機型系統以基準比例換算門檻）：壓降與流量平方成正比（ΔP ∝ Q²/P），ΔPnorm＝ΔP_actual×(1360/Q_AIR_CB)² 消除流量波動。深冷板翅式換熱器（BAHX）流道僅 2–3 mm，水分結冰或 CO₂ 乾冰累積使截面積縮小、局部偏流、傳熱惡化；觸發需持續大於 15 分鐘排除切換瞬態。
+                <br>・<strong>正常綠燈</strong>：ΔP<sub>CB,norm</sub> 380–435 mbar；原始壓降峰值（滿載 1,430 Nm³/h）&lt;480 mbar；熱端溫差 TT142−TT145 2.5–5.5°C。判讀：流道潔淨、兩相流分布均勻、冷量回收最佳。處置：例行記錄，無需介入。
+                <br>・<strong>一級注意</strong>：ΔP<sub>CB,norm</sub> 436–475 mbar（+8–18%）；溫差 5.6–7.5°C（排除環境高溫 TT192 干擾）。判讀：早期微冰堵/通道偏流，局部微量 H₂O/CO₂ 附著。處置：核查 AIT119 露點是否微升（如 −100.3→−95°C 以上）；縮短分子篩再生週期 75→65 分鐘加強除水除碳。
+                <br>・<strong>二級警報</strong>：ΔP<sub>CB,norm</sub> 476–530 mbar（+19–32%）；溫差 7.6–10.5°C；PT144 被迫抬升且 QN2 產量下滑。判讀：中度通道堵塞，熱端冷量無法回收、冷損顯著。處置：降進氣至 1,100–1,200 Nm³/h、液氮儲槽補壓；規劃 7 天內 Derime/Defrost，乾燥氮氣加溫至 +20°C 以上融冰。
+                <br>・<strong>三級跳機/停機</strong>：ΔP<sub>CB,norm</sub> &gt;530 mbar（或原始壓降持續 &gt;560 mbar）；溫差 &gt;10.5°C；LT131 劇烈波動或 AT116 &gt;1 ppm。判讀：嚴重冰堵或板翅超壓風險，精餾塔熱平衡崩潰。處置：有序停機、切斷進氣、隔離冷箱、備援液氮蒸發；嚴禁強行提高空壓機壓力硬推，避免芯體內漏。</li>
               <li><strong>前處理分子篩老化與吸附床劣化（Adsorber R01/R02）分級預警表</strong>（Yang 提供規格，數值為 TW_YEASHIN_T5 基準工況；其他機型系統以基準比例換算門檻）：本機組採無熱/微熱再生變壓吸附（TC_DESSIC 週期 75 min），分子篩為活性氧化鋁＋13X 分子篩，老化表現為粉化導致壓降上升，或孔道中毒導致吸附容量衰減（穿透時間縮短）；觀察單塔切換週期末段數值。
                 <br>・<strong>正常綠燈</strong>：ΔP<sub>Pre,norm</sub> 220–270 mbar；AIT119 &lt;−95.0°C（規格時 −100.3°C）；TT123 再生吹掃氣溫 25–46°C 穩定。判讀：顆粒完整、空隙率正常、容量充足、無水分/CO₂ 穿透。處置：維持 75 分鐘再生時序。
                 <br>・<strong>一級注意</strong>：ΔP<sub>Pre,norm</sub> 271–320 mbar（較基準 +12–32%）；週期末段（第 65–75 分鐘）AIT119 週期性抬頭至 −90～−80°C。判讀：早期粉化或吸附前緣推進，均壓閥切換衝擊（曾出現 −1,471 mbar 負壓差）造成表層磨損粉化，或前端氧化鋁受油霧污染。處置：調慢均壓閥開啟速度消除負壓衝擊；檢查空壓機出口除油過濾器壓差與 K01 分離器排水，防液態水/油霧進塔。
