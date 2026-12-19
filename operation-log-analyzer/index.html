@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.4.3 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.4.4 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1075,7 +1075,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.3</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.4</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1677,7 +1677,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.3</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.4.4</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1778,6 +1778,7 @@ License: MIT
               <li><strong>顯示規則</strong>：ΔPnorm 跟隨母測點——關閉冷箱壓降時冷箱 ΔPnorm 一併隱藏，關閉前處理壓降時前處理 ΔPnorm 一併隱藏；母測點開啟或事件定位到該測點時一併顯示。雙 Y 軸左軸選冷箱／前處理壓降時自動疊加對應 ΔPnorm 與門檻線。</li>
               <li><strong>基準注意</strong>：Q0 與基準 ΔPnorm 由各機台自己紀錄的穩定區間自動計算，可手動微調鎖定；紀錄本身異常時自動基準會把異常當正常，確認後應鎖定基準，不要套用其他機型的數值。</li>
               <li><strong>自動警示（V5.4.0）</strong>：冷箱機型上傳、切換機台或基準/Q0 變更後自動掃描，主畫面出現「冷箱冰堵」「分子篩老化」狀態燈（綠正常／黃一級／橘二級／紅三級），顯示最新 ΔPnorm、門檻與全區間事件段數。ΔPnorm 連續超一級門檻 15 分鐘以上抓成一筆事件段，進右側清單「冰堵／分子篩」分類並置於全部清單最前，點事件聚焦峰值時刻，圖上以色帶標出超標區間。複合條件（熱端溫差、AIT119 露點、LT131、AT116）標示已確認／待確認，不擋警示。趨勢預警：近 3 日中位數連升且已達一級門檻 92%、依斜率 7 天內碰門檻時，狀態燈顯示趨勢注意。此為上傳後掃描警示，非即時推播。</li>
+              <li><strong>預警公式</strong>：冷箱 ΔP<sub>CB,norm</sub>＝(PT144−PT146)×(Q0/Q_AIR_CB)²；前處理 ΔP<sub>Pre,norm</sub>＝(PT190−PT144)×(Q0/Q_AIR_CB)²。Q0 與基準 ΔPnorm 由各機台紀錄穩定區間（Q 在中位數 ±15% 內、非停機）取中位數自動計算，可手動鎖定。分級門檻＝基準×比例：冷箱一級 ×1.086、二級 ×1.186、三級 ×1.320；前處理一級 ×1.116、二級 ×1.322、三級 ×1.566（比例源自 YEASHIN 規格 401.5→436/476/530、242.8→271/321/380，不可把 YEASHIN 絕對值套其他機型）。觸發：ΔPnorm 連續 ≥一級門檻持續 15 分鐘以上抓成一段，等級以段內峰值判定；Q_AIR_CB &lt; 0.5Q0 低流量/停機不判讀、尖峰不算。複合確認：冷箱熱端溫差 TT142−TT145 ≥5.6°C（5.6–7.5 一級／7.6–10.5 二級／&gt;10.5 三級）、AIT119 &gt;−90°C、LT131 波動 &gt;20%、AT116 &gt;1 ppm 任一成立標已確認；分子篩 AIT119 &gt;−90°C 標已確認，否則待確認（不擋警示）。趨勢預警：近 3 日 ΔPnorm 中位數連升、最新日中位數 ≥一級門檻 92% 且近 7 日中位數迴歸斜率推估 7 天內碰門檻。原始壓降等效門檻＝ΔPnorm 門檻×(Q/Q0)²，Q=0.8Q0/1.2Q0 時分別為 0.64/1.44 倍。</li>
             </ul>
           </div>
           <div class="help-card">
