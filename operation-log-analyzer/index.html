@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.5.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.5.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -625,9 +625,10 @@ License: MIT
     .inspector-panel.expanded {
       position: fixed !important;
       top: 16px !important;
+      left: 16px !important;
       right: 16px !important;
       bottom: 16px !important;
-      width: min(860px, calc(100vw - 32px)) !important;
+      width: auto !important;
       max-height: none !important;
       z-index: 1200 !important;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
@@ -1082,7 +1083,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1223,7 +1224,7 @@ License: MIT
           偏差與警示事件清單
         </div>
         <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-          <button class="toggle-all-btn" id="btnToggleInspectorExpand" onclick="toggleInspectorExpand()" style="font-size: 0.7rem; padding: 2px 7px; color: #e0f2fe; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5);" title="展開或還原異常參數清單檢視空間">展開</button>
+          <button class="toggle-all-btn" id="btnToggleInspectorExpand" onclick="toggleInspectorExpand()" style="font-size: 0.7rem; padding: 2px 7px; color: #e0f2fe; background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.5);" title="全螢幕顯示事件清單（Esc 還原）">⛶ 全螢幕</button>
           <button class="toggle-all-btn" onclick="openAlertSummaryModal()" style="font-size: 0.7rem; padding: 2px 7px; color: #38bdf8; border-color: rgba(56, 189, 248, 0.4);" title="開啟測點警報聚合統計分析總表">統計總表</button>
           <button class="toggle-all-btn" onclick="clearAnomalyMarkers()" style="font-size: 0.7rem; padding: 2px 7px; color: #94a3b8;" title="清除圖形上的異常標記與垂直對齊線">清除標記</button>
           <span class="badge zero" id="alertBadge">0 正常</span>
@@ -1573,6 +1574,7 @@ License: MIT
         </div>
 
         <!-- KPI / Summary Strip for Chart Tabs -->
+        <div id="corrTargetsBar" style="display: none; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155; border-radius: 6px; padding: 7px 12px; margin-bottom: 10px; font-size: 0.78rem;"></div>
         <div id="priorityTargetsBar" style="display: none; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(15, 23, 42, 0.72); border: 1px solid #334155; border-radius: 6px; padding: 7px 12px; margin-bottom: 10px; font-size: 0.78rem;"></div>
         <div id="analyticsMetricStrip" style="position: relative; z-index: 1; display: none; flex-wrap: wrap; gap: 14px; align-items: center; background: #1e293b; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; margin-bottom: 12px; font-size: 0.8rem; color: #cbd5e1;"></div>
 
@@ -1687,7 +1689,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.5.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -4652,6 +4654,8 @@ License: MIT
         : null;
 
       const levelColor = latestPct <= 35 ? "#ef4444" : (latestPct <= 50 ? "#f59e0b" : "#34d399");
+      let linOpen = false;
+      try { linOpen = localStorage.getItem("ola_lin_panel_open") === "1"; } catch (e) {}
       const refHr = recentConsumePerHr !== null ? recentConsumePerHr : avgConsumePerHr;
       const refDay = recentConsumePerDay !== null ? recentConsumePerDay : avgConsumePerDay;
 
@@ -4721,13 +4725,16 @@ License: MIT
                 <span style="color:#38bdf8;">液氮儲槽（LIN Tank）週期消耗與補液分析看板</span>
                 <span class="badge" style="background:rgba(56,189,248,0.16); color:#7dd3fc; border-color:rgba(56,189,248,0.35);">${pctMeta.tag}</span>
               </div>
-              <div style="display:flex; gap:8px; align-items:center;">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span style="font-size:0.8rem; color:#cbd5e1;">最新液位 <strong style="color:${levelColor};">${latestPct.toFixed(1)}%</strong>・消耗 ${refDay !== null ? refDay.toFixed(2) + " %/天" : "-"}・至 40% ${runway40Hr !== null ? runway40Hr.toFixed(1) + " hr" : "-"}・消耗段 ${(consumptionSegments || []).length} 段</span>
+                <button class="toggle-all-btn lin-panel-toggle" onclick="toggleLinPanel_()" style="color:#7dd3fc; border-color:rgba(56,189,248,0.5);">${linOpen ? "▲ 收合" : "▼ 展開"}</button>
                 <button class="toggle-all-btn" onclick="copyLinTankRefillsTSV()" style="color:#34d399; border-color:rgba(52,211,153,0.4);">複製補液紀錄 (TSV)</button>
                 <button class="toggle-all-btn" onclick="copyLinTankConsumptionTSV()" style="color:#f59e0b; border-color:rgba(245,158,11,0.4);">複製消耗週期 (TSV)</button>
               </div>
             </div>
           </div>
 
+          <div class="lin-panel-body" style="display:${linOpen ? "block" : "none"};">
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px;">
             <div class="stat-card" style="padding:10px 12px;">
               <span class="stat-label">最新儲槽液位</span>
@@ -4802,11 +4809,19 @@ License: MIT
               </tbody>
             </table>
           </div>
+          </div>
         </div>
       `;
       container.style.display = "block";
     }
 
+    function toggleLinPanel_() {
+      let open = false;
+      try { open = localStorage.getItem("ola_lin_panel_open") !== "1"; localStorage.setItem("ola_lin_panel_open", open ? "1" : "0"); } catch (e) { open = true; }
+      document.querySelectorAll(".lin-panel-body").forEach(b => b.style.display = open ? "block" : "none");
+      document.querySelectorAll(".lin-panel-toggle").forEach(b => b.innerText = open ? "▲ 收合" : "▼ 展開");
+    }
+    window.toggleLinPanel_ = toggleLinPanel_;
     function copyLinTankRefillsTSV() {
       if (!latestLinTankAnalysis || !latestLinTankAnalysis.refills) return;
       const header = ["次序", "補液開始時間", "補液結束時間", "耗時(hr)", "補前液位(%)", "補後液位(%)", "單次補液量(%)"].join("\t");
@@ -5179,6 +5194,7 @@ License: MIT
     }
 
     function focusChartTimestamp(index, timeStr, alertObj, itemDom) {
+      try { const ip = document.getElementById("inspectorPanel"); if (ip && ip.classList.contains("expanded") && typeof toggleInspectorExpand === "function") toggleInspectorExpand(false); } catch (e) {}
       if (!rawDataset || chartInstances.length === 0) return;
       const total = rawDataset.length;
 
@@ -5458,6 +5474,61 @@ License: MIT
       }
     }
 
+    // ===== 相關數據膠囊：左軸變動自動算正/負相關，點膠囊設右軸對照 =====
+    let corrCacheKey_ = "";
+    function renderCorrTargetsBar_(leftMeta, range) {
+      const bar = document.getElementById("corrTargetsBar");
+      if (!bar || !leftMeta) return;
+      const cacheKey = leftMeta.key + "|" + range.startIdx + "|" + range.endIdx + "|" + rawDataset.length;
+      if (cacheKey === corrCacheKey_ && bar.innerHTML) { bar.style.display = "flex"; return; }
+      corrCacheKey_ = cacheKey;
+      const n = range.endIdx - range.startIdx + 1;
+      const step = Math.max(1, Math.floor(n / 5000));
+      const leftBase = String(leftMeta.tag || "").replace(/_VAL$/i, "");
+      const xs = [];
+      for (let i = range.startIdx; i <= range.endIdx; i += step) {
+        const v = rawDataset[i][leftMeta.key];
+        xs.push(typeof v === "number" && isFinite(v) ? v : null);
+      }
+      const results = [];
+      parameterMetadata.forEach(m => {
+        if (m.key === leftMeta.key) return;
+        if (m.validCount !== undefined && m.validCount < 2) return;
+        // 排除含左軸本身的衍生測點假相關（如 PT144 與 PT144-PT146）
+        if (m.isCalculated && leftBase && String(m.tag || "").toUpperCase().indexOf(leftBase.toUpperCase()) !== -1) return;
+        let cnt = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, k = 0;
+        for (let i = range.startIdx; i <= range.endIdx; i += step, k++) {
+          const x = xs[k], y = rawDataset[i][m.key];
+          if (x === null || typeof y !== "number" || !isFinite(y)) continue;
+          cnt++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+        }
+        if (cnt < 30) return;
+        const cov = sxy - sx * sy / cnt, vx = sxx - sx * sx / cnt, vy = syy - sy * sy / cnt;
+        if (vx <= 0 || vy <= 0) return;
+        const r = cov / Math.sqrt(vx * vy);
+        if (isFinite(r)) results.push({ meta: m, r });
+      });
+      const pos = results.filter(o => o.r >= 0.5).sort((a, b) => b.r - a.r).slice(0, 6);
+      const neg = results.filter(o => o.r <= -0.5).sort((a, b) => a.r - b.r).slice(0, 3);
+      const pill = (o, isNeg) => {
+        const col = isNeg ? "#fda4af" : "#6ee7b7", bdr = isNeg ? "#f43f5e" : "#10b981";
+        const bg = isNeg ? "rgba(244,63,94,0.12)" : "rgba(16,185,129,0.12)";
+        const safeK = String(o.meta.key).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button type="button" onclick="pickCorrTarget_('${safeK}')" title="點選設到右 Y 軸與 ${leftMeta.tag} 對照" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${o.meta.tag} ${o.meta.zhName && o.meta.zhName !== o.meta.tag ? o.meta.zhName + " " : ""}r=${o.r.toFixed(2)}</button>`;
+      };
+      const title = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🔗 與 ${leftMeta.tag} 相關數據（點選設右軸對照）：</span>`;
+      bar.innerHTML = title + (pos.length || neg.length
+        ? pos.map(o => pill(o, false)).join("") + neg.map(o => pill(o, true)).join("")
+        : `<span style="color:#64748b;">無明顯相關測點（|r| &lt; 0.5）</span>`);
+      bar.style.display = "flex";
+    }
+    function pickCorrTarget_(key) {
+      const rSel = document.getElementById("anaDualRight1");
+      if (!rSel) return;
+      rSel.value = key;
+      renderDualYChart();
+    }
+    window.pickCorrTarget_ = pickCorrTarget_;
     // Modal & Threshold Configuration
     function renderPriorityTargetsBar_(startIdx, endIdx) {
       const bar = document.getElementById("priorityTargetsBar");
@@ -6630,8 +6701,8 @@ License: MIT
       panel.classList.toggle("expanded", shouldExpand);
       if (backdrop) backdrop.classList.toggle("visible", shouldExpand);
       if (btn) {
-        btn.innerText = shouldExpand ? "還原" : "展開";
-        btn.title = shouldExpand ? "還原右側異常清單面板大小 (Esc)" : "展開異常參數清單以檢視完整內容";
+        btn.innerText = shouldExpand ? "✕ 還原" : "⛶ 全螢幕";
+        btn.title = shouldExpand ? "還原右側異常清單面板大小 (Esc)" : "全螢幕顯示事件清單";
       }
     }
 
@@ -6970,6 +7041,7 @@ License: MIT
       const rightVal = document.getElementById("anaDualRight1").value;
       const rightMeta = rightVal ? getMetaByKey(rightVal) : null;
       const scaleMode = document.getElementById("anaDualScaleMode")?.value || "auto";
+      try { renderCorrTargetsBar_(leftMeta, range); } catch (e) {}
       const chart = ensureAnalyticsChart();
 
       const dispIdx = displaySampleIndices_(range.startIdx, range.endIdx, 4000);
