@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.9.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.9.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -57,8 +57,56 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"><\/script>');
     }
 
+
+    // V5.9.1: 圖表 tooltip 卡住修復——開任何 modal/overlay、滑鼠離開圖表、Esc 時強制隱藏
+    function hideAllChartTooltips_() {
+      try {
+        const insts = [];
+        try { if (typeof chartInstances !== "undefined" && Array.isArray(chartInstances)) insts.push(...chartInstances); } catch (e) {}
+        try { if (typeof analyticsChartInstance !== "undefined" && analyticsChartInstance) insts.push(analyticsChartInstance); } catch (e) {}
+        try { if (typeof phase2ChartInst_ !== "undefined" && phase2ChartInst_) insts.push(phase2ChartInst_); } catch (e) {}
+        insts.forEach(c => { try { c.dispatchAction({ type: "hideTip" }); } catch (e) {} });
+      } catch (e) {}
+      // 保險：直接隱藏殘留 tooltip DOM（ECharts 下次 show 會自行恢復 opacity）
+      try {
+        document.querySelectorAll(".echarts-tooltip").forEach(el => { el.style.opacity = "0"; el.style.visibility = "hidden"; });
+        document.querySelectorAll("div").forEach(el => {
+          if (el.style && (el.style.zIndex === "9999999" || el.style.zIndex === "99999999")) { el.style.opacity = "0"; el.style.visibility = "hidden"; }
+        });
+      } catch (e) {}
+    }
+    window.hideAllChartTooltips_ = hideAllChartTooltips_;
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") hideAllChartTooltips_();
+    }, true);
+    document.addEventListener("mouseout", function(e) {
+      const dom = e.target && e.target.closest ? e.target.closest("[_echarts_instance_]") : null;
+      if (dom && !(e.relatedTarget && dom.contains(e.relatedTarget))) hideAllChartTooltips_();
+    }, true);
+    document.addEventListener("DOMContentLoaded", function() {
+      // 任一 modal/overlay 由隱藏變顯示時隱藏 tooltip（涵蓋動態建立的 overlay）
+      const seen = new WeakMap();
+      const check = (mutations) => {
+        // 只處理 modal/overlay 本身的屬性變化，避免 tooltip 移動時頻繁觸發
+        const targets = new Set();
+        (mutations || []).forEach(m => {
+          const el = m.target;
+          if (el && el.classList && (el.classList.contains("modal-backdrop") || el.classList.contains("inspector-panel") ||
+              el.classList.contains("inspector-backdrop") || el.id === "t5ThresholdModal" || el.id === "t5ReportFsModal")) targets.add(el);
+        });
+        targets.forEach(el => {
+          const vis = el.classList.contains("expanded") || el.classList.contains("visible") ||
+            (el.style.display && el.style.display !== "none");
+          if (vis && !seen.get(el)) hideAllChartTooltips_();
+          seen.set(el, vis);
+        });
+      };
+      new MutationObserver(check).observe(document.body, { attributes: true, attributeFilter: ["style", "class"], subtree: true });
+    });
+
     // Help / User Guide Modal
     function openHelpModal() {
+      hideAllChartTooltips_();
       const modal = document.getElementById("helpModal");
       if (modal) modal.style.display = "flex";
     }
@@ -834,6 +882,10 @@ License: MIT
       z-index: 9999;
     }
 
+    /* V5.9.1: ECharts tooltip 預設 z-index 9999999 會壓過 modal(9999) 且卡住不消失；
+       主圖 tooltip 降至 modal 之下，modal 內圖表 tooltip 維持在 modal 內容之上 */
+    .echarts-tooltip { z-index: 9000 !important; }
+    .modal-backdrop .echarts-tooltip { z-index: 10000 !important; }
     .modal-box {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -1102,7 +1154,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1734,7 +1786,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -3315,7 +3367,7 @@ License: MIT
         phase2ChartInst_ = echarts.init(dom, "dark");
         phase2ChartInst_.setOption({
           backgroundColor: "transparent", animation: false,
-          tooltip: { trigger: "axis" },
+          tooltip: { className: "echarts-tooltip", trigger: "axis" },
           legend: { textStyle: { color: "#94a3b8", fontSize: 11 }, top: 0 },
           grid: { left: "6%", right: "6%", top: "16%", bottom: "14%" },
           xAxis: { type: "category", data: weeks.map(w => w.label + " " + w.start.slice(5)), axisLabel: { color: "#64748b", fontSize: 10 } },
@@ -3393,6 +3445,7 @@ License: MIT
       </div>`;
     }
     function openWeeklyReport_() {
+      hideAllChartTooltips_();
       if (!phase2State) computePhase2_();
       const modal = document.getElementById("weeklyReportModal");
       const bodyEl = document.getElementById("weeklyReportBody");
@@ -4514,6 +4567,7 @@ License: MIT
 
     // Modal Operations for Custom Calculation Formulas
     function openFormulaModal() {
+      hideAllChartTooltips_();
       if (!rawDataset) {
         alert("請先載入 CSV 檔案！");
         return;
@@ -5261,7 +5315,7 @@ License: MIT
         const option = {
           backgroundColor: "transparent",
           animation: false,
-          tooltip: {
+          tooltip: { className: "echarts-tooltip",
             trigger: "axis",
             axisPointer: { type: "cross", snap: true },
             backgroundColor: "rgba(15, 23, 42, 0.95)",
@@ -6824,6 +6878,7 @@ License: MIT
     }
 
     function openThresholdModal() {
+      hideAllChartTooltips_();
       if (!rawDataset) {
         alert("請先載入 CSV 檔案！");
         return;
@@ -6998,6 +7053,7 @@ License: MIT
     let isAlertSummarySortDesc = true;
 
     function openAlertSummaryModal() {
+      hideAllChartTooltips_();
       const alerts = typeof getActiveAlerts === "function" ? getActiveAlerts() : detectedAlerts;
       if (!alerts || alerts.length === 0) {
         alert("目前圖面無任何可分析之警示事件！若已啟用圖面同步隱藏，請確認是否有可見之警報測點。");
@@ -7684,6 +7740,7 @@ License: MIT
     }
 
     function openIntervalMetricsModal(startIdx, endIdx) {
+      hideAllChartTooltips_();
       if (startIdx === undefined || endIdx === undefined) {
         if (currentMeasureInterval) {
           startIdx = currentMeasureInterval.startIdx;
@@ -7913,6 +7970,7 @@ License: MIT
 
     // Inspector Panel Expand / Collapse Toggle
     function toggleInspectorExpand(forceState) {
+      hideAllChartTooltips_();
       const panel = document.getElementById("inspectorPanel");
       const backdrop = document.getElementById("inspectorBackdrop");
       const btn = document.getElementById("btnToggleInspectorExpand");
@@ -7948,6 +8006,7 @@ License: MIT
     let activeAnalyticsTab = "dualY";
 
     function openAnalyticsModal() {
+      hideAllChartTooltips_();
       if (!rawDataset || rawDataset.length === 0 || parameterMetadata.length === 0) {
         alert("請先載入運轉紀錄檔後，再開啟進階圖形分析工作台！");
         return;
@@ -8629,7 +8688,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       chart.setOption({
         backgroundColor: "transparent",
         animation: false,
-        tooltip: {
+        tooltip: { className: "echarts-tooltip",
           trigger: "axis",
           axisPointer: { type: "cross", snap: true },
           confine: true,
@@ -8740,7 +8799,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       chart.setOption({
         backgroundColor: "transparent",
         animation: false,
-        tooltip: {
+        tooltip: { className: "echarts-tooltip",
           trigger: "item",
           formatter: (p) => `${xMeta.tag}: ${Number(p.value[0]).toFixed(3)} ${xMeta.unit}<br/>${yMeta.tag}: ${Number(p.value[1]).toFixed(3)} ${yMeta.unit}`
         },
@@ -8821,7 +8880,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       chart.setOption({
         backgroundColor: "transparent",
         animation: false,
-        tooltip: { trigger: "item" },
+        tooltip: { className: "echarts-tooltip", trigger: "item" },
         grid: [
           { left: "6%", right: "54%", top: "14%", bottom: "18%" },
           { left: "54%", right: "4%", top: "14%", bottom: "18%" }
@@ -8952,7 +9011,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       chart.setOption({
         backgroundColor: "transparent",
         animation: false,
-        tooltip: { trigger: "axis", axisPointer: { type: "cross" } },
+        tooltip: { className: "echarts-tooltip", trigger: "axis", axisPointer: { type: "cross" } },
         legend: { top: 4, selectedMode: true, textStyle: { color: "#cbd5e1" }, inactiveColor: "#475569" },
         axisPointer: { link: [{ xAxisIndex: "all" }] },
         grid: [
@@ -9675,6 +9734,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
     window.renderT5ThresholdTables_ = renderT5ThresholdTables_;
 
     function openT5ThresholdModal() {
+      hideAllChartTooltips_();
       let m = document.getElementById("t5ThresholdModal");
       if (!m) {
         m = document.createElement("div");
@@ -9710,6 +9770,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
     window.openT5ThresholdModal = openT5ThresholdModal;
 
     function openOfflineReportFullscreen() {
+      hideAllChartTooltips_();
       let m = document.getElementById("t5ReportFsModal");
       if (!m) {
         m = document.createElement("div");
