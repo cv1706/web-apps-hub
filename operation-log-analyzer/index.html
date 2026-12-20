@@ -1068,6 +1068,25 @@ License: MIT
       border: 1px solid rgba(16, 185, 129, 0.35);
       font-weight: 600;
     }
+
+    /* V5.8.0 第二期面板表格與週報列印 */
+    .p2-table { border-collapse: collapse; width: 100%; font-size: 0.8rem; color: #cbd5e1; margin-top: 6px; }
+    .p2-table th, .p2-table td { border: 1px solid rgba(100,116,139,0.35); padding: 5px 8px; text-align: left; vertical-align: top; }
+    .p2-table th { background: rgba(30,41,59,0.8); color: #e2e8f0; }
+    .p2-report { color: #e2e8f0; line-height: 1.6; font-size: 0.9rem; }
+    .p2-report table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.82rem; }
+    .p2-report th, .p2-report td { border: 1px solid rgba(100,116,139,0.45); padding: 5px 8px; text-align: left; }
+    .p2-report h3 { margin: 16px 0 6px; color: #7dd3fc; }
+    @media print {
+      body.p2-print-weekly { background: #ffffff !important; }
+      body.p2-print-weekly > *:not(#weeklyReportModal) { display: none !important; }
+      body.p2-print-weekly #weeklyReportModal { display: block !important; position: static !important; background: #ffffff !important; backdrop-filter: none !important; }
+      body.p2-print-weekly #weeklyReportModal .modal-box { box-shadow: none !important; border: none !important; background: #ffffff !important; max-width: 100% !important; width: 100% !important; }
+      body.p2-print-weekly #weeklyReportModal .modal-header,
+      body.p2-print-weekly #weeklyReportModal .modal-footer { display: none !important; }
+      body.p2-print-weekly .p2-report, body.p2-print-weekly .p2-report h3 { color: #000000 !important; }
+      body.p2-print-weekly .p2-report th, body.p2-print-weekly .p2-report td { border-color: #999999 !important; }
+    }
   </style>
 </head>
 <body>
@@ -1083,7 +1102,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1158,6 +1177,26 @@ License: MIT
 
   <!-- 冰堵／分子篩自動警示狀態燈（冷箱機型上傳後自動掃描） -->
   <section id="dpAlertPanel" style="display:none; gap:12px; flex-wrap:wrap; margin:12px 0;"></section>
+  <!-- V5.8.0 第二期：跨期漂移/前兆/週報/巡檢核對（計算延後至首屏後） -->
+  <section id="phase2Panel" style="display:none; margin:12px 0;"></section>
+  <input type="file" id="inspectionFileInput" accept=".csv,.txt" style="display:none;" onchange="handleInspectionFile_(event)">
+  <div class="modal-backdrop" id="weeklyReportModal" onclick="if(event.target===this) closeWeeklyReport_()">
+    <div class="modal-box" style="max-width: 920px; width: 94%;">
+      <div class="modal-header">
+        <div class="modal-title">自動週報（最近 7 天彙總＋全期漂移）</div>
+        <button class="modal-close" onclick="closeWeeklyReport_()">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 16px 20px; max-height: 74vh; overflow-y: auto;">
+        <div id="weeklyReportBody"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="downloadWeeklyReport_()">下載週報 HTML</button>
+        <button class="btn btn-primary" onclick="printWeeklyReport_()">列印週報</button>
+        <button class="btn" onclick="closeWeeklyReport_()">關閉</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Main Grid: Charts on Left, Alert Inspector on Right -->
   
@@ -1694,7 +1733,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1817,6 +1856,16 @@ License: MIT
               <li><strong>停機/啟動</strong>：Q_AIR_CB &lt; 中位流量 5% 持續 &gt;=30 分鐘為停機段，Q 圖以灰色色帶標示、事件清單可點選聚焦；並比較冷箱 ΔPnorm 停機前 2hr 與啟動後 30 分~2.5hr 中位數，下降 &gt;5% 疑冰堵因停機融化重置、上升 &gt;5% 啟動後阻力增加需複核。</li>
               <li>四項皆新增狀態燈卡與事件分類（閥門/儀表核對/產率比/停機啟動），點卡片篩選右側清單、點事件聚焦圖表；缺測點顯示無數據。</li>
               <li><strong>V5.7.1 AI 輔助判讀</strong>：四項結果彙整為「第一期四項專項判讀」專章進入 AI 判讀 Prompt（結論等級、關鍵數字、事件段、無數據標明，並請 AI 做因果推論與真異常/儀表假象區分）；進階工作台圖形自動解說在選到閥門/產率比/Q_AIR_CB 等相關測點時，附一行專項結論。判讀本身仍為規則式離線引擎，不需 API。</li>
+            </ul>
+          </div>
+          <div class="help-card">
+            <h4>V5.8.0 第二期分析（跨期漂移／異常前兆／自動週報／巡檢核對）</h4>
+            <ul>
+              <li><strong>跨期基準漂移</strong>：狀態燈下方「第二期分析」面板，紀錄以 7 天一桶、只取穩定工況（Q 在中位流量 ±15%）算冷箱/前處理 ΔPnorm 週基準、產率比、露點與溫差週中位，線性迴歸斜率量化老化（mbar/週、%/週、R²），並依斜率外推一級門檻穿越週數（斜率未朝門檻走不預估；外推日期非確定故障日）。有效週數 &lt;3 或穩定樣本不足顯示無數據。</li>
+              <li><strong>異常前兆</strong>：冰堵/分子篩事件段前 6hr 的露點水準/斜率、熱端溫差、ΔPnorm 斜率，與排除事件/停機的正常窗比較；事件段 &lt;3 段僅描述不推論，前兆窗含停機/低流量暫態會標示污染、不可解讀為製程前兆。</li>
+              <li><strong>自動週報</strong>：面板「自動週報」彙整最近 7 天狀態燈、事件段分類/等級、全期漂移、前兆結論、閥門/儀表專項與巡檢偏差，可列印（只印週報）或下載 HTML。</li>
+              <li><strong>巡檢交叉核對</strong>：面板「匯入巡檢 CSV」支援 APSA 匯出長格式（日期/時間＋測點/Tag＋讀值/Value）與寬格式（日期＋各測點欄），中英文表頭自動對應、bar/kPa 等單位自動換算；對應測點主圖以菱形標記巡檢讀值，偏差清單以連續最近值計算（|偏差|&gt;=5% 紅字），未對應測點可手動指定。實際 APSA 匯出格式待樣本驗證，匯入後請核對欄位對應。</li>
+              <li>第二期結論同步進入 AI 判讀 Prompt「第二期專項判讀」專章（週基準表、老化量化、前兆結論、巡檢偏差；無數據標明請勿推測）。計算延後至首屏繪製後執行，長紀錄不擋主圖。</li>
             </ul>
           </div>
           <div class="help-card">
@@ -2451,7 +2500,7 @@ License: MIT
       if (!panel) return;
       const hasDp = dpAlertState && (dpAlertState.kinds.coldbox || dpAlertState.kinds.pre);
       const hasEx = extraAlertState && extraAlertState.cards.length;
-      if (!hasDp && !hasEx) { panel.style.display = "none"; panel.innerHTML = ""; return; }
+      if (!hasDp && !hasEx) { panel.style.display = "none"; panel.innerHTML = ""; try { if (typeof schedulePhase2_ === "function") schedulePhase2_(); } catch (e) {} return; }
       const colors = ["#34d399", "#facc15", "#fb923c", "#f87171"];
       const names = ["正常", "一級注意", "二級警報", "三級緊急"];
       const card = (k) => {
@@ -2487,6 +2536,7 @@ License: MIT
       panel.style.flexWrap = "wrap";
       panel.innerHTML = (hasDp ? card(dpAlertState.kinds.coldbox) + card(dpAlertState.kinds.pre) : "")
         + (hasEx ? extraAlertState.cards.map(exCard).join("") : "");
+      try { if (typeof schedulePhase2_ === "function") schedulePhase2_(); } catch (e) {}
     }
     function refreshDpAlerts_() {
       const dpAlerts = scanDpAlerts_();
@@ -2904,6 +2954,653 @@ License: MIT
       } catch (e) { return null; }
     }
     window.phase1Summary_ = phase1Summary_; window.phase1PromptSection_ = phase1PromptSection_;
+
+    // ===== V5.8.0 第二期：跨期基準漂移 / 異常前兆 / 自動週報 / 巡檢交叉核對 =====
+    // 設計原則：週基準只取穩定工況（Q 在中位流量 ±15% 且 >0.5×中位，與自動基準同口徑）中位數；
+    // 缺測點/樣本不足一律顯示無數據不造假；前兆窗含停機/低流量暫態時標示污染、不可解讀為製程前兆；
+    // 計算延後到首屏繪製後（requestIdleCallback），50k 筆全程 O(n) 單趟掃描＋週中位數排序，不做 O(n²)。
+    let phase2State = null;
+    let phase2Token_ = 0;
+    let phase2Expanded_ = false;
+    let inspectionState = null; // { fileName, rows:[{timeStr,ms,tagRaw,tag,value,unit,cont,contTime,dev,devPct,matched}], mapping, unmatchedTags:[] }
+    let phase2ChartInst_ = null;
+    function p2Esc_(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function p2Fmt_(v, d) { return (typeof v === "number" && isFinite(v)) ? v.toFixed(d == null ? 1 : d) : "-"; }
+    function p2Sign_(v, d) { return (typeof v === "number" && isFinite(v)) ? (v >= 0 ? "+" : "") + v.toFixed(d == null ? 2 : d) : "-"; }
+    function p2Reg_(xs, ys) {
+      const pts = [];
+      for (let i = 0; i < xs.length; i++) if (typeof xs[i] === "number" && typeof ys[i] === "number" && isFinite(xs[i]) && isFinite(ys[i])) pts.push([xs[i], ys[i]]);
+      if (pts.length < 3) return null;
+      const n = pts.length, mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
+      let num = 0, den = 0, ssTot = 0;
+      pts.forEach(p => { num += (p[0] - mx) * (p[1] - my); den += (p[0] - mx) * (p[0] - mx); ssTot += (p[1] - my) * (p[1] - my); });
+      if (!(den > 0)) return null;
+      const slope = num / den, intercept = my - slope * mx;
+      let ssRes = 0; pts.forEach(p => { const e = p[1] - (intercept + slope * p[0]); ssRes += e * e; });
+      return { slope, intercept, r2: ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : null, n };
+    }
+    let p2TimesCache_ = { key: "", arr: [] };
+    function p2TimesMs_() {
+      const key = (timeSeriesDates || []).length + "|" + (timeSeriesDates[0] || "") + "|" + (timeSeriesDates[timeSeriesDates.length - 1] || "");
+      if (p2TimesCache_.key === key) return p2TimesCache_.arr;
+      const arr = (timeSeriesDates || []).map(t => {
+        const ms = new Date(String(t).replace(" ", "T")).getTime();
+        return isNaN(ms) ? null : ms;
+      });
+      p2TimesCache_ = { key, arr };
+      return arr;
+    }
+    function p2LowerBound_(arr, target) {
+      let lo = 0, hi = arr.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] === null || arr[mid] < target) lo = mid + 1; else hi = mid; }
+      return lo;
+    }
+    function p2SlopePerHour_(timesMs, vals, s, e) {
+      // 抽樣上限 720 點做 OLS，避免長窗逐點迴歸成本；6hr 窗 1 分鐘取樣僅 360 點全取
+      const span = e - s + 1; if (span < 10) return null;
+      const step = Math.max(1, Math.floor(span / 720));
+      const xs = [], ys = [];
+      for (let i = s; i <= e; i += step) {
+        if (timesMs[i] !== null && typeof vals[i] === "number" && isFinite(vals[i])) { xs.push(timesMs[i] / 3600000); ys.push(vals[i]); }
+      }
+      const r = p2Reg_(xs, ys);
+      return r ? r.slope : null;
+    }
+    function p2WindowMedian_(vals, s, e) {
+      const a = [];
+      for (let i = Math.max(0, s); i <= Math.min(vals.length - 1, e); i++) if (typeof vals[i] === "number" && isFinite(vals[i])) a.push(vals[i]);
+      return a.length >= 10 ? median_(a) : null;
+    }
+    function computePhase2_() {
+      const tStart = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      try {
+        if (!rawDataset || !rawDataset.length || !timeSeriesDates || !timeSeriesDates.length) { phase2State = null; return null; }
+        const timesMs = p2TimesMs_();
+        const validTimes = timesMs.filter(t => t !== null);
+        if (validTimes.length < 60) { phase2State = { noData: true, reason: "有效時間戳不足 60 筆" }; return phase2State; }
+        const t0 = validTimes[0], tEnd = validTimes[validTimes.length - 1];
+        const mQ = findRawMetaByTag_("Q_AIR_CB"), mQN = findRawMetaByTag_("QN2"),
+              mDew = findRawMetaByTag_("AIT119"), m142 = findRawMetaByTag_("TT142"), m145 = findRawMetaByTag_("TT145");
+        const isCold = getActiveProfile().id === "coldbox_molsieve";
+        const base = isCold ? getBaseline_() : null;
+        const th = isCold ? getDynamicThresholds_() : null;
+        const qVals = mQ ? p1Vals_(mQ) : rawDataset.map(() => null);
+        const qMed = median_(qVals.filter(v => v !== null && v > 0));
+        const cbRes = isCold ? computeDpNormSeries_(null, null, null, "coldbox") : null;
+        const preRes = isCold ? computeDpNormSeries_(null, null, null, "pre") : null;
+        const cbVals = cbRes ? cbRes.data : rawDataset.map(() => null);
+        const preVals = preRes ? preRes.data : rawDataset.map(() => null);
+        const qnVals = mQN ? p1Vals_(mQN) : rawDataset.map(() => null);
+        const yieldVals = qVals.map((q, i) => (q !== null && qnVals[i] !== null && qMed && q > 0.5 * qMed) ? qnVals[i] / q : null);
+        const dewVals = mDew ? p1Vals_(mDew) : rawDataset.map(() => null);
+        const dTVals = (m142 && m145) ? rawDataset.map(r => (typeof r[m142.key] === "number" && typeof r[m145.key] === "number") ? r[m142.key] - r[m145.key] : null) : rawDataset.map(() => null);
+        // ---- 1) 跨期基準漂移：7 天一桶，穩定工況中位數 ----
+        const WEEK = 7 * 86400000;
+        const nWeeks = Math.max(1, Math.ceil((tEnd - t0 + 1) / WEEK));
+        const buckets = Array.from({ length: nWeeks }, () => ({ cb: [], pre: [], yield: [], dew: [], dT: [], q: [], stable: 0, total: 0 }));
+        for (let i = 0; i < rawDataset.length; i++) {
+          if (timesMs[i] === null) continue;
+          const w = Math.min(nWeeks - 1, Math.floor((timesMs[i] - t0) / WEEK));
+          const b = buckets[w]; b.total++;
+          const q = qVals[i];
+          const stable = q !== null && qMed && q > 0.5 * qMed && Math.abs(q - qMed) <= qMed * 0.15;
+          if (!stable) continue;
+          b.stable++;
+          if (typeof cbVals[i] === "number") b.cb.push(cbVals[i]);
+          if (typeof preVals[i] === "number") b.pre.push(preVals[i]);
+          if (typeof yieldVals[i] === "number") b.yield.push(yieldVals[i]);
+          if (typeof dewVals[i] === "number") b.dew.push(dewVals[i]);
+          if (typeof dTVals[i] === "number") b.dT.push(dTVals[i]);
+          b.q.push(q);
+        }
+        const fmtD = ms => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+        const weeks = buckets.map((b, w) => {
+          const enough = b.stable >= 60;
+          const med = a => (enough && a.length >= 30) ? median_(a) : null;
+          return { idx: w, label: "W" + (w + 1), start: fmtD(t0 + w * WEEK), end: fmtD(Math.min(tEnd, t0 + (w + 1) * WEEK - 1)),
+                   days: Math.min(7, Math.max(0.1, (Math.min(tEnd, t0 + (w + 1) * WEEK) - (t0 + w * WEEK)) / 86400000)),
+                   stable: b.stable, total: b.total, enough,
+                   cb: med(b.cb), pre: med(b.pre), yield: med(b.yield), dew: med(b.dew), dT: med(b.dT), q: med(b.q) };
+        });
+        const driftOf = (key, unit, digits, showPct) => {
+          const xs = weeks.map(w => w.idx), ys = weeks.map(w => w[key]);
+          const reg = p2Reg_(xs, ys);
+          const valid = weeks.filter(w => typeof w[key] === "number");
+          if (!reg || valid.length < 3) return { key, unit, digits, slope: null, pctPerWeek: null, r2: null, nWeeks: valid.length,
+            first: valid.length ? valid[0][key] : null, last: valid.length ? valid[valid.length - 1][key] : null,
+            note: valid.length < 3 ? `有效週數 ${valid.length}（需 >=3 週才估漂移斜率）` : "無數據" };
+          const ref = valid[0][key];
+          return { key, unit, digits, slope: reg.slope, r2: reg.r2, nWeeks: valid.length,
+                   pctPerWeek: (showPct && ref && Math.abs(ref) > 1e-9) ? reg.slope / Math.abs(ref) * 100 : null,
+                   first: ref, last: valid[valid.length - 1][key], note: "" };
+        };
+        const drift = { cb: driftOf("cb", "mbar", 1, true), pre: driftOf("pre", "mbar", 1, true),
+                        yield: driftOf("yield", "-", 3, true), dew: driftOf("dew", "°C", 1, false), dT: driftOf("dT", "°C", 2, false) };
+        // 老化量化＋門檻穿越預估（以最後一週基準＋斜率外推；斜率不朝門檻走就不預估，不硬湊日期）
+        const crossing = (d, threshold, dir) => {
+          if (!d || d.slope === null || d.last === null || threshold === null || threshold === undefined) return null;
+          if (dir > 0) {
+            if (d.last >= threshold) return { weeks: 0, text: "最後一週基準已達/超門檻" };
+            if (!(d.slope > 0)) return { weeks: null, text: "斜率未朝門檻上升，不預估穿越" };
+            const w = (threshold - d.last) / d.slope;
+            return { weeks: w, text: w > 52 ? "依目前斜率 >52 週才碰門檻" : `依目前斜率約 ${w.toFixed(1)} 週後碰門檻（${fmtD(tEnd + w * WEEK)} 前後）` };
+          }
+          if (d.last <= threshold) return { weeks: 0, text: "最後一週已達/低於門檻" };
+          if (!(d.slope < 0)) return { weeks: null, text: "斜率未朝門檻下降，不預估穿越" };
+          const w = (d.last - threshold) / Math.abs(d.slope);
+          return { weeks: w, text: w > 52 ? "依目前斜率 >52 週才碰門檻" : `依目前斜率約 ${w.toFixed(1)} 週後碰門檻（${fmtD(tEnd + w * WEEK)} 前後）` };
+        };
+        const aging = [];
+        const agingLine = (label, d, cross) => {
+          if (!d || d.slope === null) { aging.push(`${label}：無數據或週數不足，不判讀漂移（${d ? d.note : "缺測點"}）。`); return; }
+          const pct = d.pctPerWeek;
+          const cls = pct === null ? "" : Math.abs(pct) < 0.2 ? "基準穩定（|漂移| <0.2%/週）" : Math.abs(pct) < 0.5 ? "緩慢漂移（0.2~0.5%/週）" : "明顯漂移（>=0.5%/週，需排程複核）";
+          const unitTxt = d.unit === "-" ? "" : " " + d.unit;
+          aging.push(`${label}：${p2Fmt_(d.first, d.digits)} → ${p2Fmt_(d.last, d.digits)}${unitTxt}，斜率 ${p2Sign_(d.slope, d.digits + 1)}${unitTxt}/週${pct !== null ? `（${p2Sign_(pct, 2)}%/週）` : ""}，R²=${d.r2 !== null ? d.r2.toFixed(2) : "-"}${cls ? "，" + cls : ""}${cross ? "；" + cross.text : ""}。`);
+        };
+        agingLine("冷箱 ΔPnorm 週基準", drift.cb, th ? crossing(drift.cb, th.cb.advisory, 1) : null);
+        agingLine("前處理 ΔPnorm 週基準", drift.pre, th ? crossing(drift.pre, th.ms.advisory, 1) : null);
+        agingLine("產率比 QN2/Q_AIR_CB 週中位", drift.yield,
+          drift.yield.first !== null ? crossing(drift.yield, drift.yield.first * 0.95, -1) : null);
+        agingLine("AIT119 露點週中位", drift.dew, crossing(drift.dew, -90, 1));
+        agingLine("熱端溫差週中位", drift.dT, null);
+        const fullStable = { cb: median_(buckets.flatMap(b => b.cb)), pre: median_(buckets.flatMap(b => b.pre)),
+                             yield: median_(buckets.flatMap(b => b.yield)), dew: median_(buckets.flatMap(b => b.dew)) };
+        // ---- 2) 異常前兆：事件段前 6hr 特徵 vs 正常窗 ----
+        const episodes = [];
+        if (dpAlertState && dpAlertState.kinds) {
+          ["coldbox", "pre"].forEach(kind => {
+            const k = dpAlertState.kinds[kind];
+            if (k && k.episodes) k.episodes.forEach(ep => episodes.push({ kind, label: ep.label, level: ep.level, startIdx: ep.startIdx, endIdx: ep.endIdx, startTime: ep.startTime, peak: ep.peak }));
+          });
+        }
+        episodes.sort((a, b) => a.startIdx - b.startIdx);
+        const stopEps = (phase1State && phase1State.stopEpisodes) || [];
+        const windowFeatures = (endIdx) => {
+          const endMs = timesMs[endIdx];
+          if (endMs === null || endMs === undefined) return null;
+          const s = p2LowerBound_(timesMs, endMs - 6 * 3600000);
+          const e = Math.max(s, endIdx - 1);
+          if (e - s < 30) return null;
+          let lowFlow = 0, tot = 0;
+          for (let i = s; i <= e; i++) { tot++; const q = qVals[i]; if (q === null || (qMed && q < 0.5 * qMed)) lowFlow++; }
+          const overlapStop = stopEps.some(ep => ep.startIdx <= e && ep.endIdx >= s);
+          return { s, e, dewMed: p2WindowMedian_(dewVals, s, e), dewSlope: p2SlopePerHour_(timesMs, dewVals, s, e),
+                   dTMed: p2WindowMedian_(dTVals, s, e),
+                   cbSlope: p2SlopePerHour_(timesMs, cbVals, s, e), preSlope: p2SlopePerHour_(timesMs, preVals, s, e),
+                   cbMed: p2WindowMedian_(cbVals, s, e), preMed: p2WindowMedian_(preVals, s, e),
+                   lowFlowPct: tot ? lowFlow / tot * 100 : 0, contaminated: overlapStop || (tot > 0 && lowFlow / tot > 0.1) };
+        };
+        const precursorRows = episodes.slice(-50).map(ep => ({ ep, f: windowFeatures(ep.startIdx) })).filter(r => r.f);
+        // 正常窗：每 6hr 一候選，排除事件 ±6hr 與停機/低流量窗，均勻抽最多 50 窗
+        const normalCands = [];
+        const epRanges = episodes.map(ep => [timesMs[ep.startIdx] - 6 * 3600000, timesMs[ep.endIdx] + 6 * 3600000]);
+        for (let candMs = t0 + 6 * 3600000; candMs <= tEnd; candMs += 6 * 3600000) {
+          if (epRanges.some(r => candMs >= r[0] - 6 * 3600000 && candMs <= r[1])) continue;
+          const idx = p2LowerBound_(timesMs, candMs);
+          if (idx >= rawDataset.length) continue;
+          const f = windowFeatures(idx);
+          if (f && !f.contaminated) normalCands.push(f);
+        }
+        const normalRows = normalCands.length <= 50 ? normalCands
+          : Array.from({ length: 50 }, (_, i) => normalCands[Math.floor(i * normalCands.length / 50)]);
+        const agg = (rows, key) => median_(rows.map(r => (r.f ? r.f[key] : r[key])).filter(v => typeof v === "number"));
+        const precursor = {
+          episodeCount: episodes.length, analyzed: precursorRows.length,
+          contaminated: precursorRows.filter(r => r.f.contaminated).length,
+          normalCount: normalRows.length,
+          rows: precursorRows,
+          pre: { dewMed: agg(precursorRows, "dewMed"), dewSlope: agg(precursorRows, "dewSlope"), dTMed: agg(precursorRows, "dTMed"),
+                 cbSlope: agg(precursorRows, "cbSlope"), preSlope: agg(precursorRows, "preSlope") },
+          normal: { dewMed: agg(normalRows, "dewMed"), dewSlope: agg(normalRows, "dewSlope"), dTMed: agg(normalRows, "dTMed"),
+                    cbSlope: agg(normalRows, "cbSlope"), preSlope: agg(normalRows, "preSlope") },
+          conclusions: []
+        };
+        if (!episodes.length) {
+          precursor.conclusions.push("全區間無冰堵/分子篩事件段，無法建立前兆特徵（無事件不等於無風險，僅表示本段紀錄未觸發分級門檻）。");
+        } else {
+          if (precursor.contaminated > 0) precursor.conclusions.push(`${precursor.analyzed} 段事件中 ${precursor.contaminated} 段的前 6hr 窗含停機/低流量（>10%）或與停機段重疊，該窗特徵屬停機/啟動暫態，不可解讀為冰堵/分子篩製程前兆。`);
+          if (precursor.analyzed < 3) precursor.conclusions.push(`事件段僅 ${precursor.analyzed} 段（樣本 <3），前兆數字僅供描述、不可推論為普遍前兆規則；累積更多事件段後再判讀。`);
+          const cmp = (label, a, b, unit, thresh, digits) => {
+            if (a === null || b === null) { precursor.conclusions.push(`${label}：無數據（缺測點或窗內有效點不足），不判讀。`); return; }
+            const d = a - b;
+            precursor.conclusions.push(`${label}：前兆窗中位 ${p2Fmt_(a, digits)} ${unit} vs 正常窗 ${p2Fmt_(b, digits)} ${unit}（差 ${p2Sign_(d, digits)}${Math.abs(d) >= thresh ? "，差異達判讀門檻" : "，差異未達判讀門檻"}${precursor.contaminated > 0 ? "；含停機暫態窗，不作前兆判讀" : ""}）。`);
+          };
+          cmp("露點水準 AIT119", precursor.pre.dewMed, precursor.normal.dewMed, "°C", 2, 1);
+          cmp("露點斜率", precursor.pre.dewSlope, precursor.normal.dewSlope, "°C/hr", 0.5, 2);
+          cmp("熱端溫差", precursor.pre.dTMed, precursor.normal.dTMed, "°C", 0.5, 2);
+          cmp("冷箱 ΔPnorm 斜率", precursor.pre.cbSlope, precursor.normal.cbSlope, "mbar/hr", 2, 2);
+          cmp("前處理 ΔPnorm 斜率", precursor.pre.preSlope, precursor.normal.preSlope, "mbar/hr", 2, 2);
+        }
+        phase2State = { isCold, base, th, qMed, weeks, drift, aging, fullStable, precursor, episodes,
+                        periodStart: timeSeriesDates[0], periodEnd: timeSeriesDates[timeSeriesDates.length - 1],
+                        rows: rawDataset.length, device: (typeof activeDevice !== "undefined" && activeDevice) || detectedModel,
+                        computeMs: Math.round(((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - tStart) };
+        return phase2State;
+      } catch (e) {
+        phase2State = { noData: true, reason: "第二期計算失敗：" + (e && e.message ? e.message : e) };
+        return phase2State;
+      }
+    }
+    function schedulePhase2_() {
+      const token = ++phase2Token_;
+      const panel = (typeof document !== "undefined") ? document.getElementById("phase2Panel") : null;
+      if (panel && rawDataset && rawDataset.length) {
+        panel.style.display = "block";
+        if (!phase2State) panel.innerHTML = `<div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:10px 14px;color:#cbd5e1;font-size:0.85rem;">第二期分析（跨期漂移／前兆／週報／巡檢核對）計算中…（延後至首屏繪製後執行，不擋主圖）</div>`;
+      }
+      const run = () => {
+        if (token !== phase2Token_) return;
+        computePhase2_();
+        try { renderPhase2Panel_(); } catch (e) {}
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 800 });
+      else if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(run, 30));
+      else setTimeout(run, 30);
+    }
+    function phase2SummaryLine_() {
+      const st = phase2State;
+      if (!st) return "尚未計算";
+      if (st.noData) return "無數據：" + st.reason;
+      const d = st.drift;
+      const part = (label, x, digits, unit) => x.slope === null ? `${label} 無數據` : `${label} ${p2Sign_(x.slope, digits)} ${unit}/週${x.pctPerWeek !== null ? `（${p2Sign_(x.pctPerWeek, 2)}%/週）` : ""}`;
+      return [part("冷箱基準", d.cb, 1, "mbar"), part("前處理基準", d.pre, 1, "mbar"),
+              part("產率比", d.yield, 3, ""), part("露點中位", d.dew, 2, "°C"),
+              `前兆事件 ${st.precursor.episodeCount} 段`].join("・");
+    }
+    function togglePhase2Panel_() {
+      phase2Expanded_ = !phase2Expanded_;
+      renderPhase2Panel_();
+    }
+    function renderPhase2Panel_() {
+      const panel = document.getElementById("phase2Panel");
+      if (!panel) return;
+      if (!rawDataset || !rawDataset.length) { panel.style.display = "none"; panel.innerHTML = ""; return; }
+      const st = phase2State;
+      panel.style.display = "block";
+      const btn = `style="padding:4px 12px;font-size:0.8rem;border-radius:6px;border:1px solid rgba(56,189,248,0.5);background:rgba(2,132,199,0.25);color:#e0f2fe;cursor:pointer;"`;
+      let body = "";
+      if (phase2Expanded_ && st && !st.noData) {
+        const th = st.th;
+        const weekRows = st.weeks.map(w => `<tr>
+          <td>${w.label}<br><span style="color:#94a3b8;font-size:0.72rem;">${w.start}~${w.end}（${w.days.toFixed(1)}天）</span></td>
+          <td>${w.stable.toLocaleString()}/${w.total.toLocaleString()}${w.enough ? "" : "<br><span style='color:#facc15;'>穩定樣本不足</span>"}</td>
+          <td>${p2Fmt_(w.cb, 1)}</td><td>${p2Fmt_(w.pre, 1)}</td><td>${p2Fmt_(w.yield, 3)}</td>
+          <td>${p2Fmt_(w.dew, 1)}</td><td>${p2Fmt_(w.dT, 2)}</td><td>${p2Fmt_(w.q, 0)}</td></tr>`).join("");
+        const p = st.precursor;
+        const precRow = (label, a, b, unit, digits) => `<tr><td>${label}</td><td>${p2Fmt_(a, digits)} ${unit}</td><td>${p2Fmt_(b, digits)} ${unit}</td><td>${(a !== null && b !== null) ? p2Sign_(a - b, digits) + " " + unit : "-"}</td></tr>`;
+        const insp = inspectionState;
+        const inspHtml = !insp ? `<div style="color:#94a3b8;font-size:0.82rem;">尚未匯入巡檢數據。支援 APSA 匯出 CSV（長格式：日期/時間＋測點/Tag＋讀值/Value；或寬格式：日期＋各測點欄），中英文表頭自動對應。實際 APSA 匯出格式尚待 Yang 提供樣本驗證，匯入後請核對下方欄位對應與未對應測點。</div>`
+          : `<div style="font-size:0.82rem;color:#cbd5e1;">已匯入 <strong>${p2Esc_(insp.fileName)}</strong>：${insp.rows.length} 筆，欄位對應 ${p2Esc_(insp.mapping)}；已對應連續測點 ${insp.rows.filter(r => r.matched).length} 筆、未對應 ${insp.rows.filter(r => !r.matched).length} 筆。主圖對應測點曲線上以菱形標記巡檢讀值。
+             <button ${btn} onclick="clearInspection_()">清除巡檢數據</button></div>
+             ${insp.unmatchedTags.length ? `<div style="margin-top:8px;font-size:0.82rem;color:#facc15;">未對應測點請手動指定連續測點後套用：</div>` +
+               insp.unmatchedTags.map((t, i) => `<div style="margin-top:4px;font-size:0.82rem;">${p2Esc_(t)} → <select id="inspMap_${i}" data-tag="${p2Esc_(t)}" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:2px 6px;">
+                 <option value="">（不對應）</option>${parameterMetadata.filter(m => !m.isCalculated).map(m => `<option value="${p2Esc_(m.tag)}">${p2Esc_(m.tag)} ${p2Esc_(m.zhName || "")}</option>`).join("")}</select></div>`).join("") +
+               `<button ${btn} onclick="applyInspectionMapping_()" style="margin-top:6px;">套用手動對應</button>` : ""}
+             <div style="overflow-x:auto;margin-top:8px;"><table class="p2-table"><thead><tr><th>巡檢時間</th><th>測點</th><th>巡檢讀值</th><th>連續最近值（時間）</th><th>偏差</th><th>偏差%</th></tr></thead>
+             <tbody>${insp.rows.slice().sort((a, b) => Math.abs(b.devPct || 0) - Math.abs(a.devPct || 0)).slice(0, 50).map(r => `<tr${r.devPct !== null && Math.abs(r.devPct) >= 5 ? ' style="color:#fca5a5;"' : ""}>
+               <td>${p2Esc_(r.timeStr)}</td><td>${p2Esc_(r.tag || r.tagRaw)}</td><td>${p2Fmt_(r.value, 2)} ${p2Esc_(r.unit || "")}</td>
+               <td>${r.cont !== null ? p2Fmt_(r.cont, 2) + "（" + p2Esc_(r.contTime) + "）" : "無對應連續數據"}</td>
+               <td>${p2Sign_(r.dev, 2)}</td><td>${r.devPct !== null ? p2Sign_(r.devPct, 1) + "%" : "-"}</td></tr>`).join("")}</tbody></table></div>
+             <div style="color:#94a3b8;font-size:0.75rem;margin-top:4px;">偏差% =（巡檢−連續）/|連續|×100，|偏差%|>=5% 紅字（判讀門檻，現場表與連續表量測位置/單位不同時先核對單位換算）。僅列偏差最大 50 筆。</div>`;
+        body = `<div style="margin-top:10px;">
+          <div style="font-weight:700;color:#e2e8f0;">跨期基準漂移（7 天一桶，穩定工況中位數；Q0=${st.base ? st.base.q0.toLocaleString() : "-"}，基準來源 ${st.base ? st.base.source : "-"}）</div>
+          <div style="color:#94a3b8;font-size:0.78rem;">本機台全期穩定中位數：冷箱 ΔPnorm ${p2Fmt_(st.fullStable.cb, 1)} mbar、前處理 ΔPnorm ${p2Fmt_(st.fullStable.pre, 1)} mbar、產率比 ${p2Fmt_(st.fullStable.yield, 3)}、露點中位 ${p2Fmt_(st.fullStable.dew, 1)} °C。基準依本機台自身紀錄計算，勿套用其他機型數值。${th ? `分級門檻 冷箱 ${th.cb.advisory}/${th.cb.warning}/${th.cb.critical}、前處理 ${th.ms.advisory}/${th.ms.warning}/${th.ms.critical} mbar。` : ""}</div>
+          <div id="phase2DriftChart" style="width:100%;height:240px;margin-top:6px;"></div>
+          <div style="overflow-x:auto;"><table class="p2-table"><thead><tr><th>週</th><th>穩定/總筆數</th><th>冷箱 ΔPnorm (mbar)</th><th>前處理 ΔPnorm (mbar)</th><th>產率比</th><th>露點中位 (°C)</th><th>溫差中位 (°C)</th><th>Q 中位</th></tr></thead><tbody>${weekRows}</tbody></table></div>
+          <ul style="color:#cbd5e1;font-size:0.83rem;line-height:1.6;padding-left:18px;">${st.aging.map(a => `<li>${p2Esc_(a)}</li>`).join("")}</ul>
+          <div style="font-weight:700;color:#e2e8f0;margin-top:12px;">異常前兆（冰堵/分子篩事件段前 6hr vs 正常窗；事件 ${p.episodeCount} 段、正常窗 ${p.normalCount} 窗）</div>
+          <div style="overflow-x:auto;"><table class="p2-table"><thead><tr><th>特徵（窗中位數的跨窗中位）</th><th>前兆窗</th><th>正常窗</th><th>差</th></tr></thead><tbody>
+            ${precRow("露點水準 AIT119", p.pre.dewMed, p.normal.dewMed, "°C", 1)}
+            ${precRow("露點斜率", p.pre.dewSlope, p.normal.dewSlope, "°C/hr", 2)}
+            ${precRow("熱端溫差", p.pre.dTMed, p.normal.dTMed, "°C", 2)}
+            ${precRow("冷箱 ΔPnorm 斜率", p.pre.cbSlope, p.normal.cbSlope, "mbar/hr", 2)}
+            ${precRow("前處理 ΔPnorm 斜率", p.pre.preSlope, p.normal.preSlope, "mbar/hr", 2)}
+          </tbody></table></div>
+          <ul style="color:#cbd5e1;font-size:0.83rem;line-height:1.6;padding-left:18px;">${p.conclusions.map(c => `<li>${p2Esc_(c)}</li>`).join("")}</ul>
+          <div style="font-weight:700;color:#e2e8f0;margin-top:12px;">巡檢交叉核對（APSA 匯出匯入）</div>
+          ${inspHtml}
+          <div style="color:#64748b;font-size:0.72rem;margin-top:8px;">第二期計算耗時 ${st.computeMs} ms（${st.rows.toLocaleString()} 筆，延後計算不擋首屏）。</div>
+        </div>`;
+      } else if (phase2Expanded_ && st && st.noData) {
+        body = `<div style="margin-top:8px;color:#facc15;font-size:0.85rem;">無數據：${p2Esc_(st.reason)}。週報與巡檢匯入仍可使用（缺項將標明無數據）。</div>`;
+      }
+      panel.innerHTML = `<div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.35);border-left:5px solid #38bdf8;border-radius:8px;padding:10px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:800;color:#e2e8f0;">第二期分析</span>
+          <span style="color:#94a3b8;font-size:0.8rem;">${p2Esc_(phase2SummaryLine_())}</span>
+          <span style="flex:1;"></span>
+          <button ${btn} onclick="openWeeklyReport_()">自動週報</button>
+          <button ${btn} onclick="document.getElementById('inspectionFileInput').click()">匯入巡檢 CSV</button>
+          <button ${btn} onclick="togglePhase2Panel_()">${phase2Expanded_ ? "▲ 收合" : "▼ 展開漂移/前兆/巡檢"}</button>
+        </div>${body}</div>`;
+      if (phase2Expanded_ && st && !st.noData) renderPhase2Chart_();
+    }
+    function renderPhase2Chart_() {
+      try {
+        const dom = document.getElementById("phase2DriftChart");
+        if (!dom || typeof echarts === "undefined" || !phase2State || phase2State.noData) return;
+        if (phase2ChartInst_) { phase2ChartInst_.dispose(); phase2ChartInst_ = null; }
+        const weeks = phase2State.weeks;
+        const indexed = key => {
+          const first = weeks.find(w => typeof w[key] === "number");
+          if (!first || !first[key]) return weeks.map(() => null);
+          return weeks.map(w => typeof w[key] === "number" ? Math.round(w[key] / first[key] * 1000) / 10 : null);
+        };
+        phase2ChartInst_ = echarts.init(dom, "dark");
+        phase2ChartInst_.setOption({
+          backgroundColor: "transparent", animation: false,
+          tooltip: { trigger: "axis" },
+          legend: { textStyle: { color: "#94a3b8", fontSize: 11 }, top: 0 },
+          grid: { left: "6%", right: "6%", top: "16%", bottom: "14%" },
+          xAxis: { type: "category", data: weeks.map(w => w.label + " " + w.start.slice(5)), axisLabel: { color: "#64748b", fontSize: 10 } },
+          yAxis: [
+            { type: "value", name: "指數（首週=100）", scale: true, axisLabel: { color: "#64748b", fontSize: 10 }, splitLine: { lineStyle: { color: "rgba(100,116,139,0.2)" } } },
+            { type: "value", name: "露點 °C", scale: true, axisLabel: { color: "#64748b", fontSize: 10 }, splitLine: { show: false } }
+          ],
+          series: [
+            { name: "冷箱 ΔPnorm 週基準", type: "line", data: indexed("cb"), connectNulls: true, symbolSize: 7, lineStyle: { width: 2, color: "#e879f9" }, itemStyle: { color: "#e879f9" } },
+            { name: "前處理 ΔPnorm 週基準", type: "line", data: indexed("pre"), connectNulls: true, symbolSize: 7, lineStyle: { width: 2, color: "#2dd4bf", type: "dashed" }, itemStyle: { color: "#2dd4bf" } },
+            { name: "產率比週中位", type: "line", data: indexed("yield"), connectNulls: true, symbolSize: 7, lineStyle: { width: 2, color: "#facc15" }, itemStyle: { color: "#facc15" } },
+            { name: "露點週中位 (°C)", type: "line", yAxisIndex: 1, data: weeks.map(w => w.dew), connectNulls: true, symbolSize: 7, lineStyle: { width: 2, color: "#38bdf8" }, itemStyle: { color: "#38bdf8" } }
+          ]
+        });
+      } catch (e) {}
+    }
+    // ---- 自動週報（最近 7 天彙總＋全期漂移；可列印/下載 HTML）----
+    function buildWeeklyReportHtml_() {
+      const st = phase2State && !phase2State.noData ? phase2State : null;
+      const names = ["正常", "一級注意", "二級警報", "三級緊急"];
+      const timesMs = p2TimesMs_();
+      const tEnd = timesMs.filter(t => t !== null).pop();
+      const cutoff = tEnd ? tEnd - 7 * 86400000 : null;
+      const periodStart = cutoff ? timeSeriesDates[Math.max(0, p2LowerBound_(timesMs, cutoff))] : (timeSeriesDates[0] || "-");
+      const periodEnd = timeSeriesDates[timeSeriesDates.length - 1] || "-";
+      const lights = [];
+      if (dpAlertState && dpAlertState.kinds) {
+        ["coldbox", "pre"].forEach(kind => {
+          const k = dpAlertState.kinds[kind];
+          if (k) lights.push([k.label, names[k.curLevel] || "-", `最新 ΔPnorm ${p2Fmt_(k.latest, 1)} mbar（${k.latestTime || "-"}），全區間事件 ${k.episodes.length} 段，最高 ${names[k.worstLevel]}`]);
+          else lights.push([kind === "coldbox" ? "冷箱冰堵" : "分子篩老化", "無數據", "缺壓降/流量測點，不判讀"]);
+        });
+      }
+      if (extraAlertState && extraAlertState.cards) extraAlertState.cards.forEach(c => lights.push([c.label, (c.curLevel === 0 && c.trend) ? "趨勢注意" : names[c.curLevel], `${c.detail}；${c.sub}`]));
+      if (!lights.length) lights.push(["狀態燈", "無數據", "尚未載入或非冷箱機型且無額外預警卡"]);
+      const weekAlerts = (detectedAlerts || []).filter(a => {
+        const ms = new Date(String(a.time).replace(" ", "T")).getTime();
+        return cutoff === null || (!isNaN(ms) && ms >= cutoff);
+      });
+      const byType = {};
+      weekAlerts.forEach(a => {
+        const r = String(a.rule || "");
+        const lv = r.includes("三級") ? 3 : r.includes("二級") ? 2 : r.includes("一級") || a.level === "warning" ? 1 : 0;
+        const key = a.type || "其他";
+        byType[key] = byType[key] || { n: 0, worst: 0 };
+        byType[key].n++; byType[key].worst = Math.max(byType[key].worst, lv);
+      });
+      const typeLabel = { ICING: "冰堵", MOLSIEVE: "分子篩", DEWPOINT: "露點", DTEMP: "溫差", LIN: "LIN", DATAQ: "數據品質", VALVE: "閥門", XCHECK: "儀表核對", YIELD: "產率比", STOPSTART: "停機啟動", HIGH: "超上限", LOW: "低於下限", SPIKE: "突波" };
+      const insp = inspectionState;
+      const inspBad = insp ? insp.rows.filter(r => r.devPct !== null && Math.abs(r.devPct) >= 5) : [];
+      const esc = p2Esc_;
+      return `<div class="p2-report">
+        <h2 style="margin:0 0 4px;">機台運轉週報（自動產生）</h2>
+        <div>機台：${esc((typeof activeDevice !== "undefined" && activeDevice) || detectedModel)}　週報期間（最近 7 天）：${esc(periodStart)} ~ ${esc(periodEnd)}　全紀錄：${esc(timeSeriesDates[0] || "-")} ~ ${esc(periodEnd)}（${(rawDataset || []).length.toLocaleString()} 筆）</div>
+        <h3>狀態燈</h3>
+        <table><thead><tr><th>項目</th><th>目前等級</th><th>說明</th></tr></thead><tbody>
+        ${lights.map(l => `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td>${esc(l[2])}</td></tr>`).join("")}</tbody></table>
+        <h3>本週事件段（最近 7 天，共 ${weekAlerts.length} 筆）</h3>
+        ${weekAlerts.length ? `<table><thead><tr><th>分類</th><th>段數</th><th>最高等級</th></tr></thead><tbody>
+          ${Object.keys(byType).map(k => `<tr><td>${esc(typeLabel[k] || k)}</td><td>${byType[k].n}</td><td>${names[byType[k].worst]}</td></tr>`).join("")}</tbody></table>`
+          : "<p>本週無事件段。</p>"}
+        <h3>跨期基準漂移（全紀錄週基準）</h3>
+        ${st ? `<table><thead><tr><th>週</th><th>冷箱 ΔPnorm</th><th>前處理 ΔPnorm</th><th>產率比</th><th>露點中位</th><th>溫差中位</th></tr></thead><tbody>
+          ${st.weeks.map(w => `<tr><td>${w.label} ${w.start}~${w.end}</td><td>${p2Fmt_(w.cb, 1)}</td><td>${p2Fmt_(w.pre, 1)}</td><td>${p2Fmt_(w.yield, 3)}</td><td>${p2Fmt_(w.dew, 1)}</td><td>${p2Fmt_(w.dT, 2)}</td></tr>`).join("")}</tbody></table>
+          <ul>${st.aging.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`
+          : "<p>無數據：缺冷箱壓降/流量測點或週數不足，不判讀漂移。</p>"}
+        <h3>異常前兆</h3>
+        ${st ? `<ul>${st.precursor.conclusions.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : "<p>無數據，不判讀。</p>"}
+        <h3>閥門／儀表核對（第一期專項）</h3>
+        <ul>${phase1Summary_().map(x => `<li>${esc(x.label)}：${x.noData ? "無數據，不判讀" : esc(x.levelName) + "；" + esc(x.detail) + "；事件段 " + x.episodes.length + " 段"}</li>`).join("")}</ul>
+        <h3>巡檢交叉核對</h3>
+        ${insp ? `<p>已匯入 ${esc(insp.fileName)} 共 ${insp.rows.length} 筆，已對應 ${insp.rows.filter(r => r.matched).length} 筆，|偏差|>=5% 共 ${inspBad.length} 筆${inspBad.length ? "：" + inspBad.slice(0, 10).map(r => `${esc(r.timeStr)} ${esc(r.tag || r.tagRaw)} 巡檢 ${p2Fmt_(r.value, 2)} vs 連續 ${p2Fmt_(r.cont, 2)}（${p2Sign_(r.devPct, 1)}%）`).join("；") : ""}。</p>`
+          : "<p>尚未匯入巡檢數據（無數據，不判讀）。</p>"}
+        <p style="color:#666;font-size:12px;">本週報由規則式離線引擎依載入紀錄自動彙整；無數據項目已標明，請勿推測。門檻與基準依本機台自身紀錄，處置前請現場複核。</p>
+      </div>`;
+    }
+    function openWeeklyReport_() {
+      if (!phase2State) computePhase2_();
+      const modal = document.getElementById("weeklyReportModal");
+      const bodyEl = document.getElementById("weeklyReportBody");
+      if (!modal || !bodyEl) return;
+      bodyEl.innerHTML = buildWeeklyReportHtml_();
+      modal.style.display = "flex";
+    }
+    function closeWeeklyReport_() {
+      const modal = document.getElementById("weeklyReportModal");
+      if (modal) modal.style.display = "none";
+      document.body.classList.remove("p2-print-weekly");
+    }
+    function printWeeklyReport_() {
+      document.body.classList.add("p2-print-weekly");
+      window.print();
+      setTimeout(() => document.body.classList.remove("p2-print-weekly"), 500);
+    }
+    function downloadWeeklyReport_() {
+      const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>機台運轉週報</title><style>body{font-family:"Microsoft JhengHei",sans-serif;color:#111;padding:24px;line-height:1.6}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #999;padding:5px 8px;text-align:left;font-size:13px}h3{margin:18px 0 6px}</style></head><body>${buildWeeklyReportHtml_()}</body></html>`;
+      const blob = new Blob(["\uFEFF" + html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `週報_${(typeof activeDevice !== "undefined" && activeDevice) || detectedModel}_${String(timeSeriesDates[timeSeriesDates.length - 1] || "").slice(0, 10)}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+    // ---- 巡檢交叉核對匯入（APSA 匯出；長/寬格式、中英文表頭自動對應）----
+    function p2NormTag_(s) {
+      return String(s || "").replace(/^\uFEFF/, "").trim()
+        .replace(/^.*?-\s*\[?RAW\]?\s*/i, "").replace(/\s*\([^)]*\)\s*$/, "")
+        .replace(/_VAL$/i, "").replace(/[\s_-]/g, "").toUpperCase();
+    }
+    function p2MatchMeta_(tagRaw) {
+      const n = p2NormTag_(tagRaw);
+      if (!n) return null;
+      const metas = (parameterMetadata || []).filter(m => !m.isCalculated);
+      return metas.find(m => p2NormTag_(m.tag) === n)
+        || metas.find(m => String(m.zhName || "").trim() === String(tagRaw || "").trim())
+        || metas.find(m => p2NormTag_(m.tag).startsWith(n) || n.startsWith(p2NormTag_(m.tag)))
+        || null;
+    }
+    function p2ParseInspectionTime_(dateStr, timeStr) {
+      let s = ((dateStr || "") + " " + (timeStr || "")).trim();
+      if (!s) return null;
+      if (/^\d+(\.\d+)?$/.test(s)) { // Excel 序號
+        const serial = Number(s);
+        if (serial > 30000 && serial < 80000) {
+          const ms = Math.round((serial - 25569) * 86400000);
+          const d = new Date(ms);
+          const pad = x => String(x).padStart(2, "0");
+          return { ms, str: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}` };
+        }
+      }
+      if (typeof normalizePenTimestamp === "function" && timeStr) s = normalizePenTimestamp(dateStr, timeStr);
+      s = s.replace(/\//g, "-").replace(/T/, " ");
+      const m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (!m) return null;
+      const pad = x => String(x).padStart(2, "0");
+      const str = `${m[1]}-${pad(m[2])}-${pad(m[3])} ${pad(m[4] || 0)}:${pad(m[5] || 0)}:${pad(m[6] || 0)}`;
+      const ms = new Date(str.replace(" ", "T")).getTime();
+      return isNaN(ms) ? null : { ms, str };
+    }
+    function p2UnitFactor_(fromUnit, toUnit) {
+      const f = String(fromUnit || "").trim().toLowerCase(), t = String(toUnit || "").trim().toLowerCase();
+      if (!f || !t || f === t) return 1;
+      const toMbar = { bar: 1000, kpa: 10, mpa: 10000, mbar: 1, pa: 0.01, psi: 68.9476 };
+      if (toMbar[f] && toMbar[t]) return toMbar[f] / toMbar[t];
+      return 1;
+    }
+    function parseInspectionCsv_(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const lines = clean.split(/\r\n|\n|\r/).filter(l => l.trim() !== "");
+      if (lines.length < 2) return { error: "檔案無資料列" };
+      const delim = [";", ",", "\t"].map(d => [d, (lines[0].split(d).length - 1)]).sort((a, b) => b[1] - a[1])[0][0];
+      const splitRow = line => {
+        const out = []; let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (c === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+          else if (c === delim && !inQ) { out.push(cur); cur = ""; }
+          else cur += c;
+        }
+        out.push(cur);
+        return out.map(x => x.trim().replace(/^"|"$/g, ""));
+      };
+      const headers = splitRow(lines[0]);
+      const findCol = patterns => headers.findIndex(h => patterns.some(p => p.test(h)));
+      const dateCol = findCol([/日期|date/i, /巡檢時間|紀錄時間|時間|time|timestamp/i]);
+      const timeCol = headers.findIndex((h, i) => i !== dateCol && /時間|time/i.test(h) && !/日期|date/i.test(h));
+      const tagCol = findCol([/測點|位號|標籤|tag|point|item|項目|設備.*測|儀表/i]);
+      const valCol = findCol([/讀值|數值|量測值|巡檢值|value|reading|result/i]);
+      const unitCol = findCol([/單位|unit/i]);
+      const rows = [];
+      let mapping = "";
+      const num = s => { const v = Number(String(s == null ? "" : s).replace(/,/g, "").replace(/[^\d.\-eE+]/g, "")); return isFinite(v) && String(s).trim() !== "" ? v : null; };
+      if (dateCol >= 0 && tagCol >= 0 && valCol >= 0) {
+        mapping = `長格式：${headers[dateCol]}${timeCol >= 0 ? "+" + headers[timeCol] : ""} / ${headers[tagCol]} / ${headers[valCol]}${unitCol >= 0 ? " / " + headers[unitCol] : ""}`;
+        for (let r = 1; r < lines.length; r++) {
+          const cells = splitRow(lines[r]);
+          const t = p2ParseInspectionTime_(cells[dateCol], timeCol >= 0 ? cells[timeCol] : "");
+          const v = num(cells[valCol]);
+          if (!t || v === null || !cells[tagCol]) continue;
+          rows.push({ timeStr: t.str, ms: t.ms, tagRaw: cells[tagCol], value: v, unit: unitCol >= 0 ? cells[unitCol] : "" });
+        }
+      } else if (dateCol >= 0 && headers.length >= 2) {
+        // 寬格式：日期欄＋各測點欄（表頭即測點）
+        const tagCols = headers.map((h, i) => i).filter(i => i !== dateCol && i !== timeCol);
+        mapping = `寬格式：${headers[dateCol]} ＋測點欄 ${tagCols.map(i => headers[i]).join("、")}`;
+        for (let r = 1; r < lines.length; r++) {
+          const cells = splitRow(lines[r]);
+          const t = p2ParseInspectionTime_(cells[dateCol], timeCol >= 0 ? cells[timeCol] : "");
+          if (!t) continue;
+          tagCols.forEach(i => {
+            const v = num(cells[i]);
+            if (v !== null) rows.push({ timeStr: t.str, ms: t.ms, tagRaw: headers[i], value: v, unit: "" });
+          });
+        }
+      } else {
+        return { error: `無法辨識欄位（表頭：${headers.join("、")}）。需要日期/時間＋測點/Tag＋讀值/Value 欄，或日期＋各測點欄的寬格式；請提供 APSA 匯出樣本以調整對應。` };
+      }
+      if (!rows.length) return { error: "辨識到欄位但無有效資料列（時間或讀值無法解析）" };
+      return { rows, mapping, headers };
+    }
+    function applyInspectionRows_(parsed, fileName) {
+      const timesMs = p2TimesMs_();
+      const rows = parsed.rows.map(r => {
+        const meta = p2MatchMeta_(r.tagRaw);
+        let cont = null, contTime = null, dev = null, devPct = null, value = r.value;
+        if (meta) {
+          value = r.value * p2UnitFactor_(r.unit, meta.unit);
+          const idx = p2LowerBound_(timesMs, r.ms);
+          let best = -1, bestDiff = Infinity;
+          [idx - 1, idx].forEach(i => {
+            if (i >= 0 && i < rawDataset.length && timesMs[i] !== null) {
+              const d = Math.abs(timesMs[i] - r.ms);
+              if (d < bestDiff) { bestDiff = d; best = i; }
+            }
+          });
+          if (best >= 0 && bestDiff <= 12 * 3600000 && typeof rawDataset[best][meta.key] === "number") {
+            cont = rawDataset[best][meta.key];
+            contTime = timeSeriesDates[best];
+            dev = value - cont;
+            devPct = cont !== 0 ? dev / Math.abs(cont) * 100 : null;
+          }
+        }
+        return { ...r, value, tag: meta ? meta.tag : null, matched: !!meta && cont !== null, cont, contTime, dev, devPct };
+      });
+      const unmatchedTags = Array.from(new Set(rows.filter(r => !r.tag).map(r => r.tagRaw)));
+      inspectionState = { fileName, rows, mapping: parsed.mapping, unmatchedTags };
+      phase2Expanded_ = true;
+      renderPhase2Panel_();
+      try { renderGroupedCharts(); } catch (e) {}
+      return inspectionState;
+    }
+    function handleInspectionFile_(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        let text = String(reader.result || "");
+        const parsed = parseInspectionCsv_(text);
+        if (parsed.error) { alert("巡檢 CSV 匯入失敗：" + parsed.error); return; }
+        applyInspectionRows_(parsed, file.name);
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+    function applyInspectionMapping_() {
+      if (!inspectionState) return;
+      const remap = {};
+      inspectionState.unmatchedTags.forEach((t, i) => {
+        const sel = document.getElementById("inspMap_" + i);
+        if (sel && sel.value) remap[t] = sel.value;
+      });
+      if (!Object.keys(remap).length) { alert("尚未選擇任何對應測點"); return; }
+      const rows = inspectionState.rows.map(r => ({ timeStr: r.timeStr, ms: r.ms, tagRaw: remap[r.tagRaw] || r.tagRaw, value: r.value, unit: r.unit }));
+      applyInspectionRows_({ rows, mapping: inspectionState.mapping + "＋手動對應 " + Object.entries(remap).map(([a, b]) => a + "→" + b).join("、") }, inspectionState.fileName);
+    }
+    function clearInspection_() {
+      if (!confirm("確定清除已匯入的巡檢數據與圖上標記？")) return;
+      if (!confirm("再次確認：清除後需重新匯入巡檢 CSV 才能恢復比對。")) return;
+      inspectionState = null;
+      renderPhase2Panel_();
+      try { renderGroupedCharts(); } catch (e) {}
+    }
+    function inspectionMarkPoints_(meta, dispIdx, dispTimes) {
+      if (!inspectionState || !meta) return [];
+      const pts = inspectionState.rows.filter(r => r.tag === meta.tag && r.matched);
+      if (!pts.length) return [];
+      const nearestDispTime = (ms) => {
+        let lo = 0, hi = dispIdx.length - 1;
+        const timesMs = p2TimesMs_();
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (timesMs[dispIdx[mid]] < ms) lo = mid + 1; else hi = mid; }
+        return dispTimes[Math.max(0, Math.min(lo, dispTimes.length - 1))];
+      };
+      return pts.slice(0, 200).map(r => ({
+        name: "巡檢", coord: [nearestDispTime(r.ms), r.value],
+        value: `${r.tag} 巡檢 ${p2Fmt_(r.value, 1)}（偏差 ${r.devPct !== null ? p2Sign_(r.devPct, 1) + "%" : "-"}）`,
+        symbol: "diamond", symbolSize: 13,
+        itemStyle: { color: (r.devPct !== null && Math.abs(r.devPct) >= 5) ? "#f87171" : "#38bdf8" },
+        label: { show: false }
+      }));
+    }
+    function phase2PromptSection_(secNo) {
+      if (!phase2State) { try { computePhase2_(); } catch (e) {} }
+      const st = phase2State;
+      let out = `\n${secNo}. 第二期專項判讀（跨期漂移／異常前兆／週報摘要，規則式離線引擎結論，請在此基礎上推論，勿重算門檻）\n`;
+      if (!st || st.noData) {
+        out += `- 第二期：無數據，不判讀（${st ? st.reason : "尚未載入資料"}）。請勿推測漂移/前兆數值，僅列出需補的測點或更長紀錄。\n`;
+        return out;
+      }
+      out += `- 全紀錄 ${st.periodStart} ~ ${st.periodEnd}（${st.rows.toLocaleString()} 筆），週基準（穩定工況中位數）：\n`;
+      st.weeks.forEach(w => { out += `  * ${w.label} ${w.start}~${w.end}：冷箱 ΔPnorm ${p2Fmt_(w.cb, 1)} mbar、前處理 ${p2Fmt_(w.pre, 1)} mbar、產率比 ${p2Fmt_(w.yield, 3)}、露點中位 ${p2Fmt_(w.dew, 1)} °C、溫差中位 ${p2Fmt_(w.dT, 2)} °C（穩定樣本 ${w.stable}）\n`; });
+      st.aging.forEach(a => { out += `- 老化量化：${a}\n`; });
+      out += `- 異常前兆（事件段前 6hr vs 正常窗 ${st.precursor.normalCount} 窗）：\n`;
+      st.precursor.conclusions.forEach(c => { out += `  * ${c}\n`; });
+      if (inspectionState) {
+        const bad = inspectionState.rows.filter(r => r.devPct !== null && Math.abs(r.devPct) >= 5);
+        out += `- 巡檢交叉核對：已匯入 ${inspectionState.rows.length} 筆，已對應 ${inspectionState.rows.filter(r => r.matched).length} 筆，|偏差|>=5% 共 ${bad.length} 筆${bad.length ? "（" + bad.slice(0, 5).map(r => `${r.timeStr} ${r.tag} ${p2Sign_(r.devPct, 1)}%`).join("；") + "）" : ""}。\n`;
+      } else out += `- 巡檢交叉核對：無數據（尚未匯入 APSA 巡檢 CSV），請勿推測巡檢讀值。\n`;
+      out += `- 請 AI 回答：(1) 漂移是否屬老化/結垢而非負載或基準口徑造成，結合 R² 與週樣本數評估可信度；(2) 前兆特徵在樣本數與停機污染限制下能否用於預警、還需累積多少事件段；(3) 依漂移斜率給預防保養時機建議（勿把外推日期當確定故障日）；(4) 無數據項目只列需補測點/紀錄，不得臆測。\n`;
+      return out;
+    }
+    window.computePhase2_ = computePhase2_; window.schedulePhase2_ = schedulePhase2_;
+    window.renderPhase2Panel_ = renderPhase2Panel_; window.togglePhase2Panel_ = togglePhase2Panel_;
+    window.openWeeklyReport_ = openWeeklyReport_; window.closeWeeklyReport_ = closeWeeklyReport_;
+    window.printWeeklyReport_ = printWeeklyReport_; window.downloadWeeklyReport_ = downloadWeeklyReport_;
+    window.parseInspectionCsv_ = parseInspectionCsv_; window.applyInspectionRows_ = applyInspectionRows_;
+    window.handleInspectionFile_ = handleInspectionFile_; window.applyInspectionMapping_ = applyInspectionMapping_;
+    window.clearInspection_ = clearInspection_; window.inspectionMarkPoints_ = inspectionMarkPoints_;
+    window.phase2PromptSection_ = phase2PromptSection_; window.buildWeeklyReportHtml_ = buildWeeklyReportHtml_;
+    Object.defineProperty(window, "phase2State", { get: () => phase2State });
+    Object.defineProperty(window, "inspectionState", { get: () => inspectionState });
 
     function scanExtraAlerts_() {
       extraAlertState = null;
@@ -3552,6 +4249,7 @@ License: MIT
     // Process Parsed Dataset
     function processParsedData(data, fileName, deviceName) {
       rawDataset = data;
+      try { phase2State = null; } catch (e) {}
       const headers = Object.keys(data[0]);
 
       // 1. Locate Time column
@@ -4463,6 +5161,8 @@ License: MIT
           // 冰堵門檻線只畫在 ΔPnorm 曲線（見下方），原始壓降不掛線避免誤判
 
           const seriesName = meta.zhName && meta.zhName !== meta.tag ? `${meta.tag} ${meta.zhName} (${meta.unit})` : `${meta.tag} (${meta.unit})`;
+          const inspPts = (typeof inspectionMarkPoints_ === "function") ? inspectionMarkPoints_(meta, dispIdxMain, dispTimesMain) : [];
+          const basePts = ((group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%") ? tankPeakTroughPoints : []).concat(inspPts);
           seriesList.push({
             name: seriesName,
             tag: meta.tag,
@@ -4478,9 +5178,9 @@ License: MIT
             markLine: markLineData.length > 0 ? { data: markLineData.slice(), symbol: 'none' } : undefined,
             markArea: (/^Q_AIR_CB(_VAL)?$/i.test(meta.tag) && typeof stopMarkAreas_ === "function" && stopMarkAreas_(dispIdxMain, dispTimesMain).length)
               ? { silent: true, data: stopMarkAreas_(dispIdxMain, dispTimesMain) } : undefined,
-            baseMarkPointData: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%") ? tankPeakTroughPoints : [],
-            markPoint: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%" && tankPeakTroughPoints.length > 0)
-              ? { symbol: "pin", symbolSize: 42, label: { color: "#fff", fontSize: 9, fontWeight: "bold" }, data: tankPeakTroughPoints }
+            baseMarkPointData: basePts,
+            markPoint: basePts.length > 0
+              ? { symbol: "pin", symbolSize: 42, label: { color: "#fff", fontSize: 9, fontWeight: "bold" }, data: basePts }
               : undefined,
             lineStyle: {
               width: 1.5
@@ -9093,6 +9793,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
         secNo++;
       }
       try { prompt += phase1PromptSection_(secNo); } catch (e) {}
+      try { prompt += phase2PromptSection_(secNo + 1); } catch (e) {}
       return prompt;
     }
 
