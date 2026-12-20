@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.10.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.10.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -58,7 +58,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     }
 
 
-    // V5.10.0: 圖表 tooltip 卡住修復——開任何 modal/overlay、滑鼠離開圖表、Esc 時強制隱藏
+    // V5.10.1: 圖表 tooltip 卡住修復——開任何 modal/overlay、滑鼠離開圖表、Esc 時強制隱藏
     function hideAllChartTooltips_() {
       try {
         const insts = [];
@@ -882,7 +882,7 @@ License: MIT
       z-index: 9999;
     }
 
-    /* V5.10.0: ECharts tooltip 預設 z-index 9999999 會壓過 modal(9999) 且卡住不消失；
+    /* V5.10.1: ECharts tooltip 預設 z-index 9999999 會壓過 modal(9999) 且卡住不消失；
        主圖 tooltip 降至 modal 之下，modal 內圖表 tooltip 維持在 modal 內容之上 */
     .echarts-tooltip { z-index: 9000 !important; }
     .modal-backdrop .echarts-tooltip { z-index: 10000 !important; }
@@ -1154,7 +1154,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1229,15 +1229,13 @@ License: MIT
 
   <!-- 冰堵／分子篩自動警示狀態燈（冷箱機型上傳後自動掃描） -->
   <section id="dpAlertPanel" style="display:none; gap:12px; flex-wrap:wrap; margin:12px 0;"></section>
-  <!-- V5.8.0 第二期：跨期漂移/前兆/週報/巡檢核對（計算延後至首屏後） -->
-  <section id="phase2Panel" style="display:none; margin:12px 0;"></section>
-  <!-- V5.10.0 已知停機時段排除（廠區記憶） -->
+  <!-- V5.10.1 已知停機時段排除（廠區記憶） -->
   <section id="knownShutdownPanel" style="display:none; margin:12px 0; background:rgba(15,23,42,0.72); border:1px solid rgba(148,163,184,0.4); border-radius:8px; padding:10px 14px;">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <span style="font-weight:800;color:#e2e8f0;">已知停機時段（排除判讀）</span>
+      <span style="font-weight:800;color:#fbbf24;">⏸ 已知停機時段（排除判讀）</span>
       <span id="ksSummary" style="font-size:0.8rem;color:#94a3b8;"></span>
       <label style="font-size:0.82rem;color:#cbd5e1;"><input type="checkbox" id="ksEnabled" checked onchange="ksToggleEnabled_(this.checked)"> 啟用排除</label>
-      <button class="filter-chip" onclick="document.getElementById('ksBody').style.display=document.getElementById('ksBody').style.display==='none'?'block':'none'">展開/收合</button>
+      <button class="filter-chip" onclick="ksToggleBody_(this)">▼ 展開設定</button>
     </div>
     <div id="ksBody" style="display:none; margin-top:10px;">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
@@ -1256,6 +1254,8 @@ License: MIT
       <div style="font-size:0.75rem;color:#94a3b8;margin-top:6px;">依機台存於本瀏覽器，載入同廠區自動套用；排除冰堵/分子篩/獵振/產率比/基準漂移/前兆判讀，原始數據不刪，取消啟用即重算；啟動暫態事件在停機結束後才觸發，登記時請把結束時間延至啟動穩定後。</div>
     </div>
   </section>
+  <!-- V5.8.0 第二期：跨期漂移/前兆/週報/巡檢核對（計算延後至首屏後） -->
+  <section id="phase2Panel" style="display:none; margin:12px 0;"></section>
   <input type="file" id="inspectionFileInput" accept=".csv,.txt" style="display:none;" onchange="handleInspectionFile_(event)">
   <div class="modal-backdrop" id="weeklyReportModal" onclick="if(event.target===this) closeWeeklyReport_()">
     <div class="modal-box" style="max-width: 920px; width: 94%;">
@@ -1786,7 +1786,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1906,7 +1906,7 @@ License: MIT
               <li><strong>閥門獵振/飽和</strong>：閥位測點（FV/LV/PV %）平時調節者（中位數 5~95%）貼邊 &gt;=98% 或 &lt;=2% 持續 &gt;=15 分鐘判飽和（&gt;=60 分二級、&gt;=240 分三級）；常態貼邊閥（如排空閥常關）不判。獵振以 60 分鐘窗 zigzag 2.5% 計轉折：&gt;=5 週期/hr 且中位振幅 &gt;=6% 判獵振——正常調節閥翻轉本就頻繁，故不以翻轉次數單獨判讀。</li>
               <li><strong>儀表交叉核對</strong>：PT/TT/LT/AIT/AT/FT/Q 讀值連續 &gt;=240 分鐘完全不變判卡錶；冗餘配對（同基名 _1/_2、_A/_B、PT-501×1000 vs PT118、FT-501 vs QN2）以首段 25% 差值中位數為基準，偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）判偏差/漂移。卡錶或漂移測點的相關警示先視為待確認，勿單獨處置製程。</li>
               <li><strong>產率比/能效</strong>：產率比＝QN2/Q_AIR_CB（Q&gt;0.5×中位流量才計），近期 12hr 中位數較前半段基準下降 5/7/10% 分級；衍生測點「產率比 (QN2/Q_AIR_CB)」可於主圖與進階工作台選軸。比功率＝功率/QN2，無功率/電流測點時顯示無電表數據，不造假。</li>
-              <li><strong>已知停機排除（V5.10.0）</strong>：狀態燈下方「已知停機時段」面板可新增多筆起訖＋備註、貼上多行匯入、匯出/匯入 JSON，依機台存 localStorage 載入自動套用；自動偵測停機段可一鍵加入；排除冰堵/分子篩/獵振/產率比/基準漂移/前兆判讀，圖上深灰色帶「已知停機（排除）」，原始數據不刪、取消啟用重算，刪除雙確認。</li>
+              <li><strong>已知停機排除（V5.10.1）</strong>：狀態燈正下方、第二期分析上方「⏸ 已知停機時段」列（點展開設定）可新增多筆起訖＋備註、貼上多行匯入、匯出/匯入 JSON，依機台存 localStorage 載入自動套用；自動偵測停機段可一鍵加入；排除冰堵/分子篩/獵振/產率比/基準漂移/前兆判讀，圖上深灰色帶「已知停機（排除）」，原始數據不刪、取消啟用重算，刪除雙確認。</li>
               <li><strong>停機/啟動</strong>：Q_AIR_CB &lt; 中位流量 5% 持續 &gt;=30 分鐘為停機段，Q 圖以灰色色帶標示、事件清單可點選聚焦；並比較冷箱 ΔPnorm 停機前 2hr 與啟動後 30 分~2.5hr 中位數，下降 &gt;5% 疑冰堵因停機融化重置、上升 &gt;5% 啟動後阻力增加需複核。</li>
               <li>四項皆新增狀態燈卡與事件分類（閥門/儀表核對/產率比/停機啟動），點卡片篩選右側清單、點事件聚焦圖表；缺測點顯示無數據。</li>
               <li><strong>V5.7.1 AI 輔助判讀</strong>：四項結果彙整為「第一期四項專項判讀」專章進入 AI 判讀 Prompt（結論等級、關鍵數字、事件段、無數據標明，並請 AI 做因果推論與真異常/儀表假象區分）；進階工作台圖形自動解說在選到閥門/產率比/Q_AIR_CB 等相關測點時，附一行專項結論。判讀本身仍為規則式離線引擎，不需 API。</li>
@@ -2483,7 +2483,7 @@ License: MIT
       return { slopePerDay: slope, etaDays: Math.max(0, etaDays), latestDailyMedian: latest };
     }
 
-    // ===== V5.10.0 已知停機時段排除（廠區記憶 localStorage）=====
+    // ===== V5.10.1 已知停機時段排除（廠區記憶 localStorage）=====
     let ksState = { device: "", enabled: true, periods: [] };
     function ksDeviceKey_() { return String((typeof activeDevice !== "undefined" && activeDevice) || (typeof detectedModel !== "undefined" ? detectedModel : "") || ""); }
     function ksParseMs_(v) { const t = new Date(String(v || "").trim().replace(" ", "T")).getTime(); return isFinite(t) ? t : null; }
@@ -2504,12 +2504,14 @@ License: MIT
       return st.enabled && st.periods.some(x => ms >= x.start && ms <= x.end); }
     function ksIsExcludedIdx_(i) { try { return ksIsExcludedMs_(dpTimeMs_(i)); } catch (e) { return false; } }
     window.ksIsExcludedIdx_ = ksIsExcludedIdx_;
+    function ksToggleBody_(btn) { const b=document.getElementById("ksBody"); const open=b.style.display==="none"; b.style.display=open?"block":"none"; if(btn) btn.textContent=open?"▲ 收合設定":"▼ 展開設定"; }
+    window.ksToggleBody_ = ksToggleBody_;
     function ksRender_() {
       const panel = document.getElementById("knownShutdownPanel"); if (!panel) return;
       const has = rawDataset && rawDataset.length; panel.style.display = has ? "block" : "none"; if (!has) return;
       const st = ksLoad_();
       const sum = document.getElementById("ksSummary");
-      if (sum) sum.textContent = `${st.device || "未辨識機台"}・${st.periods.length} 段${st.enabled ? "・排除中" : "・已停用排除"}`;
+      if (sum) sum.textContent = `${st.device || "未辨識機台"}・已登記 ${st.periods.length} 段${st.enabled ? "・排除中" : "・已停用排除"}・點「展開設定」新增/批次加入`;
       const cb = document.getElementById("ksEnabled"); if (cb) cb.checked = st.enabled;
       const list = document.getElementById("ksList");
       if (list) list.innerHTML = st.periods.length ? st.periods.map((x, i) =>
@@ -2653,6 +2655,7 @@ License: MIT
       } catch (e) { renderDpAlertPanel_(); return []; }
     }
     function renderDpAlertPanel_() {
+      try { if (typeof ksRender_ === "function") ksRender_(); } catch (e) {}
       const panel = document.getElementById("dpAlertPanel");
       if (!panel) return;
       const hasDp = dpAlertState && (dpAlertState.kinds.coldbox || dpAlertState.kinds.pre);
