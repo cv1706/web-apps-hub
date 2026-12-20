@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.6.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.7.0 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1083,7 +1083,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.6.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1241,6 +1241,10 @@ License: MIT
           <button class="filter-chip" id="chipAlertDewpoint" onclick="filterAlerts('DEWPOINT', this)">露點 (0)</button>
           <button class="filter-chip" id="chipAlertDtemp" onclick="filterAlerts('DTEMP', this)">溫差 (0)</button>
           <button class="filter-chip" id="chipAlertLin" onclick="filterAlerts('LIN', this)">LIN (0)</button>
+          <button class="filter-chip" id="chipAlertValve" onclick="filterAlerts('VALVE', this)">閥門 (0)</button>
+          <button class="filter-chip" id="chipAlertXcheck" onclick="filterAlerts('XCHECK', this)">儀表核對 (0)</button>
+          <button class="filter-chip" id="chipAlertYield" onclick="filterAlerts('YIELD', this)">產率比 (0)</button>
+          <button class="filter-chip" id="chipAlertStop" onclick="filterAlerts('STOPSTART', this)">停機啟動 (0)</button>
       </div>
 
       <!-- Sync Visible Charts Toolbar -->
@@ -1690,7 +1694,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.6.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1802,6 +1806,16 @@ License: MIT
                 <br>・<strong>一級注意</strong>：ΔP<sub>Pre,norm</sub> 271–320 mbar（較基準 +12–32%）；週期末段（第 65–75 分鐘）AIT119 週期性抬頭至 −90～−80°C。判讀：早期粉化或吸附前緣推進，均壓閥切換衝擊（曾出現 −1,471 mbar 負壓差）造成表層磨損粉化，或前端氧化鋁受油霧污染。處置：調慢均壓閥開啟速度消除負壓衝擊；檢查空壓機出口除油過濾器壓差與 K01 分離器排水，防液態水/油霧進塔。
                 <br>・<strong>二級警報</strong>：ΔP<sub>Pre,norm</sub> 321–380 mbar（+33–56%）；AIT119 持續 &gt;−75°C（水分/CO₂ 穿透進冷箱）；R01 vs R02 壓降差 &gt;40 mbar（紀錄無分塔測點，系統不判此項）。判讀：明顯老化或單塔偏流，床層撐不滿 75 分鐘週期，雜質持續進冷箱累積冰堵。處置：再生週期縮短至 50–60 分鐘；下次歲修開人孔抽檢粉化率、採購備品準備更換。
                 <br>・<strong>三級緊急</strong>：ΔP<sub>Pre,norm</sub> &gt;380 mbar（原始壓降持續 &gt;420 mbar）；AIT119 快速攀升至 &gt;−65°C。判讀：嚴重粉碎或吸附失效，床層阻力過高可能吹穿濾網/支撐格柵，粉塵灌入冷箱、冷箱快速冰堵。處置：立即停機檢修，切勿繼續運轉，粉塵進板翅式換熱器將造成不可逆永久堵塞。</li>
+            </ul>
+          </div>
+          <div class="help-card">
+            <h4>V5.7.0 第一期四項分析（閥門／儀表核對／產率比／停機啟動）</h4>
+            <ul>
+              <li><strong>閥門獵振/飽和</strong>：閥位測點（FV/LV/PV %）平時調節者（中位數 5~95%）貼邊 &gt;=98% 或 &lt;=2% 持續 &gt;=15 分鐘判飽和（&gt;=60 分二級、&gt;=240 分三級）；常態貼邊閥（如排空閥常關）不判。獵振以 60 分鐘窗 zigzag 2.5% 計轉折：&gt;=5 週期/hr 且中位振幅 &gt;=6% 判獵振——正常調節閥翻轉本就頻繁，故不以翻轉次數單獨判讀。</li>
+              <li><strong>儀表交叉核對</strong>：PT/TT/LT/AIT/AT/FT/Q 讀值連續 &gt;=240 分鐘完全不變判卡錶；冗餘配對（同基名 _1/_2、_A/_B、PT-501×1000 vs PT118、FT-501 vs QN2）以首段 25% 差值中位數為基準，偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）判偏差/漂移。卡錶或漂移測點的相關警示先視為待確認，勿單獨處置製程。</li>
+              <li><strong>產率比/能效</strong>：產率比＝QN2/Q_AIR_CB（Q&gt;0.5×中位流量才計），近期 12hr 中位數較前半段基準下降 5/7/10% 分級；衍生測點「產率比 (QN2/Q_AIR_CB)」可於主圖與進階工作台選軸。比功率＝功率/QN2，無功率/電流測點時顯示無電表數據，不造假。</li>
+              <li><strong>停機/啟動</strong>：Q_AIR_CB &lt; 中位流量 5% 持續 &gt;=30 分鐘為停機段，Q 圖以灰色色帶標示、事件清單可點選聚焦；並比較冷箱 ΔPnorm 停機前 2hr 與啟動後 30 分~2.5hr 中位數，下降 &gt;5% 疑冰堵因停機融化重置、上升 &gt;5% 啟動後阻力增加需複核。</li>
+              <li>四項皆新增狀態燈卡與事件分類（閥門/儀表核對/產率比/停機啟動），點卡片篩選右側清單、點事件聚焦圖表；缺測點顯示無數據。</li>
             </ul>
           </div>
           <div class="help-card">
@@ -2475,7 +2489,7 @@ License: MIT
     }
     function refreshDpAlerts_() {
       const dpAlerts = scanDpAlerts_();
-      detectedAlerts = dpAlerts.concat(detectedAlerts.filter(a => !["ICING","MOLSIEVE","DEWPOINT","DTEMP","LIN","DATAQ"].includes(a.type)));
+      detectedAlerts = dpAlerts.concat(detectedAlerts.filter(a => !["ICING","MOLSIEVE","DEWPOINT","DTEMP","LIN","DATAQ","VALVE","XCHECK","YIELD","STOPSTART"].includes(a.type)));
       const el = document.getElementById("valAlertsCount");
       if (el) el.innerText = `${detectedAlerts.length.toLocaleString()} 筆`;
       try { updateFilterChipCounts(); } catch (e) {}
@@ -2520,6 +2534,296 @@ License: MIT
       for (let k = vals.length - 1; k >= 0; k--) if (typeof vals[k] === "number" && isFinite(vals[k])) return { idx: k, val: vals[k], time: timeSeriesDates[k], trailing: vals.length - 1 - k };
       return null;
     }
+    // ===== V5.7.0 第一期四項分析：閥門獵振/飽和、儀表交叉核對、產率比/比功率、停機啟動 =====
+    // 門檻依各機台自身紀錄校準（正常調節閥 1 分鐘取樣翻轉可達 18~45 次/hr，故獵振以 zigzag 振幅判讀，不以翻轉次數單獨判讀）。
+    // 缺測點一律顯示無數據，不造假；常態貼邊閥（中位數在界限外，如排空閥常關）不判飽和。
+    let phase1State = null;
+    function p1Vals_(meta) { return rawDataset.map(r => (typeof r[meta.key] === "number" && isFinite(r[meta.key])) ? r[meta.key] : null); }
+    function p1StepMin_() {
+      const steps = [];
+      for (let i = 1; i < Math.min(timeSeriesDates.length, 2000); i++) {
+        const a = dpTimeMs_(i - 1), b = dpTimeMs_(i);
+        if (a !== null && b !== null && b > a) steps.push((b - a) / 60000);
+      }
+      return steps.length ? (median_(steps) || 1) : 1;
+    }
+    function p1Pctile_(arr, q) {
+      const a = arr.filter(v => typeof v === "number" && isFinite(v)).sort((x, y) => x - y);
+      if (!a.length) return null;
+      return a[Math.max(0, Math.min(a.length - 1, Math.floor(q * a.length)))];
+    }
+    function p1Episodes_(vals, pred, minDurMin) {
+      const eps = []; let i = 0;
+      while (i < vals.length) {
+        if (pred(vals[i])) {
+          let j = i;
+          while (j + 1 < vals.length && pred(vals[j + 1])) j++;
+          const dur = dpDurationMin_(i, j);
+          if (dur >= minDurMin) eps.push({ startIdx: i, endIdx: j, durationMin: dur, startTime: timeSeriesDates[i], endTime: timeSeriesDates[j] });
+          i = j + 1;
+        } else i++;
+      }
+      return eps;
+    }
+    // zigzag 轉折點：只計振幅 >= thresh 的擺動，回傳 {turns, ampMedian}
+    function p1Zigzag_(vals, s, e, thresh) {
+      let dir = 0, hi = null, lo = null, lastTurn = null; const amps = [];
+      for (let i = s; i <= e; i++) {
+        const v = vals[i]; if (typeof v !== "number") continue;
+        if (hi === null) { hi = lo = lastTurn = v; continue; }
+        if (v > hi) hi = v;
+        if (v < lo) lo = v;
+        if (dir >= 0 && hi - v >= thresh) { amps.push(hi - lastTurn); lastTurn = hi; dir = -1; hi = lo = v; }
+        else if (dir <= 0 && v - lo >= thresh) { amps.push(lastTurn - lo); lastTurn = lo; dir = 1; hi = lo = v; }
+      }
+      const valid = amps.filter(a => a >= thresh);
+      return { turns: valid.length, ampMedian: valid.length ? median_(valid) : 0 };
+    }
+    function p1PowerMeta_() {
+      return (parameterMetadata || []).find(m => !m.isCalculated && (m.validCount || 0) > 30 &&
+        (/KW|POWER|功率|電流|CURRENT/i.test(m.tag + " " + (m.zhName || "") + " " + (m.fullName || "")) || /^(kw|a)$/i.test((m.unit || "").trim()))) || null;
+    }
+    // 產率比/比功率衍生測點（供主圖與進階工作台選軸）；applyCustomFormulas 後呼叫
+    function addPhase1Derived_() {
+      try {
+        if (!rawDataset || !rawDataset.length) return;
+        const add = (name, unit, fn) => {
+          if (parameterMetadata.some(m => m.tag === name)) return;
+          const key = "[CALC] " + name; const values = [];
+          for (let i = 0; i < rawDataset.length; i++) { const v = fn(i); rawDataset[i][key] = v; if (typeof v === "number") values.push(v); }
+          if (values.length < 30) return;
+          const st = (typeof calcArrayStats === "function") ? calcArrayStats(values) : { min: Math.min(...values), max: Math.max(...values), mean: null, std: null };
+          parameterMetadata.unshift({ key, tag: name, zhName: name, unit, model: detectedModel, fullName: key,
+            min: st.min, max: st.max, mean: st.mean, std: st.std, isCalculated: true, validCount: values.length });
+        };
+        const mQ = findRawMetaByTag_("Q_AIR_CB"), mQN = findRawMetaByTag_("QN2");
+        if (mQ && mQN) {
+          const qMed = median_(p1Vals_(mQ).filter(v => v !== null && v > 0));
+          add("產率比 (QN2/Q_AIR_CB)", "-", i => {
+            const q = rawDataset[i][mQ.key], qn = rawDataset[i][mQN.key];
+            return (typeof q === "number" && typeof qn === "number" && qMed && q > 0.5 * qMed) ? qn / q : null;
+          });
+          const mP = p1PowerMeta_();
+          if (mP) add("比功率 (功率/QN2)", ((mP.unit || "kW") + "/(Nm3/h)"), i => {
+            const p = rawDataset[i][mP.key], qn = rawDataset[i][mQN.key];
+            return (typeof p === "number" && typeof qn === "number" && qn > 0) ? p / qn : null;
+          });
+        }
+      } catch (e) {}
+    }
+    function stopMarkAreas_(dispIdx, dispTimes) {
+      if (!phase1State || !phase1State.stopEpisodes || !phase1State.stopEpisodes.length) return [];
+      const pos = (rawIdx) => {
+        let lo = 0, hi = dispIdx.length - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (dispIdx[mid] < rawIdx) lo = mid + 1; else hi = mid; }
+        return dispTimes[Math.max(0, Math.min(lo, dispTimes.length - 1))];
+      };
+      return phase1State.stopEpisodes.slice(-50).map(ep => ([
+        { xAxis: pos(ep.startIdx), itemStyle: { color: "rgba(148,163,184,0.18)" },
+          label: { show: true, color: "#e2e8f0", fontSize: 10, formatter: "停機" } },
+        { xAxis: pos(ep.endIdx) }
+      ]));
+    }
+    function scanPhase1Alerts_(alerts, cards) {
+      phase1State = { stopEpisodes: [] };
+      const names = ["正常", "一級注意", "二級警報", "三級緊急"];
+      const step = p1StepMin_();
+      const metas = (parameterMetadata || []).filter(m => !m.isCalculated && (m.validCount || 0) > 30);
+      // ---- 1) 閥門獵振/飽和 ----
+      try {
+        const valves = metas.filter(m => (m.unit || "").trim() === "%" && /^(FV|LV|PV|HV|XV|ZV)/i.test(m.tag.replace(/_VAL$/i, "")));
+        if (!valves.length) {
+          cards.push({ label: "閥門獵振/飽和", type: "VALVE", curLevel: 0, trend: false, detail: "無閥位測點（FV/LV/PV %）", sub: "無數據，不判讀" });
+        } else {
+          let worst = 0, satCount = 0, huntCount = 0, worstInfo = "";
+          const winPts = Math.max(30, Math.round(60 / step));
+          valves.forEach(meta => {
+            const vals = p1Vals_(meta);
+            const valid = vals.filter(v => v !== null);
+            const med = median_(valid);
+            const modulating = med !== null && med > 5 && med < 95;
+            // 飽和：平時調節的閥貼邊 >=98% 或 <=2% 持續 >=15 分鐘
+            if (modulating) {
+              p1Episodes_(vals, v => v !== null && (v >= 98 || v <= 2), 15).slice(-20).forEach(ep => {
+                const level = ep.durationMin >= 240 ? 3 : ep.durationMin >= 60 ? 2 : 1;
+                satCount++; worst = Math.max(worst, level);
+                const hi = vals[ep.startIdx] >= 98;
+                alerts.push({ time: ep.startTime, index: ep.startIdx, tag: meta.tag, zhName: `閥門飽和 ${meta.tag}`, name: meta.tag,
+                  unit: "%", val: vals[ep.startIdx], type: "VALVE", level: level >= 3 ? "danger" : "warning",
+                  rule: `閥門飽和${names[level]}：${meta.tag} ${hi ? "全開 >=98%" : "全關 <=2%"}，${ep.startTime} ~ ${ep.endTime}，持續 ${Math.round(ep.durationMin)} 分鐘（平時中位數 ${med.toFixed(1)}%，控制已無餘裕）。處置：查控制器輸出與製程負荷、閥門卡滯/氣源，參照 PI 控制器飽和判讀` });
+              });
+            }
+            // 獵振：60 分鐘窗 zigzag(2.5%) 週期 >=5/hr 且中位振幅 >=6%
+            if (modulating && vals.length >= winPts) {
+              const hits = [];
+              for (let s = 0; s + winPts <= vals.length; s += Math.max(1, Math.floor(winPts / 2))) {
+                const z = p1Zigzag_(vals, s, s + winPts - 1, 2.5);
+                const cyclesHr = (z.turns / 2) * (60 / (winPts * step));
+                if (cyclesHr >= 5 && z.ampMedian >= 6) hits.push({ s, e: s + winPts - 1, cyclesHr, amp: z.ampMedian });
+              }
+              const merged = [];
+              hits.forEach(h => { const last = merged[merged.length - 1];
+                if (last && h.s <= last.e) { last.e = Math.max(last.e, h.e); last.cyclesHr = Math.max(last.cyclesHr, h.cyclesHr); last.amp = Math.max(last.amp, h.amp); }
+                else merged.push({ ...h }); });
+              merged.slice(-20).forEach(ep => {
+                const level = (ep.cyclesHr >= 10 || ep.amp >= 12) ? 3 : (ep.cyclesHr >= 7 || ep.amp >= 8) ? 2 : 1;
+                huntCount++; worst = Math.max(worst, level);
+                alerts.push({ time: timeSeriesDates[ep.s], index: ep.s, tag: meta.tag, zhName: `閥門獵振 ${meta.tag}`, name: meta.tag,
+                  unit: "%", val: ep.amp, type: "VALVE", level: level >= 3 ? "danger" : "warning",
+                  rule: `閥門獵振${names[level]}：${meta.tag} ${timeSeriesDates[ep.s]} ~ ${timeSeriesDates[ep.e]}，約 ${ep.cyclesHr.toFixed(1)} 週期/hr、中位振幅 ${ep.amp.toFixed(1)}%（zigzag 2.5%）。處置：查 PB 過小（增益過高）、積分過快、閥門死區/黏滯與量測雜訊` });
+              });
+            }
+            const zAll = p1Zigzag_(vals, 0, vals.length - 1, 2.5);
+            const info = `${meta.tag} 中位 ${med !== null ? med.toFixed(0) : "-"}%${modulating ? "" : "（常態貼邊，不判飽和）"}`;
+            if (!worstInfo || modulating) worstInfo = worstInfo ? worstInfo + "、" + info : info;
+          });
+          cards.push({ label: "閥門獵振/飽和", type: "VALVE", curLevel: worst, trend: false,
+            detail: `${valves.length} 支閥：飽和段 ${satCount}、獵振段 ${huntCount}`,
+            sub: worstInfo.slice(0, 160) });
+        }
+      } catch (e) {}
+      // ---- 2) 儀表交叉核對：卡錶/漂移/冗餘偏差 ----
+      try {
+        let worst = 0, stuckCount = 0, pairCount = 0; const notes = [];
+        metas.filter(m => /^(PT|TT|LT|AIT|AT|FT)/i.test(m.tag.replace(/_VAL$/i, "")) || /^Q_/i.test(m.tag)).forEach(meta => {
+          const vals = p1Vals_(meta);
+          let runS = 0;
+          for (let i = 1; i <= vals.length; i++) {
+            if (i === vals.length || vals[i] === null || vals[i] !== vals[runS]) {
+              if (vals[runS] !== null && (i - runS) * step >= 240 && dpDurationMin_(runS, i - 1) >= 240) {
+                stuckCount++; worst = Math.max(worst, dpDurationMin_(runS, i - 1) >= 1440 ? 2 : 1);
+                alerts.push({ time: timeSeriesDates[runS], index: runS, tag: meta.tag, zhName: `儀表卡錶 ${meta.tag}`, name: meta.tag,
+                  unit: meta.unit || "", val: vals[runS], type: "XCHECK", level: "warning",
+                  rule: `儀表卡錶注意：${meta.tag} 自 ${timeSeriesDates[runS]} 起連續 ${Math.round(dpDurationMin_(runS, i - 1))} 分鐘讀值完全不變（${vals[runS]} ${meta.unit || ""}）。該測點相關警示先視為待確認、勿單獨處置；處置：查感測器/傳送器/接線與紀錄器通道` });
+                notes.push(`${meta.tag} 卡錶 ${Math.round(dpDurationMin_(runS, i - 1) / 60)}hr`);
+              }
+              runS = i;
+            }
+          }
+        });
+        // 冗餘配對：同基名 _1/_2、_A/_B（同單位）＋冷箱已知配對（單位換算）
+        const pairs = [];
+        const byBase = {};
+        metas.forEach(m => { const mm = m.tag.replace(/_VAL$/i, "").match(/^(.*)_(1|2|A|B)$/i); if (mm) (byBase[mm[1].toUpperCase()] = byBase[mm[1].toUpperCase()] || []).push(m); });
+        Object.values(byBase).forEach(g => { if (g.length >= 2 && (g[0].unit || "") === (g[1].unit || "")) pairs.push([g[0], g[1], 1]); });
+        const pt501 = findRawMetaByTag_("PT-501"), pt118 = findRawMetaByTag_("PT118");
+        if (pt501 && pt118) pairs.push([pt501, pt118, 1000]);
+        const ft501 = findRawMetaByTag_("FT-501"), qn2m = findRawMetaByTag_("QN2");
+        if (ft501 && qn2m) pairs.push([ft501, qn2m, 1]);
+        pairs.forEach(([a, b, scale]) => {
+          const va = p1Vals_(a), vb = p1Vals_(b);
+          const diffs = [], idxs = [];
+          for (let i = 0; i < va.length; i++) if (va[i] !== null && vb[i] !== null) { diffs.push(va[i] * scale - vb[i]); idxs.push(i); }
+          if (diffs.length < 120) return;
+          const baseN = Math.max(30, Math.floor(diffs.length * 0.25));
+          const baseMed = median_(diffs.slice(0, baseN));
+          const dev = diffs.map(d => Math.abs(d - baseMed));
+          const p95 = p1Pctile_(dev, 0.95);
+          const unit = (b.unit || "").trim();
+          const flowMed = unit === "Nm3/h" ? Math.abs(median_(vb.filter(v => v !== null)) || 0) : 0;
+          const thresh = unit === "mbar" ? 100 : unit.toLowerCase() === "bar" ? 0.1 : unit === "%" ? 5 : unit === "Deg_C" ? 2 : unit === "Nm3/h" ? Math.max(20, flowMed * 0.08) : null;
+          if (thresh === null || p95 === null) return;
+          // 漂移：差值對天數線性迴歸
+          const t0 = dpTimeMs_(idxs[0]);
+          let slopeDay = 0;
+          if (t0 !== null) {
+            const xs = idxs.map(i => ((dpTimeMs_(i) || t0) - t0) / 86400000);
+            const mx = xs.reduce((s, v) => s + v, 0) / xs.length, my = diffs.reduce((s, v) => s + v, 0) / diffs.length;
+            let num = 0, den = 0;
+            xs.forEach((x, k) => { num += (x - mx) * (diffs[k] - my); den += (x - mx) * (x - mx); });
+            slopeDay = den > 0 ? num / den : 0;
+          }
+          const spanDays = Math.max(0, (dpDurationMin_(idxs[0], idxs[idxs.length - 1])) / 1440);
+          if (p95 > thresh || Math.abs(slopeDay) * spanDays > thresh) {
+            pairCount++; worst = Math.max(worst, p95 > thresh * 2 ? 2 : 1);
+            const peakK = dev.indexOf(Math.max(...dev));
+            alerts.push({ time: timeSeriesDates[idxs[peakK]], index: idxs[peakK], tag: b.tag, zhName: `儀表交叉核對 ${a.tag} vs ${b.tag}`, name: b.tag,
+              unit, val: diffs[peakK], type: "XCHECK", level: "warning",
+              rule: `冗餘偏差注意：${a.tag}${scale !== 1 ? "×" + scale : ""} − ${b.tag} 基準差 ${baseMed.toFixed(1)} ${unit}，偏差 P95 ${p95.toFixed(1)} ${unit}（門檻 ${thresh.toFixed(1)}），漂移斜率 ${slopeDay >= 0 ? "+" : ""}${slopeDay.toFixed(2)} ${unit}/天。兩表其一可能漂移，相關警示待確認；處置：現場比對/校正，勿直接調整製程` });
+            notes.push(`${a.tag} vs ${b.tag} 偏差P95 ${p95.toFixed(1)}${unit}`);
+          } else notes.push(`${a.tag} vs ${b.tag} 正常（偏差P95 ${p95.toFixed(1)}${unit}）`);
+        });
+        cards.push({ label: "儀表交叉核對", type: "XCHECK", curLevel: worst, trend: false,
+          detail: `卡錶 ${stuckCount} 處・冗餘偏差 ${pairCount} 對${pairs.length ? "" : "（無冗餘配對測點）"}`,
+          sub: notes.length ? notes.join("；").slice(0, 180) : "無卡錶/漂移跡象" });
+      } catch (e) {}
+      // ---- 3) 產率比 QN2/Q_AIR_CB ＋ 比功率 ----
+      try {
+        const mQ = findRawMetaByTag_("Q_AIR_CB"), mQN = findRawMetaByTag_("QN2");
+        if (!mQ || !mQN) {
+          cards.push({ label: "產率比/能效", type: "YIELD", curLevel: 0, trend: false, detail: "缺 QN2 或 Q_AIR_CB 測點", sub: "無數據，不判讀" });
+        } else {
+          const q = p1Vals_(mQ), qn = p1Vals_(mQN);
+          const qMed = median_(q.filter(v => v !== null && v > 0));
+          const ratio = q.map((v, i) => (v !== null && qn[i] !== null && qMed && v > 0.5 * qMed) ? qn[i] / v : null);
+          const valid = ratio.filter(v => v !== null);
+          const med = median_(valid), p5 = p1Pctile_(valid, 0.05), p95 = p1Pctile_(valid, 0.95);
+          const half = Math.floor(valid.length / 2);
+          const base = half >= 60 ? median_(valid.slice(0, half)) : med;
+          const recentN = Math.max(60, Math.min(valid.length, Math.round(720 / step)));
+          const recent = median_(valid.slice(-recentN));
+          const dropPct = (base && recent !== null) ? (base - recent) / base * 100 : 0;
+          const level = dropPct >= 10 ? 3 : dropPct >= 7 ? 2 : dropPct >= 5 ? 1 : 0;
+          const lat = seriesLatest_(ratio);
+          if (level >= 1 && lat) alerts.push({ time: lat.time, index: lat.idx, tag: "產率比 (QN2/Q_AIR_CB)", zhName: "產率比下降", name: "產率比 (QN2/Q_AIR_CB)",
+            unit: "-", val: recent, type: "YIELD", level: level >= 3 ? "danger" : "warning",
+            rule: `產率比${names[level]}：QN2/Q_AIR_CB 近期中位數 ${recent.toFixed(3)}，較前半段基準 ${base.toFixed(3)} 下降 ${dropPct.toFixed(1)}%（門檻 5/7/10%）。處置：配合 ΔPnorm/溫差查冰堵與冷量回收、放空閥內漏、流量計校正` });
+          const mP = p1PowerMeta_();
+          let powerSub = "比功率：無電表數據（無功率/電流測點）";
+          if (mP) {
+            const pv = p1Vals_(mP);
+            const sp = pv.map((v, i) => (v !== null && qn[i] !== null && qn[i] > 0) ? v / qn[i] : null).filter(v => v !== null);
+            if (sp.length) powerSub = `比功率中位數 ${median_(sp).toFixed(4)} ${(mP.unit || "kW")}/(Nm3/h)（${mP.tag}/QN2，衍生測點可選軸）`;
+          }
+          cards.push({ label: "產率比/能效", type: "YIELD", curLevel: level, trend: dropPct >= 3 && level === 0,
+            detail: `產率比中位 ${med !== null ? med.toFixed(3) : "-"}（P5 ${p5 !== null ? p5.toFixed(3) : "-"} ~ P95 ${p95 !== null ? p95.toFixed(3) : "-"}）・近期 ${recent !== null ? recent.toFixed(3) : "-"}，較基準 ${dropPct >= 0 ? "-" : "+"}${Math.abs(dropPct).toFixed(1)}%`,
+            sub: powerSub + "；衍生測點「產率比 (QN2/Q_AIR_CB)」可於圖表/工作台選軸" });
+        }
+      } catch (e) {}
+      // ---- 4) 停機/啟動事件 ＋ ΔPnorm 前後對照 ----
+      try {
+        const mQ = findRawMetaByTag_("Q_AIR_CB");
+        if (!mQ) {
+          cards.push({ label: "停機/啟動", type: "STOPSTART", curLevel: 0, trend: false, detail: "缺 Q_AIR_CB 流量測點", sub: "無數據，不判讀" });
+        } else {
+          const q = p1Vals_(mQ);
+          const qMed = median_(q.filter(v => v !== null && v > 0));
+          const thresh = qMed ? qMed * 0.05 : 0;
+          const eps = qMed ? p1Episodes_(q, v => v !== null && v < thresh, 30) : [];
+          phase1State.stopEpisodes = eps;
+          let dpSeries = null;
+          try { const r = (typeof computeDpNormSeries_ === "function") ? computeDpNormSeries_(null, null, null, "coldbox") : null; if (r) dpSeries = r.data; } catch (e) {}
+          const winMed = (s, e) => {
+            if (!dpSeries) return null;
+            const a = [];
+            for (let i = Math.max(0, s); i <= Math.min(dpSeries.length - 1, e); i++) if (typeof dpSeries[i] === "number") a.push(dpSeries[i]);
+            return a.length >= 10 ? median_(a) : null;
+          };
+          const pts2h = Math.round(120 / step), pts30 = Math.round(30 / step), pts10 = Math.round(10 / step);
+          let lastCompare = "";
+          eps.slice(-50).forEach(ep => {
+            const level = ep.durationMin >= 1440 ? 2 : 1;
+            const before = winMed(ep.startIdx - pts2h, ep.startIdx - pts10);
+            const after = winMed(ep.endIdx + pts30, ep.endIdx + pts30 + pts2h);
+            let cmp = "";
+            if (before !== null && after !== null) {
+              const dPct = (after - before) / before * 100;
+              cmp = `；冷箱 ΔPnorm 停機前中位 ${before.toFixed(1)} → 啟動後 ${after.toFixed(1)} mbar（${dPct >= 0 ? "+" : ""}${dPct.toFixed(1)}%${dPct <= -5 ? "，冰堵疑似因停機融化重置" : dPct >= 5 ? "，啟動後阻力上升，複核冰堵" : ""}）`;
+              lastCompare = cmp.slice(1);
+            }
+            alerts.push({ time: ep.startTime, index: ep.startIdx, tag: mQ.tag, zhName: "停機/啟動事件", name: mQ.tag,
+              unit: "Nm3/h", val: q[ep.startIdx], type: "STOPSTART", level: "warning",
+              rule: `停機事件：Q_AIR_CB < ${thresh.toFixed(0)} Nm3/h（中位流量 5%），${ep.startTime} ~ ${ep.endTime}，持續 ${Math.round(ep.durationMin)} 分鐘${ep.endIdx < q.length - 1 ? "，其後恢復流量（啟動）" : "，至紀錄尾端未恢復"}${cmp}。圖上 Q_AIR_CB 以灰色色帶標示停機區間` });
+          });
+          const latQ = seriesLatest_(q);
+          const nowStopped = latQ && qMed && latQ.val < thresh;
+          cards.push({ label: "停機/啟動", type: "STOPSTART", curLevel: nowStopped ? 1 : 0, trend: false,
+            detail: `停機段 ${eps.length} 段（流量 < 中位 5% 持續 >=30 分鐘）${nowStopped ? "・目前低流量/停機" : ""}`,
+            sub: lastCompare || (eps.length ? `最近停機 ${eps[eps.length - 1].startTime} ~ ${eps[eps.length - 1].endTime}` : "全區間無停機段") });
+        }
+      } catch (e) {}
+    }
+    window.scanPhase1Alerts_ = scanPhase1Alerts_; window.addPhase1Derived_ = addPhase1Derived_; window.stopMarkAreas_ = stopMarkAreas_;
     function scanExtraAlerts_() {
       extraAlertState = null;
       const alerts = []; const cards = [];
@@ -2612,6 +2916,7 @@ License: MIT
             detail: `${rawDataset.length.toLocaleString()} 筆・取樣間隔約 ${medStep ? medStep.toFixed(0) : "-"} 分鐘・缺口 ${gaps.length} 處${maxGap ? "（最大 " + maxGap.toFixed(0) + " 分鐘）" : ""}`,
             sub: blank.length ? `空白測點：${blank.join("、")}` : "無空白測點" });
         } catch (e) {}
+        try { scanPhase1Alerts_(alerts, cards); } catch (e) {}
       } catch (e) {}
       extraAlertState = { cards };
       return alerts;
@@ -3386,7 +3691,11 @@ License: MIT
           isCalculated: true
         });
       });
+      applyPhase1DerivedHook_();
     }
+
+    // V5.7.0 產率比/比功率衍生測點（不佔 5 組自訂公式槽位）
+    function applyPhase1DerivedHook_() { try { addPhase1Derived_(); } catch (e) {} }
 
     // Modal Operations for Custom Calculation Formulas
     function openFormulaModal() {
@@ -3715,6 +4024,7 @@ License: MIT
       let dewpointCount = 0;
       let dtempCount = 0;
       let linCount = 0;
+      let valveCount = 0, xcheckCount = 0, yieldCount = 0, stopCount = 0;
       const len = activeAlerts.length;
       for (let i = 0; i < len; i++) {
         const t = activeAlerts[i].type;
@@ -3726,6 +4036,10 @@ License: MIT
         else if (t === "DEWPOINT") dewpointCount++;
         else if (t === "DTEMP") dtempCount++;
         else if (t === "LIN") linCount++;
+        else if (t === "VALVE") valveCount++;
+        else if (t === "XCHECK") xcheckCount++;
+        else if (t === "YIELD") yieldCount++;
+        else if (t === "STOPSTART") stopCount++;
       }
       const chipAll = document.getElementById("chipAlertAll");
       const chipHigh = document.getElementById("chipAlertHigh");
@@ -3745,6 +4059,14 @@ License: MIT
       if (chipDewpoint) chipDewpoint.innerText = `露點 (${dewpointCount})`;
       if (chipDtemp) chipDtemp.innerText = `溫差 (${dtempCount})`;
       if (chipLin) chipLin.innerText = `LIN (${linCount})`;
+      const chipValve = document.getElementById("chipAlertValve");
+      const chipXcheck = document.getElementById("chipAlertXcheck");
+      const chipYield = document.getElementById("chipAlertYield");
+      const chipStop = document.getElementById("chipAlertStop");
+      if (chipValve) chipValve.innerText = `閥門 (${valveCount})`;
+      if (chipXcheck) chipXcheck.innerText = `儀表核對 (${xcheckCount})`;
+      if (chipYield) chipYield.innerText = `產率比 (${yieldCount})`;
+      if (chipStop) chipStop.innerText = `停機啟動 (${stopCount})`;
     }
 
     // Update Status and Truncation Summary Bar below Filter Chips (Options C & D)
@@ -3896,7 +4218,7 @@ License: MIT
       if (target) {
         target.classList.add("active");
       } else {
-        const fallback = document.getElementById(type === "HIGH" ? "chipAlertHigh" : type === "LOW" ? "chipAlertLow" : type === "SPIKE" ? "chipAlertSpike" : type === "ICING" ? "chipAlertIcing" : type === "MOLSIEVE" ? "chipAlertMolsieve" : type === "DEWPOINT" ? "chipAlertDewpoint" : type === "DTEMP" ? "chipAlertDtemp" : type === "LIN" ? "chipAlertLin" : "chipAlertAll");
+        const fallback = document.getElementById(type === "HIGH" ? "chipAlertHigh" : type === "LOW" ? "chipAlertLow" : type === "SPIKE" ? "chipAlertSpike" : type === "ICING" ? "chipAlertIcing" : type === "MOLSIEVE" ? "chipAlertMolsieve" : type === "DEWPOINT" ? "chipAlertDewpoint" : type === "DTEMP" ? "chipAlertDtemp" : type === "LIN" ? "chipAlertLin" : type === "VALVE" ? "chipAlertValve" : type === "XCHECK" ? "chipAlertXcheck" : type === "YIELD" ? "chipAlertYield" : type === "STOPSTART" ? "chipAlertStop" : "chipAlertAll");
         if (fallback) fallback.classList.add("active");
       }
       renderAlertList();
@@ -4073,6 +4395,8 @@ License: MIT
             // 不用 lttb 二次降採樣：顯示點已降採樣，再採樣會把事件點採掉、tooltip 與事件清單不吻合
             showSymbol: false,
             markLine: markLineData.length > 0 ? { data: markLineData.slice(), symbol: 'none' } : undefined,
+            markArea: (/^Q_AIR_CB(_VAL)?$/i.test(meta.tag) && typeof stopMarkAreas_ === "function" && stopMarkAreas_(dispIdxMain, dispTimesMain).length)
+              ? { silent: true, data: stopMarkAreas_(dispIdxMain, dispTimesMain) } : undefined,
             baseMarkPointData: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%") ? tankPeakTroughPoints : [],
             markPoint: (group.id === "TANK_LEVEL" && (meta.unit || "").trim() === "%" && tankPeakTroughPoints.length > 0)
               ? { symbol: "pin", symbolSize: 42, label: { color: "#fff", fontSize: 9, fontWeight: "bold" }, data: tankPeakTroughPoints }
@@ -6746,7 +7070,7 @@ License: MIT
       document.getElementById("analyticsModal").style.display = "none";
     }
 
-/* ===== V5.6.0 圖形自動解說（規則式，混合式：自動解說＋保留 AI Prompt） ===== */
+/* ===== V5.7.0 圖形自動解說（規則式，混合式：自動解說＋保留 AI Prompt） ===== */
 const _narrCache = {};
 let _lastNarrationText = "";
 function _fmtN(v, d) { return (v === null || v === undefined ||!isFinite(v))? "-": Number(v).toFixed(d === undefined? 2: d);}
@@ -8685,7 +9009,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
     }
 
 
-    /* V5.6.0 解說與圖原子更新：包裝四個 render，圖畫完同 tick 更新解說，測點變更不留舊解說 */
+    /* V5.7.0 解說與圖原子更新：包裝四個 render，圖畫完同 tick 更新解說，測點變更不留舊解說 */
     (function(){
       const wraps=[["dualY","renderDualYChart"],["scatter","renderScatterChart"],["dist","renderDistChart"],["roc","renderRocChart"]];
       wraps.forEach(function(w){
