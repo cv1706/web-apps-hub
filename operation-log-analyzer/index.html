@@ -2931,27 +2931,51 @@ License: MIT
       out += `- 請 AI 針對四項專章回答：(1) 因果推論——四項之間及與冰堵/分子篩/露點/熱端溫差的可能關聯（例：獵振是否放大壓降波動、產率比下降是否與停機/飽和時段重疊）；(2) 區分真異常與儀表假象（卡錶/漂移測點相關結論先標待確認）；(3) 優先處置順序與每項需複核的測點/現場檢查；(4) 無數據項目只列需補測點，不得臆測數值。\n`;
       return out;
     }
-    // 圖形自動解說引用：選到相關測點時回傳一行專項結論，否則 null
+    // 圖形自動解說引用（V5.8.1 測點專屬）：只顯示選定測點自己的事件段/等級，
+    // 不顯示全廠彙總（如 5 支閥合計）；非相關測點不顯示此行。切換測點時解說快取鍵
+    // 已含各分頁選定測點，圖與解說原子更新、不留舊行。
     function phase1NarrationLine_(metas) {
       try {
-        const tags = (metas || []).filter(Boolean).map(m => String(m.tag || ""));
-        if (!tags.length) return null;
-        const sum = phase1Summary_();
-        const rel = [];
-        const isValve = (metas || []).some(m => m && (m.unit || "").trim() === "%" && /^(FV|LV|PV|HV|XV|ZV)/i.test(String(m.tag || "").replace(/_VAL$/i, "")));
-        if (isValve) rel.push("VALVE");
-        if (tags.some(t => t.includes("產率比") || t.includes("比功率") || t === "QN2" || t === "Q_AIR_CB")) rel.push("YIELD");
-        if (tags.includes("Q_AIR_CB")) rel.push("STOPSTART");
-        const xTags = new Set(sum.find(x => x.type === "XCHECK").episodes.map(a => a.tag));
-        if (tags.some(t => xTags.has(t))) rel.push("XCHECK");
-        if (!rel.length) return null;
-        const parts = rel.map(tp => {
-          const x = sum.find(y => y.type === tp);
-          if (!x) return null;
-          if (x.noData) return `${x.label}：無數據，不判讀`;
-          return `${x.label}：${x.levelName}${x.trend && x.worstLevel === 0 ? "（趨勢注意）" : ""}，${x.detail}（事件段 ${x.episodes.length} 段）`;
-        }).filter(Boolean);
-        return parts.length ? "第一期專項判讀——" + parts.join("；") + "。深度因果判讀見分頁 5 複製 Prompt（已含四項專章）。" : null;
+        const list = (metas || []).filter(Boolean);
+        if (!list.length) return null;
+        const names = ["正常", "一級注意", "二級警報", "三級緊急"];
+        const alerts = (typeof detectedAlerts !== "undefined" && detectedAlerts) ? detectedAlerts : [];
+        const levelOf = (a) => { const r = String(a.rule || "");
+          return r.includes("三級") ? 3 : r.includes("二級") ? 2 : r.includes("一級") || a.level === "warning" ? 1 : 0; };
+        const own = (type, tag) => alerts.filter(a => a.type === type && String(a.tag || "") === tag);
+        const parts = [];
+        list.forEach(m => {
+          const tag = String(m.tag || "");
+          const isValve = (m.unit || "").trim() === "%" && /^(FV|LV|PV|HV|XV|ZV)/i.test(tag.replace(/_VAL$/i, ""));
+          if (isValve) {
+            const eps = own("VALVE", tag);
+            if (!eps.length) parts.push(`${tag} 閥門獵振/飽和：本閥無獵振/飽和事件段`);
+            else {
+              const sat = eps.filter(a => String(a.zhName || "").includes("飽和")).length;
+              const hunt = eps.length - sat;
+              const worst = Math.max(...eps.map(levelOf));
+              parts.push(`${tag} 閥門獵振/飽和：${names[worst]}，本閥飽和 ${sat} 段・獵振 ${hunt} 段（最近：${eps[eps.length - 1].time}）`);
+            }
+          }
+          const xEps = own("XCHECK", tag);
+          if (xEps.length) {
+            const worst = Math.max(...xEps.map(levelOf));
+            parts.push(`${tag} 儀表交叉核對：${names[worst]}，本測點卡錶/偏差 ${xEps.length} 處（最近：${xEps[xEps.length - 1].time}），相關判讀待確認`);
+          }
+          if (tag.includes("產率比") || tag.includes("比功率") || tag === "QN2" || tag === "Q_AIR_CB") {
+            const yEps = alerts.filter(a => a.type === "YIELD");
+            const sum = phase1Summary_().find(x => x.type === "YIELD");
+            if (sum && !sum.noData) parts.push(`產率比/能效：${sum.levelName}，${sum.detail}（事件段 ${yEps.length} 段）`);
+          }
+          if (tag === "Q_AIR_CB") {
+            const sEps = own("STOPSTART", tag);
+            parts.push(sEps.length
+              ? `停機/啟動：全區間停機 ${sEps.length} 段（最近：${sEps[sEps.length - 1].time}）`
+              : "停機/啟動：全區間無停機段");
+          }
+        });
+        const uniq = [...new Set(parts)];
+        return uniq.length ? "第一期專項判讀（本測點）——" + uniq.join("；") + "。全廠彙總與因果判讀見分頁 5 複製 Prompt（已含四項專章）。" : null;
       } catch (e) { return null; }
     }
     window.phase1Summary_ = phase1Summary_; window.phase1PromptSection_ = phase1PromptSection_;
