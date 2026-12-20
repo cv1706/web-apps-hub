@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.10.1 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.10.2 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1129,6 +1129,14 @@ License: MIT
     .p2-report table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 0.82rem; }
     .p2-report th, .p2-report td { border: 1px solid rgba(100,116,139,0.45); padding: 5px 8px; text-align: left; }
     .p2-report h3 { margin: 16px 0 6px; color: #7dd3fc; }
+    /* V5.10.2 重點警語高亮：只亮真正有問題的項目（正常/穩定/否定警語不亮），嚴重度三色徽章 */
+    .warn-hl { font-weight: 800; padding: 0 6px; border-radius: 4px; white-space: nowrap; }
+    .warn-crit { background: rgba(248,113,113,0.28); color: #fecaca; border: 1px solid rgba(248,113,113,0.65); }
+    .warn-mid { background: rgba(251,146,60,0.26); color: #fed7aa; border: 1px solid rgba(251,146,60,0.6); }
+    .warn-low { background: rgba(250,204,21,0.22); color: #fde68a; border: 1px solid rgba(250,204,21,0.55); }
+    .p2-report .warn-crit { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+    .p2-report .warn-mid { background: #ffedd5; color: #9a3412; border-color: #fb923c; }
+    .p2-report .warn-low { background: #fef9c3; color: #854d0e; border-color: #eab308; }
     @media print {
       body.p2-print-weekly { background: #ffffff !important; }
       body.p2-print-weekly > *:not(#weeklyReportModal) { display: none !important; }
@@ -1138,6 +1146,7 @@ License: MIT
       body.p2-print-weekly #weeklyReportModal .modal-footer { display: none !important; }
       body.p2-print-weekly .p2-report, body.p2-print-weekly .p2-report h3 { color: #000000 !important; }
       body.p2-print-weekly .p2-report th, body.p2-print-weekly .p2-report td { border-color: #999999 !important; }
+      body.p2-print-weekly .warn-hl { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
@@ -1154,7 +1163,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.2</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1761,7 +1770,7 @@ License: MIT
         <!-- Tab 6: Glossary & Interpretation Guide -->
         <div id="analyticsGlossaryPane" style="display: none; padding: 6px 4px; color: #e2e8f0; line-height: 1.65;">
           <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">詞條統一格式：定義／判斷門檻公式／處置。新功能上線時同步新增對應詞條（交付檢查清單固定項）。</div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 16px;"><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px;">一、趨勢與變化指標</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>趨勢斜率（Slope）</b>：定義—線性迴歸之平均變化速度（單位／天）；判斷—正值長期上升、負值下降，配合 R² 看可信度；處置—斜率朝紅線走且 R² 高時提前安排點檢。</li><li><b>區間淨變化（Δ）</b>：定義—區間最後一筆 − 第一筆；判斷—衡量總累積偏移，與斜率方向互核；處置—偏移大但斜率平緩多為階梯跳變，查切換事件。</li><li><b>變化率（dV/dt、ΔV）</b>：定義—相鄰兩筆差值／瞬時變化速度；判斷—突波（Spike）與急跌偵測，移動均線濾雜訊後看真趨勢；處置—單筆尖峰先查儀表與切換瞬態，勿直接處置製程。</li><li><b>預計觸及紅線（TTL / Time-to-Limit）</b>：定義—依近期斜率線性外推觸及規格上下限之天數；判斷—180 天內觸及才預警，擬合視窗可切換近期 30%／近 10／30 筆／全區間；處置—外推非確定故障日，排巡檢複核而非立即停機。</li><li><b>移動平均（MA）</b>：定義—視窗內平均（如 60 筆）平滑曲線；判斷—原始值細半透明、均線粗實線，交叉與背離看轉折；處置—均線持續偏離原始中位代表趨勢已變。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #fbbf24; margin-bottom: 8px;">二、穩定度、震盪與閥門</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>獵振（Hunting）</b>：定義—控制迴路不穩定，閥門在設定點附近來回大幅擺動停不下來，常見 PB 太小（增益過高）、積分太快、閥門死區／黏滯、量測雜訊；判斷—60 分鐘窗 zigzag 2.5% 計轉折，≥5 週期/hr 且中位振幅 ≥6% 判獵振；正常調節閥翻轉本就 18–45 次/hr，不以翻轉次數單獨判讀；處置—查 PB／積分整定、閥門死區與黏滯、量測雜訊；長期獵振加速閥門磨耗。</li><li><b>飽和（Saturation）</b>：定義—平時調節的閥貼邊全開／全關失去調節能力，PV 與 SV 平行卻閥全開即典型飽和；判斷—中位數 5–95% 的調節閥 ≥98% 或 ≤2% 持續 ≥15 分判飽和（≥60 分二級、≥240 分三級）；常態貼邊閥（如排空閥常關）不判；處置—查負載是否超設計、管路阻塞、控制器輸出與氣源；飽和期間迴路等同開環。</li><li><b>zigzag 轉折計數</b>：定義—忽略小於門檻的抖動、只計方向反轉且振幅達門檻的轉折點；判斷—獵振用 2.5% 門檻計週期與中位振幅；處置—門檻太小會把雜訊當振盪，判讀看振幅不看次數。</li><li><b>相鄰點方向反轉率（Flip Rate）</b>：定義—相鄰變化正負反轉比例；判斷—過高代表迴路可能高頻震盪，與獵振互核；處置—配合振幅判斷，單獨高不處置。</li><li><b>標準差（σ）與峰谷全距（P-P）</b>：定義—σ 為偏離平均的離散程度；P-P＝最大值−最小值；判斷—σ 越小越穩定；P-P 反映最大振幅；處置—σ 漸增代表穩定度劣化，查控制與負載。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #34d399; margin-bottom: 8px;">三、製程判讀（冷箱／前處理）</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>ΔPnorm 正規化壓降</b>：定義—ΔP × (Q0/Q_AIR_CB)²，換算回基準流量 Q0 的壓降，消除負載波動誤判；判斷—冷箱 PT144−PT146、基準比例一級 ×1.086／二級 ×1.186／三級 ×1.320；前處理 PT190−PT144、×1.116／×1.322／×1.566；持續 ≥15 分觸發；Q&lt;0.5Q0 不判讀；處置—看正規化線趨勢與門檻，不看原始與正規化差距；基準依各機台自身紀錄、勿套他機數值。</li><li><b>冷箱冰堵（Icing / CO₂ Plugging）</b>：定義—水分結冰或 CO₂ 乾冰在板翅流道累積，截面積縮小、偏流、傳熱惡化；判斷—冷箱 ΔPnorm 分級＋熱端溫差／露點／LT131／AT116 複合確認；處置—一級縮短再生週期、二級降載補壓規劃 Derime、三級有序停機，嚴禁硬推壓力。</li><li><b>分子篩老化</b>：定義—吸附劑粉化使壓降上升，或孔道中毒使容量衰減、穿透提前；判斷—前處理 ΔPnorm 分級＋AIT119 週期末段抬頭；處置—調慢均壓閥、查除油過濾與排水、縮短再生週期、歲修抽檢粉化率。</li><li><b>露點穿透（Dewpoint Breakthrough）</b>：定義—AIT119 露點上升代表水分／CO₂ 未被吸附、穿透進冷箱；判斷—−90／−75／−65°C 分級、持續 15 分、日峰值連升趨勢預警；AIT119 卡錶時判讀待確認；處置—查再生週期與吸附容量，先確認儀表未卡錶。</li><li><b>熱端溫差（ΔT）</b>：定義—TT142−TT145，主換熱器冷量回收指標；判斷—門檻取規格 5.6／7.6／10.5°C 與各機台基準比例較高者；處置—溫差擴大配合 ΔPnorm 查冰堵與冷量回收，排除環境高溫干擾。</li><li><b>基準（Baseline）與 Q0</b>：定義—各機台穩定區間（Q 在中位 ±15%、非停機）中位數算出的基準流量與基準 ΔPnorm；判斷—可手動微調鎖定；紀錄本身異常時自動基準會把異常當正常；處置—確認正常後鎖定基準，異常紀錄勿重算基準。</li><li><b>基準漂移（跨期老化）</b>：定義—週基準（7 天桶、穩定工況）隨時間的斜率，量化老化速度；判斷—mbar/週、%/週、R²，外推一級門檻穿越週數；有效週 &lt;3 顯示無數據；處置—斜率朝門檻走提前規劃歲修，外推非確定故障日。</li><li><b>異常前兆</b>：定義—事件段前 6 小時露點／溫差／ΔPnorm 斜率特徵 vs 正常窗；判斷—事件 &lt;3 段僅描述不推論；前兆窗含停機標示污染、不可解讀；處置—前兆成立時提高監測頻率，污染窗勿當製程訊號。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #a78bfa; margin-bottom: 8px;">四、儀表核對與數據品質</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>卡錶（Frozen / Stuck）</b>：定義—讀值長時間完全不變，感測器或傳送器失效；判斷—PT/TT/LT/AIT/AT/FT/Q 連續 ≥240 分不變判卡錶；處置—該測點相關警示視為待確認，先修儀表勿處置製程。</li><li><b>漂移（Drift）</b>：定義—冗餘測點差值隨時間緩慢偏移；判斷—冗餘配對（_1/_2、_A/_B 等）偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）；處置—安排校正，漂移期間以健康測點為準。</li><li><b>儀表交叉核對</b>：定義—用冗餘測點互比區分真異常與儀表假象；判斷—卡錶／偏差／漂移三類，相關警示標待確認；處置—真異常才處置製程，假象先修儀表。</li><li><b>數據品質</b>：定義—缺口、空白測點、取樣間隔異常；判斷—缺口與空白欄自動標示，空白測點改選有數據者；處置—數據缺口期間結論降級，勿跨缺口外推。</li><li><b>巡檢交叉核對</b>：定義—APSA 巡檢讀值與連續紀錄最近值比對；判斷—|偏差| ≥5% 紅字，主圖菱形標記；處置—偏差大查抄表、單位換算與儀表校正。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #f472b6; margin-bottom: 8px;">五、能效與存量</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>產率比（Yield Ratio）</b>：定義—QN2/Q_AIR_CB，單位進氣的氮氣產出；判斷—Q&gt;0.5×中位流量才計；近期 12hr 中位較前半段基準下降 5／7／10% 分級；處置—下降配合 ΔPnorm／溫差查冰堵、放空內漏、流量計校正。</li><li><b>比功率（Specific Power）</b>：定義—功率／QN2，單位產氣耗電；判斷—無功率／電流測點顯示無電表數據，不造假；處置—上升查空壓機效率與放空損失。</li><li><b>LIN 存量與 runway</b>：定義—液氮液位與依消耗速率推估至 40% 的可用時數；判斷—液位 ≤50／40／35% 分級；消耗較前三段 +20% 警示；處置—runway 短提前安排補液，消耗突增查洩漏與負載。</li><li><b>消耗週期（Δ%、%/天）</b>：定義—補液高點到低點為一段純消耗，Δ%＝低點−高點；判斷—%/天 與上週期比 ±5% 持平，R² 看線性可信度；處置—看 %/天 不看 Δ%（週期長 Δ% 自然大）。</li><li><b>停機／啟動事件</b>：定義—流量歸零與恢復的區段，及 ΔPnorm 前後對照；判斷—Q_AIR_CB &lt; 中位流量 5% 持續 ≥30 分為停機；啟動後 ΔPnorm 降 &gt;5% 疑冰堵融化重置、升 &gt;5% 阻力增加；處置—啟動暫態事件勿當製程異常，阻力上升複核冰堵。</li><li><b>已知停機（排除判讀）</b>：定義—人工登記的歲修／跳機時段，依機台記憶、載入自動套用；判斷—該時段不計入冰堵／分子篩／獵振／產率比／基準漂移／前兆判讀，圖上深灰色帶標示，原始數據不刪；處置—停機時間確認後登記，取消啟用即恢復判讀重算。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">六、事件、統計與圖表判讀</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>事件段聚合</b>：定義—連續超標合併成一段（起訖／峰值／持續／筆數），間隔 ≤5 筆容忍抖動；判斷—分類上限每類 1,000 段、總量 8,000 段，支援整年度；計數皆為段數；處置—點段定位峰值；原始筆數僅作對照，勿與段數混淆。</li><li><b>相關係數 r 與 R²</b>：定義—r 量連動方向與強度，R² 為 X 解釋 Y 變異比例；判斷—|r|≥0.8 高度、0.4–0.8 中度、&lt;0.4 獨立；衍生測點假相關已排除；處置—相關不等於因果，配合製程知識判讀。</li><li><b>四分位數與 IQR</b>：定義—Q1／中位／Q3 涵蓋中間 50%，IQR＝Q3−Q1；判斷—不易受極端值干擾，箱型圖鬚線外為離群；處置—區分整體偏移與少數離群，停機污染會拉長鬚線。</li><li><b>狀態燈分級</b>：定義—綠正常／黃一級／橘二級／紅三級，單次超標黃燈、連續確認升級；判斷—各機台歷史中位基準、持續時間與複合條件共同判定；處置—先看等級與趨勢箭頭，再點卡看事件清單。</li><li><b>圖形自動解說</b>：定義—規則式即時判讀（連動、斜率、離群、分布），非 AI 生成；判斷—測點／區間變更原子更新，專項行只顯示該測點結論；處置—深度因果見分頁 5 複製 Prompt（含專章）。</li></ul></div></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 16px;"><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px;">一、趨勢與變化指標</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>趨勢斜率（Slope）</b>：定義—線性迴歸之平均變化速度（單位／天）；判斷—正值長期上升、負值下降，配合 R² 看可信度；處置—斜率朝紅線走且 R² 高時提前安排點檢。</li><li><b>區間淨變化（Δ）</b>：定義—區間最後一筆 − 第一筆；判斷—衡量總累積偏移，與斜率方向互核；處置—偏移大但斜率平緩多為階梯跳變，查切換事件。</li><li><b>變化率（dV/dt、ΔV）</b>：定義—相鄰兩筆差值／瞬時變化速度；判斷—突波（Spike）與急跌偵測，移動均線濾雜訊後看真趨勢；處置—單筆尖峰先查儀表與切換瞬態，勿直接處置製程。</li><li><b>預計觸及紅線（TTL / Time-to-Limit）</b>：定義—依近期斜率線性外推觸及規格上下限之天數；判斷—180 天內觸及才預警，擬合視窗可切換近期 30%／近 10／30 筆／全區間；處置—外推非確定故障日，排巡檢複核而非立即停機。</li><li><b>移動平均（MA）</b>：定義—視窗內平均（如 60 筆）平滑曲線；判斷—原始值細半透明、均線粗實線，交叉與背離看轉折；處置—均線持續偏離原始中位代表趨勢已變。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #fbbf24; margin-bottom: 8px;">二、穩定度、震盪與閥門</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>獵振（Hunting）</b>：定義—控制迴路不穩定，閥門在設定點附近來回大幅擺動停不下來，常見 PB 太小（增益過高）、積分太快、閥門死區／黏滯、量測雜訊；判斷—60 分鐘窗 zigzag 2.5% 計轉折，≥5 週期/hr 且中位振幅 ≥6% 判獵振；正常調節閥翻轉本就 18–45 次/hr，不以翻轉次數單獨判讀；處置—查 PB／積分整定、閥門死區與黏滯、量測雜訊；長期獵振加速閥門磨耗。</li><li><b>飽和（Saturation）</b>：定義—平時調節的閥貼邊全開／全關失去調節能力，PV 與 SV 平行卻閥全開即典型飽和；判斷—中位數 5–95% 的調節閥 ≥98% 或 ≤2% 持續 ≥15 分判飽和（≥60 分二級、≥240 分三級）；常態貼邊閥（如排空閥常關）不判；處置—查負載是否超設計、管路阻塞、控制器輸出與氣源；飽和期間迴路等同開環。</li><li><b>zigzag 轉折計數</b>：定義—忽略小於門檻的抖動、只計方向反轉且振幅達門檻的轉折點；判斷—獵振用 2.5% 門檻計週期與中位振幅；處置—門檻太小會把雜訊當振盪，判讀看振幅不看次數。</li><li><b>相鄰點方向反轉率（Flip Rate）</b>：定義—相鄰變化正負反轉比例；判斷—過高代表迴路可能高頻震盪，與獵振互核；處置—配合振幅判斷，單獨高不處置。</li><li><b>標準差（σ）與峰谷全距（P-P）</b>：定義—σ 為偏離平均的離散程度；P-P＝最大值−最小值；判斷—σ 越小越穩定；P-P 反映最大振幅；處置—σ 漸增代表穩定度劣化，查控制與負載。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #34d399; margin-bottom: 8px;">三、製程判讀（冷箱／前處理）</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>ΔPnorm 正規化壓降</b>：定義—ΔP × (Q0/Q_AIR_CB)²，換算回基準流量 Q0 的壓降，消除負載波動誤判；判斷—冷箱 PT144−PT146、基準比例一級 ×1.086／二級 ×1.186／三級 ×1.320；前處理 PT190−PT144、×1.116／×1.322／×1.566；持續 ≥15 分觸發；Q&lt;0.5Q0 不判讀；處置—看正規化線趨勢與門檻，不看原始與正規化差距；基準依各機台自身紀錄、勿套他機數值。</li><li><b>冷箱冰堵（Icing / CO₂ Plugging）</b>：定義—水分結冰或 CO₂ 乾冰在板翅流道累積，截面積縮小、偏流、傳熱惡化；判斷—冷箱 ΔPnorm 分級＋熱端溫差／露點／LT131／AT116 複合確認；處置—一級縮短再生週期、二級降載補壓規劃 Derime、三級有序停機，嚴禁硬推壓力。</li><li><b>分子篩老化</b>：定義—吸附劑粉化使壓降上升，或孔道中毒使容量衰減、穿透提前；判斷—前處理 ΔPnorm 分級＋AIT119 週期末段抬頭；處置—調慢均壓閥、查除油過濾與排水、縮短再生週期、歲修抽檢粉化率。</li><li><b>露點穿透（Dewpoint Breakthrough）</b>：定義—AIT119 露點上升代表水分／CO₂ 未被吸附、穿透進冷箱；判斷—−90／−75／−65°C 分級、持續 15 分、日峰值連升趨勢預警；AIT119 卡錶時判讀待確認；處置—查再生週期與吸附容量，先確認儀表未卡錶。</li><li><b>熱端溫差（ΔT）</b>：定義—TT142−TT145，主換熱器冷量回收指標；判斷—門檻取規格 5.6／7.6／10.5°C 與各機台基準比例較高者；處置—溫差擴大配合 ΔPnorm 查冰堵與冷量回收，排除環境高溫干擾。</li><li><b>基準（Baseline）與 Q0</b>：定義—各機台穩定區間（Q 在中位 ±15%、非停機）中位數算出的基準流量與基準 ΔPnorm；判斷—可手動微調鎖定；紀錄本身異常時自動基準會把異常當正常；處置—確認正常後鎖定基準，異常紀錄勿重算基準。</li><li><b>基準漂移（跨期老化）</b>：定義—週基準（7 天桶、穩定工況）隨時間的斜率，量化老化速度；判斷—mbar/週、%/週、R²，外推一級門檻穿越週數；有效週 &lt;3 顯示無數據；處置—斜率朝門檻走提前規劃歲修，外推非確定故障日。</li><li><b>異常前兆</b>：定義—事件段前 6 小時露點／溫差／ΔPnorm 斜率特徵 vs 正常窗；判斷—事件 &lt;3 段僅描述不推論；前兆窗含停機標示污染、不可解讀；處置—前兆成立時提高監測頻率，污染窗勿當製程訊號。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #a78bfa; margin-bottom: 8px;">四、儀表核對與數據品質</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>卡錶（Frozen / Stuck）</b>：定義—讀值長時間完全不變，感測器或傳送器失效；判斷—PT/TT/LT/AIT/AT/FT/Q 連續 ≥240 分不變判卡錶；處置—該測點相關警示視為待確認，先修儀表勿處置製程。</li><li><b>漂移（Drift）</b>：定義—冗餘測點差值隨時間緩慢偏移；判斷—冗餘配對（_1/_2、_A/_B 等）偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）；處置—安排校正，漂移期間以健康測點為準。</li><li><b>儀表交叉核對</b>：定義—用冗餘測點互比區分真異常與儀表假象；判斷—卡錶／偏差／漂移三類，相關警示標待確認；處置—真異常才處置製程，假象先修儀表。</li><li><b>數據品質</b>：定義—缺口、空白測點、取樣間隔異常；判斷—缺口與空白欄自動標示，空白測點改選有數據者；處置—數據缺口期間結論降級，勿跨缺口外推。</li><li><b>巡檢交叉核對</b>：定義—APSA 巡檢讀值與連續紀錄最近值比對；判斷—|偏差| ≥5% 紅字，主圖菱形標記；處置—偏差大查抄表、單位換算與儀表校正。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #f472b6; margin-bottom: 8px;">五、能效與存量</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>產率比（Yield Ratio）</b>：定義—QN2/Q_AIR_CB，單位進氣的氮氣產出；判斷—Q&gt;0.5×中位流量才計；近期 12hr 中位較前半段基準下降 5／7／10% 分級；處置—下降配合 ΔPnorm／溫差查冰堵、放空內漏、流量計校正。</li><li><b>比功率（Specific Power）</b>：定義—功率／QN2，單位產氣耗電；判斷—無功率／電流測點顯示無電表數據，不造假；處置—上升查空壓機效率與放空損失。</li><li><b>LIN 存量與 runway</b>：定義—液氮液位與依消耗速率推估至 40% 的可用時數；判斷—液位 ≤50／40／35% 分級；消耗較前三段 +20% 警示；處置—runway 短提前安排補液，消耗突增查洩漏與負載。</li><li><b>消耗週期（Δ%、%/天）</b>：定義—補液高點到低點為一段純消耗，Δ%＝低點−高點；判斷—%/天 與上週期比 ±5% 持平，R² 看線性可信度；處置—看 %/天 不看 Δ%（週期長 Δ% 自然大）。</li><li><b>停機／啟動事件</b>：定義—流量歸零與恢復的區段，及 ΔPnorm 前後對照；判斷—Q_AIR_CB &lt; 中位流量 5% 持續 ≥30 分為停機；啟動後 ΔPnorm 降 &gt;5% 疑冰堵融化重置、升 &gt;5% 阻力增加；處置—啟動暫態事件勿當製程異常，阻力上升複核冰堵。</li><li><b>已知停機（排除判讀）</b>：定義—人工登記的歲修／跳機時段，依機台記憶、載入自動套用；判斷—該時段不計入冰堵／分子篩／獵振／產率比／基準漂移／前兆判讀，圖上深灰色帶標示，原始數據不刪；處置—停機時間確認後登記，取消啟用即恢復判讀重算。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">六、事件、統計與圖表判讀</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>事件段聚合</b>：定義—連續超標合併成一段（起訖／峰值／持續／筆數），間隔 ≤5 筆容忍抖動；判斷—分類上限每類 1,000 段、總量 8,000 段，支援整年度；計數皆為段數；處置—點段定位峰值；原始筆數僅作對照，勿與段數混淆。</li><li><b>相關係數 r 與 R²</b>：定義—r 量連動方向與強度，R² 為 X 解釋 Y 變異比例；判斷—|r|≥0.8 高度、0.4–0.8 中度、&lt;0.4 獨立；衍生測點假相關已排除；處置—相關不等於因果，配合製程知識判讀。</li><li><b>四分位數與 IQR</b>：定義—Q1／中位／Q3 涵蓋中間 50%，IQR＝Q3−Q1；判斷—不易受極端值干擾，箱型圖鬚線外為離群；處置—區分整體偏移與少數離群，停機污染會拉長鬚線。</li><li><b>狀態燈分級</b>：定義—綠正常／黃一級／橘二級／紅三級，單次超標黃燈、連續確認升級；判斷—各機台歷史中位基準、持續時間與複合條件共同判定；處置—先看等級與趨勢箭頭，再點卡看事件清單。</li><li><b>圖形自動解說</b>：定義—規則式即時判讀（連動、斜率、離群、分布），非 AI 生成；判斷—測點／區間變更原子更新，專項行只顯示該測點結論；處置—深度因果見分頁 5 複製 Prompt（含專章）。</li><li><b>重點警語高亮</b>：定義—第二期漂移／前兆、自動週報與圖形解說中，真正有問題的項目以色徽章標示，一目了然；判斷—紅＝三級／明顯漂移／已達門檻，橘＝二級／緩慢漂移／碰門檻時間／卡錶／獵振飽和段，黃＝一級／趨勢注意／待確認／不可解讀；正常、基準穩定、無卡錶、未達門檻、無事件不等於無風險等否定或正常敘述不亮；處置—先掃紅橘徽章再讀全文，沒亮不代表可忽略原始數據。</li></ul></div></div>
           <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 14px 18px;">
             <div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">現場標準四步判讀方法</div>
             <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: #e2e8f0; line-height: 1.7;">
@@ -1786,7 +1795,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.2</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1907,6 +1916,7 @@ License: MIT
               <li><strong>儀表交叉核對</strong>：PT/TT/LT/AIT/AT/FT/Q 讀值連續 &gt;=240 分鐘完全不變判卡錶；冗餘配對（同基名 _1/_2、_A/_B、PT-501×1000 vs PT118、FT-501 vs QN2）以首段 25% 差值中位數為基準，偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）判偏差/漂移。卡錶或漂移測點的相關警示先視為待確認，勿單獨處置製程。</li>
               <li><strong>產率比/能效</strong>：產率比＝QN2/Q_AIR_CB（Q&gt;0.5×中位流量才計），近期 12hr 中位數較前半段基準下降 5/7/10% 分級；衍生測點「產率比 (QN2/Q_AIR_CB)」可於主圖與進階工作台選軸。比功率＝功率/QN2，無功率/電流測點時顯示無電表數據，不造假。</li>
               <li><strong>已知停機排除（V5.10.1）</strong>：狀態燈正下方、第二期分析上方「⏸ 已知停機時段」列（點展開設定）可新增多筆起訖＋備註、貼上多行匯入、匯出/匯入 JSON，依機台存 localStorage 載入自動套用；自動偵測停機段可一鍵加入；排除冰堵/分子篩/獵振/產率比/基準漂移/前兆判讀，圖上深灰色帶「已知停機（排除）」，原始數據不刪、取消啟用重算，刪除雙確認。</li>
+              <li><strong>重點警語高亮（V5.10.2）</strong>：第二期漂移/前兆、自動週報與圖形自動解說只高亮真正有問題的項目——紅（三級/明顯漂移/已達門檻）、橘（二級/緩慢漂移/碰門檻時間/卡錶/獵振飽和段）、黃（一級/趨勢注意/待確認/不可解讀）色徽章；正常、基準穩定、無卡錶、未達門檻、無事件不等於無風險等不亮。</li>
               <li><strong>停機/啟動</strong>：Q_AIR_CB &lt; 中位流量 5% 持續 &gt;=30 分鐘為停機段，Q 圖以灰色色帶標示、事件清單可點選聚焦；並比較冷箱 ΔPnorm 停機前 2hr 與啟動後 30 分~2.5hr 中位數，下降 &gt;5% 疑冰堵因停機融化重置、上升 &gt;5% 啟動後阻力增加需複核。</li>
               <li>四項皆新增狀態燈卡與事件分類（閥門/儀表核對/產率比/停機啟動），點卡片篩選右側清單、點事件聚焦圖表；缺測點顯示無數據。</li>
               <li><strong>V5.7.1 AI 輔助判讀</strong>：四項結果彙整為「第一期四項專項判讀」專章進入 AI 判讀 Prompt（結論等級、關鍵數字、事件段、無數據標明，並請 AI 做因果推論與真異常/儀表假象區分）；進階工作台圖形自動解說在選到閥門/產率比/Q_AIR_CB 等相關測點時，附一行專項結論。判讀本身仍為規則式離線引擎，不需 API。</li>
@@ -3150,6 +3160,32 @@ License: MIT
     let inspectionState = null; // { fileName, rows:[{timeStr,ms,tagRaw,tag,value,unit,cont,contTime,dev,devPct,matched}], mapping, unmatchedTags:[] }
     let phase2ChartInst_ = null;
     function p2Esc_(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    // V5.10.2 重點警語高亮：只標真正有問題的項目；正常/基準穩定/無卡錶/未達門檻/無事件不等於無風險等否定或正常敘述不亮。
+    // 嚴重度：crit 紅（三級/明顯漂移/已達門檻）> mid 橘（二級/緩慢漂移/碰門檻時間/卡錶/獵振飽和段）> low 黃（一級/趨勢注意/待確認/不可解讀）。
+    const WARN_HL_RULES_ = [
+      ["warn-crit", /三級緊急|三級跳機|三級警報|明顯漂移（[^）]*）|最後一週基準已達\/超門檻|最後一週已達\/低於門檻|仍超標|立即停機檢修|有序停機/g],
+      ["warn-mid", /二級警報|緩慢漂移（[^）]*）|約 [\d.]+ 週後碰門檻（[^）]*）|卡錶\/偏差 [1-9]\d* 處|卡錶 [1-9]\d* 處|AIT119 卡錶|獵振 [1-9]\d* 段|飽和 [1-9]\d* 段/g],
+      ["warn-low", /一級注意|趨勢注意|差異達判讀門檻|不可解讀為冰堵\/分子篩製程前兆|不可推論為普遍前兆規則|含停機暫態窗，不作前兆判讀|事件段僅 \d+ 段（樣本 <3）|相關判讀待確認|露點判讀待確認|超規格 [1-9][\d,]* 筆|疑似雙峰（[^）]*）|長尾明顯|鬚線異常|高頻反轉，疑似迴路震盪（Hunting）|跳變大於 IQR|屬實質偏移|穩定樣本不足|\|偏差\|>=5% 共 [1-9]\d* 筆/g]
+    ];
+    function warnHtml_(text) {
+      const raw = String(text == null ? "" : text);
+      const hits = [];
+      WARN_HL_RULES_.forEach(([cls, re], pri) => {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(raw)) !== null) hits.push({ s: m.index, e: m.index + m[0].length, cls, pri });
+      });
+      if (!hits.length) return p2Esc_(raw);
+      hits.sort((a, b) => a.s - b.s || a.pri - b.pri || (b.e - b.s) - (a.e - a.s));
+      let out = "", pos = 0;
+      hits.forEach(h => {
+        if (h.s < pos) return; // 重疊取先到/高嚴重度
+        out += p2Esc_(raw.slice(pos, h.s)) + '<span class="warn-hl ' + h.cls + '">' + p2Esc_(raw.slice(h.s, h.e)) + "</span>";
+        pos = h.e;
+      });
+      return out + p2Esc_(raw.slice(pos));
+    }
+    window.warnHtml_ = warnHtml_;
     function p2Fmt_(v, d) { return (typeof v === "number" && isFinite(v)) ? v.toFixed(d == null ? 1 : d) : "-"; }
     function p2Sign_(v, d) { return (typeof v === "number" && isFinite(v)) ? (v >= 0 ? "+" : "") + v.toFixed(d == null ? 2 : d) : "-"; }
     function p2Reg_(xs, ys) {
@@ -3410,7 +3446,7 @@ License: MIT
         const th = st.th;
         const weekRows = st.weeks.map(w => `<tr>
           <td>${w.label}<br><span style="color:#94a3b8;font-size:0.72rem;">${w.start}~${w.end}（${w.days.toFixed(1)}天）</span></td>
-          <td>${w.stable.toLocaleString()}/${w.total.toLocaleString()}${w.enough ? "" : "<br><span style='color:#facc15;'>穩定樣本不足</span>"}</td>
+          <td>${w.stable.toLocaleString()}/${w.total.toLocaleString()}${w.enough ? "" : "<br>" + warnHtml_("穩定樣本不足")}</td>
           <td>${p2Fmt_(w.cb, 1)}</td><td>${p2Fmt_(w.pre, 1)}</td><td>${p2Fmt_(w.yield, 3)}</td>
           <td>${p2Fmt_(w.dew, 1)}</td><td>${p2Fmt_(w.dT, 2)}</td><td>${p2Fmt_(w.q, 0)}</td></tr>`).join("");
         const p = st.precursor;
@@ -3434,7 +3470,7 @@ License: MIT
           <div style="color:#94a3b8;font-size:0.78rem;">本機台全期穩定中位數：冷箱 ΔPnorm ${p2Fmt_(st.fullStable.cb, 1)} mbar、前處理 ΔPnorm ${p2Fmt_(st.fullStable.pre, 1)} mbar、產率比 ${p2Fmt_(st.fullStable.yield, 3)}、露點中位 ${p2Fmt_(st.fullStable.dew, 1)} °C。基準依本機台自身紀錄計算，勿套用其他機型數值。${th ? `分級門檻 冷箱 ${th.cb.advisory}/${th.cb.warning}/${th.cb.critical}、前處理 ${th.ms.advisory}/${th.ms.warning}/${th.ms.critical} mbar。` : ""}</div>
           <div id="phase2DriftChart" style="width:100%;height:240px;margin-top:6px;"></div>
           <div style="overflow-x:auto;"><table class="p2-table"><thead><tr><th>週</th><th>穩定/總筆數</th><th>冷箱 ΔPnorm (mbar)</th><th>前處理 ΔPnorm (mbar)</th><th>產率比</th><th>露點中位 (°C)</th><th>溫差中位 (°C)</th><th>Q 中位</th></tr></thead><tbody>${weekRows}</tbody></table></div>
-          <ul style="color:#cbd5e1;font-size:0.83rem;line-height:1.6;padding-left:18px;">${st.aging.map(a => `<li>${p2Esc_(a)}</li>`).join("")}</ul>
+          <ul style="color:#cbd5e1;font-size:0.83rem;line-height:1.6;padding-left:18px;">${st.aging.map(a => `<li>${warnHtml_(a)}</li>`).join("")}</ul>
           <div style="font-weight:700;color:#e2e8f0;margin-top:12px;">異常前兆（冰堵/分子篩事件段前 6hr vs 正常窗；事件 ${p.episodeCount} 段、正常窗 ${p.normalCount} 窗）</div>
           <div style="overflow-x:auto;"><table class="p2-table"><thead><tr><th>特徵（窗中位數的跨窗中位）</th><th>前兆窗</th><th>正常窗</th><th>差</th></tr></thead><tbody>
             ${precRow("露點水準 AIT119", p.pre.dewMed, p.normal.dewMed, "°C", 1)}
@@ -3443,7 +3479,7 @@ License: MIT
             ${precRow("冷箱 ΔPnorm 斜率", p.pre.cbSlope, p.normal.cbSlope, "mbar/hr", 2)}
             ${precRow("前處理 ΔPnorm 斜率", p.pre.preSlope, p.normal.preSlope, "mbar/hr", 2)}
           </tbody></table></div>
-          <ul style="color:#cbd5e1;font-size:0.83rem;line-height:1.6;padding-left:18px;">${p.conclusions.map(c => `<li>${p2Esc_(c)}</li>`).join("")}</ul>
+          <ul style="color:#cbd5e1;font-size:0.83rem;line-height:1.6;padding-left:18px;">${p.conclusions.map(c => `<li>${warnHtml_(c)}</li>`).join("")}</ul>
           <div style="font-weight:700;color:#e2e8f0;margin-top:12px;">巡檢交叉核對（APSA 匯出匯入）</div>
           ${inspHtml}
           <div style="color:#64748b;font-size:0.72rem;margin-top:8px;">第二期計算耗時 ${st.computeMs} ms（${st.rows.toLocaleString()} 筆，延後計算不擋首屏）。</div>
@@ -3454,7 +3490,7 @@ License: MIT
       panel.innerHTML = `<div style="background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.35);border-left:5px solid #38bdf8;border-radius:8px;padding:10px 14px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-weight:800;color:#e2e8f0;">第二期分析</span>
-          <span style="color:#94a3b8;font-size:0.8rem;">${p2Esc_(phase2SummaryLine_())}</span>
+          <span style="color:#94a3b8;font-size:0.8rem;">${warnHtml_(phase2SummaryLine_())}</span>
           <span style="flex:1;"></span>
           <button ${btn} onclick="openWeeklyReport_()">自動週報</button>
           <button ${btn} onclick="document.getElementById('inspectionFileInput').click()">匯入巡檢 CSV</button>
@@ -3533,22 +3569,22 @@ License: MIT
         <div>機台：${esc((typeof activeDevice !== "undefined" && activeDevice) || detectedModel)}　週報期間（最近 7 天）：${esc(periodStart)} ~ ${esc(periodEnd)}　全紀錄：${esc(timeSeriesDates[0] || "-")} ~ ${esc(periodEnd)}（${(rawDataset || []).length.toLocaleString()} 筆）</div>
         <h3>狀態燈</h3>
         <table><thead><tr><th>項目</th><th>目前等級</th><th>說明</th></tr></thead><tbody>
-        ${lights.map(l => `<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td>${esc(l[2])}</td></tr>`).join("")}</tbody></table>
+        ${lights.map(l => `<tr><td>${esc(l[0])}</td><td>${warnHtml_(l[1])}</td><td>${warnHtml_(l[2])}</td></tr>`).join("")}</tbody></table>
         <h3>本週事件段（最近 7 天，共 ${weekAlerts.length} 筆）</h3>
         ${weekAlerts.length ? `<table><thead><tr><th>分類</th><th>段數</th><th>最高等級</th></tr></thead><tbody>
-          ${Object.keys(byType).map(k => `<tr><td>${esc(typeLabel[k] || k)}</td><td>${byType[k].n}</td><td>${names[byType[k].worst]}</td></tr>`).join("")}</tbody></table>`
+          ${Object.keys(byType).map(k => `<tr><td>${esc(typeLabel[k] || k)}</td><td>${byType[k].n}</td><td>${warnHtml_(names[byType[k].worst])}</td></tr>`).join("")}</tbody></table>`
           : "<p>本週無事件段。</p>"}
         <h3>跨期基準漂移（全紀錄週基準）</h3>
         ${st ? `<table><thead><tr><th>週</th><th>冷箱 ΔPnorm</th><th>前處理 ΔPnorm</th><th>產率比</th><th>露點中位</th><th>溫差中位</th></tr></thead><tbody>
           ${st.weeks.map(w => `<tr><td>${w.label} ${w.start}~${w.end}</td><td>${p2Fmt_(w.cb, 1)}</td><td>${p2Fmt_(w.pre, 1)}</td><td>${p2Fmt_(w.yield, 3)}</td><td>${p2Fmt_(w.dew, 1)}</td><td>${p2Fmt_(w.dT, 2)}</td></tr>`).join("")}</tbody></table>
-          <ul>${st.aging.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`
+          <ul>${st.aging.map(a => `<li>${warnHtml_(a)}</li>`).join("")}</ul>`
           : "<p>無數據：缺冷箱壓降/流量測點或週數不足，不判讀漂移。</p>"}
         <h3>異常前兆</h3>
-        ${st ? `<ul>${st.precursor.conclusions.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : "<p>無數據，不判讀。</p>"}
+        ${st ? `<ul>${st.precursor.conclusions.map(c => `<li>${warnHtml_(c)}</li>`).join("")}</ul>` : "<p>無數據，不判讀。</p>"}
         <h3>閥門／儀表核對（第一期專項）</h3>
-        <ul>${phase1Summary_().map(x => `<li>${esc(x.label)}：${x.noData ? "無數據，不判讀" : esc(x.levelName) + "；" + esc(x.detail) + "；事件段 " + x.episodes.length + " 段"}</li>`).join("")}</ul>
+        <ul>${phase1Summary_().map(x => `<li>${esc(x.label)}：${x.noData ? "無數據，不判讀" : warnHtml_(x.levelName) + "；" + warnHtml_(x.detail) + "；事件段 " + x.episodes.length + " 段"}</li>`).join("")}</ul>
         <h3>巡檢交叉核對</h3>
-        ${insp ? `<p>已匯入 ${esc(insp.fileName)} 共 ${insp.rows.length} 筆，已對應 ${insp.rows.filter(r => r.matched).length} 筆，|偏差|>=5% 共 ${inspBad.length} 筆${inspBad.length ? "：" + inspBad.slice(0, 10).map(r => `${esc(r.timeStr)} ${esc(r.tag || r.tagRaw)} 巡檢 ${p2Fmt_(r.value, 2)} vs 連續 ${p2Fmt_(r.cont, 2)}（${p2Sign_(r.devPct, 1)}%）`).join("；") : ""}。</p>`
+        ${insp ? `<p>已匯入 ${esc(insp.fileName)} 共 ${insp.rows.length} 筆，已對應 ${insp.rows.filter(r => r.matched).length} 筆，${warnHtml_("|偏差|>=5% 共 " + inspBad.length + " 筆")}${inspBad.length ? "：" + inspBad.slice(0, 10).map(r => `${esc(r.timeStr)} ${esc(r.tag || r.tagRaw)} 巡檢 ${p2Fmt_(r.value, 2)} vs 連續 ${p2Fmt_(r.cont, 2)}（${p2Sign_(r.devPct, 1)}%）`).join("；") : ""}。</p>`
           : "<p>尚未匯入巡檢數據（無數據，不判讀）。</p>"}
         <p style="color:#666;font-size:12px;">本週報由規則式離線引擎依載入紀錄自動彙整；無數據項目已標明，請勿推測。門檻與基準依本機台自身紀錄，處置前請現場複核。</p>
       </div>`;
@@ -3573,7 +3609,7 @@ License: MIT
       setTimeout(() => document.body.classList.remove("p2-print-weekly"), 500);
     }
     function downloadWeeklyReport_() {
-      const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>機台運轉週報</title><style>body{font-family:"Microsoft JhengHei",sans-serif;color:#111;padding:24px;line-height:1.6}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #999;padding:5px 8px;text-align:left;font-size:13px}h3{margin:18px 0 6px}</style></head><body>${buildWeeklyReportHtml_()}</body></html>`;
+      const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>機台運轉週報</title><style>body{font-family:"Microsoft JhengHei",sans-serif;color:#111;padding:24px;line-height:1.6}table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid #999;padding:5px 8px;text-align:left;font-size:13px}h3{margin:18px 0 6px}.warn-hl{font-weight:800;padding:0 6px;border-radius:4px;white-space:nowrap}.warn-crit{background:#fee2e2;color:#991b1b;border:1px solid #f87171}.warn-mid{background:#ffedd5;color:#9a3412;border:1px solid #fb923c}.warn-low{background:#fef9c3;color:#854d0e;border:1px solid #eab308}</style></head><body>${buildWeeklyReportHtml_()}</body></html>`;
       const blob = new Blob(["\uFEFF" + html], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -8270,7 +8306,7 @@ const rangeLbl=(timeSeriesDates[range.startIdx]||"")+" ~ "+(timeSeriesDates[rang
 _lastNarrationText=""+res.title+"（"+rangeLbl+"）\n"+res.bullets.map(x=>"・"+x).join("\n");
 panel.style.display="block";
 panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;margin-bottom:6px;">🧭 圖形自動解說 — '+_escN(res.title)+' <span style="font-weight:400;font-size:0.72rem;color:#94a3b8;">（'+_escN(rangeLbl)+'，規則式即時判讀；深度分析見分頁 5 複製 Prompt）</span></div>'+
-'<ul style="margin:0;padding-left:18px;font-size:0.82rem;line-height:1.65;color:#e2e8f0;">'+res.bullets.map(x=>"<li>"+_escN(x)+"</li>").join("")+"</ul>";
+'<ul style="margin:0;padding-left:18px;font-size:0.82rem;line-height:1.65;color:#e2e8f0;">'+res.bullets.map(x=>"<li>"+(typeof warnHtml_==="function"?warnHtml_(x):_escN(x))+"</li>").join("")+"</ul>";
 }
 
     function switchAnalyticsTab(tabId, btnEl) {
