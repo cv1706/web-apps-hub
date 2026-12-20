@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.7.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.7.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1083,7 +1083,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1694,7 +1694,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.7.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1809,13 +1809,14 @@ License: MIT
             </ul>
           </div>
           <div class="help-card">
-            <h4>V5.7.0 第一期四項分析（閥門／儀表核對／產率比／停機啟動）</h4>
+            <h4>V5.7.0 第一期四項分析（閥門／儀表核對／產率比／停機啟動）＋ V5.7.1 AI 專章</h4>
             <ul>
               <li><strong>閥門獵振/飽和</strong>：閥位測點（FV/LV/PV %）平時調節者（中位數 5~95%）貼邊 &gt;=98% 或 &lt;=2% 持續 &gt;=15 分鐘判飽和（&gt;=60 分二級、&gt;=240 分三級）；常態貼邊閥（如排空閥常關）不判。獵振以 60 分鐘窗 zigzag 2.5% 計轉折：&gt;=5 週期/hr 且中位振幅 &gt;=6% 判獵振——正常調節閥翻轉本就頻繁，故不以翻轉次數單獨判讀。</li>
               <li><strong>儀表交叉核對</strong>：PT/TT/LT/AIT/AT/FT/Q 讀值連續 &gt;=240 分鐘完全不變判卡錶；冗餘配對（同基名 _1/_2、_A/_B、PT-501×1000 vs PT118、FT-501 vs QN2）以首段 25% 差值中位數為基準，偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）判偏差/漂移。卡錶或漂移測點的相關警示先視為待確認，勿單獨處置製程。</li>
               <li><strong>產率比/能效</strong>：產率比＝QN2/Q_AIR_CB（Q&gt;0.5×中位流量才計），近期 12hr 中位數較前半段基準下降 5/7/10% 分級；衍生測點「產率比 (QN2/Q_AIR_CB)」可於主圖與進階工作台選軸。比功率＝功率/QN2，無功率/電流測點時顯示無電表數據，不造假。</li>
               <li><strong>停機/啟動</strong>：Q_AIR_CB &lt; 中位流量 5% 持續 &gt;=30 分鐘為停機段，Q 圖以灰色色帶標示、事件清單可點選聚焦；並比較冷箱 ΔPnorm 停機前 2hr 與啟動後 30 分~2.5hr 中位數，下降 &gt;5% 疑冰堵因停機融化重置、上升 &gt;5% 啟動後阻力增加需複核。</li>
               <li>四項皆新增狀態燈卡與事件分類（閥門/儀表核對/產率比/停機啟動），點卡片篩選右側清單、點事件聚焦圖表；缺測點顯示無數據。</li>
+              <li><strong>V5.7.1 AI 輔助判讀</strong>：四項結果彙整為「第一期四項專項判讀」專章進入 AI 判讀 Prompt（結論等級、關鍵數字、事件段、無數據標明，並請 AI 做因果推論與真異常/儀表假象區分）；進階工作台圖形自動解說在選到閥門/產率比/Q_AIR_CB 等相關測點時，附一行專項結論。判讀本身仍為規則式離線引擎，不需 API。</li>
             </ul>
           </div>
           <div class="help-card">
@@ -2824,6 +2825,86 @@ License: MIT
       } catch (e) {}
     }
     window.scanPhase1Alerts_ = scanPhase1Alerts_; window.addPhase1Derived_ = addPhase1Derived_; window.stopMarkAreas_ = stopMarkAreas_;
+    // ===== V5.7.1 四項專章：彙整結論供 AI Prompt 與圖形自動解說引用（規則式離線，不需 API） =====
+    const PHASE1_DEFS_ = [
+      { type: "VALVE", label: "閥門獵振/飽和" },
+      { type: "XCHECK", label: "儀表交叉核對" },
+      { type: "YIELD", label: "產率比/能效" },
+      { type: "STOPSTART", label: "停機/啟動" }
+    ];
+    function phase1Summary_() {
+      let cards = (typeof extraAlertState !== "undefined" && extraAlertState && extraAlertState.cards) ? extraAlertState.cards : null;
+      if (!cards && typeof scanExtraAlerts_ === "function" && rawDataset && rawDataset.length) {
+        try { scanExtraAlerts_(); cards = extraAlertState ? extraAlertState.cards : null; } catch (e) {}
+      }
+      const names = ["正常", "一級注意", "二級警報", "三級緊急"];
+      return PHASE1_DEFS_.map(def => {
+        const card = cards ? cards.find(c => c.type === def.type) : null;
+        const episodes = (typeof detectedAlerts !== "undefined" && detectedAlerts)
+          ? detectedAlerts.filter(a => a.type === def.type) : [];
+        let worst = card ? (card.curLevel || 0) : 0;
+        episodes.forEach(a => {
+          const r = String(a.rule || "");
+          const lv = r.includes("三級") ? 3 : r.includes("二級") ? 2 : r.includes("一級") || a.level === "warning" ? 1 : 0;
+          if (lv > worst) worst = lv;
+        });
+        const detail = card ? String(card.detail || "") : "";
+        const sub = card ? String(card.sub || "") : "";
+        const noData = !card || /無閥位測點|缺 .{0,12}測點/.test(detail) || sub.startsWith("無數據");
+        return { type: def.type, label: def.label, curLevel: card ? (card.curLevel || 0) : 0,
+          worstLevel: worst, levelName: names[worst], trend: !!(card && card.trend),
+          detail, sub, noData, episodes };
+      });
+    }
+    function phase1Sig_() {
+      try {
+        const str = phase1Summary_().map(x => x.type + x.worstLevel + x.detail + x.episodes.length).join("|");
+        let h = 0; for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        return "p1" + h;
+      } catch (e) { return "p1na"; }
+    }
+    function phase1PromptSection_(secNo) {
+      const sum = phase1Summary_();
+      let out = `\n${secNo}. 第一期四項專項判讀（規則式離線引擎結論，請在此基礎上做因果推論，勿重算門檻）\n`;
+      sum.forEach(x => {
+        if (x.noData) {
+          out += `- ${x.label}：無數據，不判讀（${x.detail || "缺相關測點"}）。請勿推測此項數值，僅列出需補的測點。\n`;
+          return;
+        }
+        out += `- ${x.label}：結論 ${x.levelName}${x.trend && x.worstLevel === 0 ? "（趨勢注意）" : ""}；${x.detail}${x.sub ? "；" + x.sub : ""}；事件段共 ${x.episodes.length} 段`;
+        if (x.episodes.length) {
+          out += "，列舉至多 5 段：\n";
+          x.episodes.slice(-5).forEach(a => { out += `  * [${a.time}] ${a.rule}\n`; });
+        } else out += "。\n";
+      });
+      out += `- 請 AI 針對四項專章回答：(1) 因果推論——四項之間及與冰堵/分子篩/露點/熱端溫差的可能關聯（例：獵振是否放大壓降波動、產率比下降是否與停機/飽和時段重疊）；(2) 區分真異常與儀表假象（卡錶/漂移測點相關結論先標待確認）；(3) 優先處置順序與每項需複核的測點/現場檢查；(4) 無數據項目只列需補測點，不得臆測數值。\n`;
+      return out;
+    }
+    // 圖形自動解說引用：選到相關測點時回傳一行專項結論，否則 null
+    function phase1NarrationLine_(metas) {
+      try {
+        const tags = (metas || []).filter(Boolean).map(m => String(m.tag || ""));
+        if (!tags.length) return null;
+        const sum = phase1Summary_();
+        const rel = [];
+        const isValve = (metas || []).some(m => m && (m.unit || "").trim() === "%" && /^(FV|LV|PV|HV|XV|ZV)/i.test(String(m.tag || "").replace(/_VAL$/i, "")));
+        if (isValve) rel.push("VALVE");
+        if (tags.some(t => t.includes("產率比") || t.includes("比功率") || t === "QN2" || t === "Q_AIR_CB")) rel.push("YIELD");
+        if (tags.includes("Q_AIR_CB")) rel.push("STOPSTART");
+        const xTags = new Set(sum.find(x => x.type === "XCHECK").episodes.map(a => a.tag));
+        if (tags.some(t => xTags.has(t))) rel.push("XCHECK");
+        if (!rel.length) return null;
+        const parts = rel.map(tp => {
+          const x = sum.find(y => y.type === tp);
+          if (!x) return null;
+          if (x.noData) return `${x.label}：無數據，不判讀`;
+          return `${x.label}：${x.levelName}${x.trend && x.worstLevel === 0 ? "（趨勢注意）" : ""}，${x.detail}（事件段 ${x.episodes.length} 段）`;
+        }).filter(Boolean);
+        return parts.length ? "第一期專項判讀——" + parts.join("；") + "。深度因果判讀見分頁 5 複製 Prompt（已含四項專章）。" : null;
+      } catch (e) { return null; }
+    }
+    window.phase1Summary_ = phase1Summary_; window.phase1PromptSection_ = phase1PromptSection_;
+
     function scanExtraAlerts_() {
       extraAlertState = null;
       const alerts = []; const cards = [];
@@ -7116,6 +7197,7 @@ b.push("目前為單參數檢視；右軸疊加另一測點可看連動方向與
 }
 const ng = (lm.min!=null&&lm.min!=="")||(lm.max!=null&&lm.max!=="")? ls.vals.filter(v=>(lm.min!=null&&lm.min!==""&&v<Number(lm.min))||(lm.max!=null&&lm.max!==""&&v>Number(lm.max))).length: 0;
 if (ng>0) b.push("左軸超規格 "+ng.toLocaleString()+" 筆（"+_fmtN(ng/ls.n*100,1)+"%），規格 "+(lm.min??"-")+"～"+(lm.max??"-")+"，最新值 "+_fmtN(ls.last)+( (lm.max!=null&&lm.max!==""&&ls.last>Number(lm.max))||(lm.min!=null&&lm.min!==""&&ls.last<Number(lm.min))? " 仍超標。": " 已回到規格內。"));
+const _p1d=phase1NarrationLine_([lm,rm]); if(_p1d) b.push(_p1d);
 return { title: lm.tag+(rm?" × "+rm.tag:""), bullets: b};
 }
 function narrateScatter_(range) {
@@ -7134,6 +7216,7 @@ const sd = ys?ys.std:0;
 for(let i=range.startIdx;i<=range.endIdx;i++){const xv=rawDataset[i][xm.key],yv=rawDataset[i][ym.key]; if(typeof xv==="number"&&typeof yv==="number"&&isFinite(xv)&&isFinite(yv)){tot++; const res=yv-(reg.slope*xv+reg.intercept); if(sd>0&&Math.abs(res)>2*sd){out++; if(res>0)outAbove++;}}}
 if(tot) b.push("偏離迴歸線超過 2σ 的離群點 "+out.toLocaleString()+" 筆（"+_fmtN(out/tot*100,1)+"%）"+(out?("，其中 "+outAbove.toLocaleString()+" 筆在線上方（Y 偏高）"):"")+"；離群比例高時相關係數易被少數時段主導，建議切視窗區間複核。");
 b.push(Math.abs(reg.r)>=0.7?"連動夠強，可把 X 當 Y 的先行指標；但相關不等於因果，處置前先確認物理機制。":Math.abs(reg.r)>=0.4?"中度連動，適合作輔助判讀，不宜單獨下結論。":"連動弱，這組配對查修價值低，建議改看 Top 5 關聯參數。");
+const _p1s=phase1NarrationLine_([xm,ym]); if(_p1s) b.push(_p1s);
 return { title: xm.tag+" → "+ym.tag, bullets: b};
 }
 function narrateDist_(range) {
@@ -7165,6 +7248,7 @@ b.push("同單位（"+(meta.unit||"-")+"）"+boxes.length+" 個測點箱型比�
 const polluted=boxes.filter(x=>x.iqr>0&&x.range>8*x.iqr);
 if(polluted.length) b.push("鬚線異常："+polluted.map(x=>x.tag).join("、")+" 全距超過 IQR 8 倍，箱體被停機/異常段拉歪，比較前建議排除非運轉段。");
 }
+const _p1di=phase1NarrationLine_([meta]); if(_p1di) b.push(_p1di);
 return { title: meta.tag+" 分佈", bullets: b};
 }
 function narrateRoc_(range) {
@@ -7185,12 +7269,13 @@ for(let i=range.startIdx;i<=range.endIdx;i++){const v=rawDataset[i][meta.key]; i
 if(maxIdx>=0) b.push("最大單步跳升 +"+_fmtN(maxD,3)+" 於 "+(timeSeriesDates[maxIdx]||"")+"，最大跳降 "+_fmtN(minD,3)+" 於 "+(timeSeriesDates[minIdx]||"")+(Math.max(maxD,-minD)>(st.q3-st.q1)?"；跳變大於 IQR（"+_fmtN(st.q3-st.q1)+"），優先查該時刻事件/閥門動作。":"；跳變在 IQR（"+_fmtN(st.q3-st.q1)+"）內，無突波跡象。"));
 const flipRate=n>2?flips/(n-2):0;
 b.push("方向反轉率 "+_fmtN(flipRate*100,1)+"%："+(flipRate>0.45?"高頻反轉，疑似迴路震盪（Hunting）或訊號雜訊大。":flipRate>0.3?"反轉偏多，控制不算平穩。":"反轉率低，訊號平順。"));
+const _p1r=phase1NarrationLine_([meta]); if(_p1r) b.push(_p1r);
 return { title: meta.tag+" 趨勢/變化率", bullets: b};
 }
 function renderAnalyticsNarration_(tab, range) {
 const panel=document.getElementById("analyticsNarrationPanel"); if(!panel) return;
 if(tab==="ai"||tab==="glossary"){panel.style.display="none";return;}
-const key=tab+"|"+range.startIdx+"-"+range.endIdx+"|"+["anaDualLeft1","anaDualRight1","anaScatterX","anaScatterY","anaDistTag","anaRocTag","anaRocWin"].map(id=>{const e=document.getElementById(id);return e?e.value:"";}).join("|");
+const key=tab+"|"+range.startIdx+"-"+range.endIdx+"|"+["anaDualLeft1","anaDualRight1","anaScatterX","anaScatterY","anaDistTag","anaRocTag","anaRocWin"].map(id=>{const e=document.getElementById(id);return e?e.value:"";}).join("|")+"|"+phase1Sig_();
 let res=_narrCache[key];
 if(!res){
 try{ res = tab==="dualY"?narrateDualY_(range):tab==="scatter"?narrateScatter_(range):tab==="dist"?narrateDist_(range):tab==="roc"?narrateRoc_(range):null;}catch(e){ res=null;}
@@ -8999,12 +9084,15 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       findings.forEach(f => {
         prompt += `- ${f.title}: ${f.detail}\n`;
       });
+      let secNo = 4;
       if (detectedAlerts && detectedAlerts.length > 0) {
-        prompt += `\n4. 門檻警報摘要（總計 ${detectedAlerts.length} 筆，列舉前 10 筆）\n`;
+        prompt += `\n${secNo}. 門檻警報摘要（總計 ${detectedAlerts.length} 筆，列舉前 10 筆）\n`;
         detectedAlerts.slice(0, 10).forEach(a => {
           prompt += `- [${a.time}] ${a.tag}=${a.val} ${a.unit} (${a.rule})\n`;
         });
+        secNo++;
       }
+      try { prompt += phase1PromptSection_(secNo); } catch (e) {}
       return prompt;
     }
 
