@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.8.1 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.9.0 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1102,7 +1102,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.0</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1734,7 +1734,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.0</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1810,7 +1810,7 @@ License: MIT
             <ul>
               <li>點擊頂部「設定參數警示閾值」可為各測點設定 <strong>高高限 (HH)、高限 (H)、低限 (L)、低低限 (LL)</strong> 及 <strong>變化率 (RoC)</strong> 門檻。</li>
               <li>提供「<strong>3-Sigma 智能生成</strong>」依歷史數據均值與標準差一鍵計算建議門檻；設定自動保存於瀏覽器 <span class="help-kbd">localStorage</span>，亦可匯出 JSON 備份。</li>
-              <li>內建 <strong>20,000 筆警報記憶體保護上限</strong>，右側清單預設顯示前 100 筆以確保介面流暢。</li>
+              <li>偏差事件以<strong>事件段聚合</strong>（連續超標合併、間隔 5 筆內容忍抖動，含起訖/峰值/持續/筆數），分類上限每類 1,000 段保留最高等級與最近段、總量上限 8,000 段，支援整年度資料；清單每頁 100 段分頁載入。</li>
             </ul>
           </div>
           <div class="help-card">
@@ -2931,7 +2931,7 @@ License: MIT
       out += `- 請 AI 針對四項專章回答：(1) 因果推論——四項之間及與冰堵/分子篩/露點/熱端溫差的可能關聯（例：獵振是否放大壓降波動、產率比下降是否與停機/飽和時段重疊）；(2) 區分真異常與儀表假象（卡錶/漂移測點相關結論先標待確認）；(3) 優先處置順序與每項需複核的測點/現場檢查；(4) 無數據項目只列需補測點，不得臆測數值。\n`;
       return out;
     }
-    // 圖形自動解說引用（V5.8.1 測點專屬）：只顯示選定測點自己的事件段/等級，
+    // 圖形自動解說引用（V5.9.0 測點專屬）：只顯示選定測點自己的事件段/等級，
     // 不顯示全廠彙總（如 5 支閥合計）；非相關測點不顯示此行。切換測點時解說快取鍵
     // 已含各分頁選定測點，圖與解說原子更新、不留舊行。
     function phase1NarrationLine_(metas) {
@@ -3720,7 +3720,7 @@ License: MIT
             sub: blank.length ? `空白測點：${blank.join("、")}` : "無空白測點" });
         } catch (e) {}
         try { scanPhase1Alerts_(alerts, cards); } catch (e) {}
-        // V5.8.1：AIT119 卡錶時露點卡不得顯示正常（讀值貼底如 -100.1°C 是儀表假象，露點判讀待確認）
+        // V5.9.0：AIT119 卡錶時露點卡不得顯示正常（讀值貼底如 -100.1°C 是儀表假象，露點判讀待確認）
         try {
           const dewCard = cards.find(c => c.type === "DEWPOINT");
           const stuck = alerts.filter(a => a.type === "XCHECK" && /^AIT119/i.test(String(a.tag || "")) && String(a.zhName || "").includes("卡錶"));
@@ -4600,131 +4600,109 @@ License: MIT
       populateFormulaTable();
     }
 
-    // Run Anomaly Inspection (with max-alert cap protection for 300k+ row logs)
+    // V5.9.0 整年度支援：偏差逐筆改事件段聚合（連續超標合併、間隔<=5筆容忍抖動），
+    // 分類上限保留最高等級+最近段，總量有界；原始超標筆數另計供對照。
+    let alertRawExceedCount = 0, alertEpisodeTotal = 0, alertDroppedByCap = 0;
+    const ALERT_EPISODE_GAP = 5, ALERT_PER_TYPE_CAP = 1000, ALERT_TOTAL_CAP = 8000;
+    function capAlertsByCategory_(alerts) {
+      const byType = {};
+      alerts.forEach(a => { (byType[a.type] = byType[a.type] || []).push(a); });
+      let kept = [], dropped = 0;
+      Object.keys(byType).forEach(t => {
+        const arr = byType[t];
+        if (arr.length <= ALERT_PER_TYPE_CAP) { kept = kept.concat(arr); return; }
+        const rank = a => (a.level === "danger" || a.level === 3) ? 3 : (a.level === "warning" || a.level === 2) ? 2 : 1;
+        const sorted = arr.slice().sort((x, y) => (rank(y) - rank(x)) || ((y.index || 0) - (x.index || 0)));
+        const keepSet = new Set(sorted.slice(0, ALERT_PER_TYPE_CAP));
+        dropped += arr.length - ALERT_PER_TYPE_CAP;
+        kept = kept.concat(arr.filter(a => keepSet.has(a)));
+      });
+      if (kept.length > ALERT_TOTAL_CAP) {
+        const rank = a => (a.level === "danger" || a.level === 3) ? 3 : (a.level === "warning" || a.level === 2) ? 2 : 1;
+        const sorted = kept.slice().sort((x, y) => (rank(y) - rank(x)) || ((y.index || 0) - (x.index || 0)));
+        const keepSet = new Set(sorted.slice(0, ALERT_TOTAL_CAP));
+        dropped += kept.length - ALERT_TOTAL_CAP;
+        kept = kept.filter(a => keepSet.has(a));
+      }
+      return { kept, dropped };
+    }
     function runAnomalyInspection() {
       detectedAlerts = [];
-      const MAX_ALERTS = 20000;
-      let isCapped = false;
+      alertRawExceedCount = 0;
       const rules = thresholdProfiles[detectedModel] || {};
-
+      // 取樣間隔（分鐘）估計：前後時間戳差中位近似，取首尾平均
+      let sampleMin = 1;
+      try {
+        const t0 = Date.parse(String(timeSeriesDates[0]).replace(" ", "T"));
+        const t1 = Date.parse(String(timeSeriesDates[timeSeriesDates.length - 1]).replace(" ", "T"));
+        if (isFinite(t0) && isFinite(t1) && rawDataset.length > 1) sampleMin = Math.max(0.01, (t1 - t0) / 60000 / (rawDataset.length - 1));
+      } catch (e) {}
+      const episodes = [];
       for (let mIdx = 0; mIdx < parameterMetadata.length; mIdx++) {
-        if (isCapped) break;
         const meta = parameterMetadata[mIdx];
         const rule = rules[meta.tag] || {};
+        if (!["hh","h","ll","l","roc"].some(k => rule[k] !== undefined && rule[k] !== null && rule[k] !== "")) continue;
         const key = meta.key;
         let lastVal = null;
-
+        const open = {}; // type -> episode
+        const closeEp = (type) => { if (open[type]) { episodes.push(open[type]); open[type] = null; } };
+        const feed = (type, level, i, val, ruleText, peakScore) => {
+          alertRawExceedCount++;
+          let ep = open[type];
+          if (ep && i - ep.endIndex > ALERT_EPISODE_GAP + 1) { closeEp(type); ep = null; }
+          if (!ep) {
+            ep = open[type] = { time: timeSeriesDates[i], index: i, startTime: timeSeriesDates[i], endTime: timeSeriesDates[i],
+              startIndex: i, endIndex: i, tag: meta.tag, zhName: meta.zhName, name: meta.fullName, unit: meta.unit,
+              val: val, peakVal: val, peakScore: peakScore, type: type, level: level, count: 0, ruleBase: ruleText, isEpisode: true };
+          }
+          ep.endIndex = i; ep.endTime = timeSeriesDates[i]; ep.count++;
+          if (level === "danger") ep.level = "danger";
+          const better = type === "LOW" ? val < ep.peakVal : peakScore > ep.peakScore;
+          if (better) { ep.peakVal = val; ep.val = val; ep.peakScore = peakScore; ep.index = i; ep.time = timeSeriesDates[i]; ep.ruleBase = ruleText; }
+        };
         for (let i = 0; i < rawDataset.length; i++) {
-          if (detectedAlerts.length >= MAX_ALERTS) {
-            isCapped = true;
-            break;
-          }
           const val = rawDataset[i][key];
-          const time = timeSeriesDates[i];
-          if (typeof val !== "number" || isNaN(val)) continue;
-
-          // 1. High-High limit
-          if (rule.hh !== undefined && rule.hh !== null && rule.hh !== "" && val >= Number(rule.hh)) {
-            detectedAlerts.push({
-              time: time,
-              index: i,
-              tag: meta.tag,
-              zhName: meta.zhName,
-              name: meta.fullName,
-              unit: meta.unit,
-              val: val,
-              type: "HIGH",
-              rule: `超高高限 (>= ${rule.hh} ${meta.unit})`,
-              level: "danger"
-            });
-          }
-          // 2. High limit
-          else if (rule.h !== undefined && rule.h !== null && rule.h !== "" && val >= Number(rule.h)) {
-            detectedAlerts.push({
-              time: time,
-              index: i,
-              tag: meta.tag,
-              zhName: meta.zhName,
-              name: meta.fullName,
-              unit: meta.unit,
-              val: val,
-              type: "HIGH",
-              rule: `超高限 (>= ${rule.h} ${meta.unit})`,
-              level: "warning"
-            });
-          }
-
-          // 3. Low-Low limit
-          if (rule.ll !== undefined && rule.ll !== null && rule.ll !== "" && val <= Number(rule.ll)) {
-            detectedAlerts.push({
-              time: time,
-              index: i,
-              tag: meta.tag,
-              zhName: meta.zhName,
-              name: meta.fullName,
-              unit: meta.unit,
-              val: val,
-              type: "LOW",
-              rule: `低於低低限 (<= ${rule.ll} ${meta.unit})`,
-              level: "danger"
-            });
-          }
-          // 4. Low limit
-          else if (rule.l !== undefined && rule.l !== null && rule.l !== "" && val <= Number(rule.l)) {
-            detectedAlerts.push({
-              time: time,
-              index: i,
-              tag: meta.tag,
-              zhName: meta.zhName,
-              name: meta.fullName,
-              unit: meta.unit,
-              val: val,
-              type: "LOW",
-              rule: `低於低限 (<= ${rule.l} ${meta.unit})`,
-              level: "warning"
-            });
-          }
-
-          // 5. Rate of Change (Spike)
+          if (typeof val !== "number" || isNaN(val)) { lastVal = null; continue; }
+          let hitHigh = false, hitLow = false, hitSpike = false;
+          if (rule.hh !== undefined && rule.hh !== null && rule.hh !== "" && val >= Number(rule.hh)) { feed("HIGH", "danger", i, val, `超高高限 (>= ${rule.hh} ${meta.unit})`, val); hitHigh = true; }
+          else if (rule.h !== undefined && rule.h !== null && rule.h !== "" && val >= Number(rule.h)) { feed("HIGH", "warning", i, val, `超高限 (>= ${rule.h} ${meta.unit})`, val); hitHigh = true; }
+          if (rule.ll !== undefined && rule.ll !== null && rule.ll !== "" && val <= Number(rule.ll)) { feed("LOW", "danger", i, val, `低於低低限 (<= ${rule.ll} ${meta.unit})`, -val); hitLow = true; }
+          else if (rule.l !== undefined && rule.l !== null && rule.l !== "" && val <= Number(rule.l)) { feed("LOW", "warning", i, val, `低於低限 (<= ${rule.l} ${meta.unit})`, -val); hitLow = true; }
           if (lastVal !== null && rule.roc !== undefined && rule.roc !== null && rule.roc !== "") {
             const delta = Math.abs(val - lastVal);
-            if (delta >= Number(rule.roc)) {
-              detectedAlerts.push({
-                time: time,
-                index: i,
-                tag: meta.tag,
-                zhName: meta.zhName,
-                name: meta.fullName,
-                unit: meta.unit,
-                val: val,
-                type: "SPIKE",
-                rule: `突波斜率超標 (Δ${delta.toFixed(2)} >= ${rule.roc}/min)`,
-                level: "warning"
-              });
-            }
+            if (delta >= Number(rule.roc)) { feed("SPIKE", "warning", i, val, `突波斜率超標 (Δ${delta.toFixed(2)} >= ${rule.roc}/min)`, delta); hitSpike = true; }
           }
-
+          // 間隔容忍：超過 GAP 筆未再超標才關段（feed 內亦檢查）
+          if (!hitHigh && open.HIGH && i - open.HIGH.endIndex > ALERT_EPISODE_GAP) closeEp("HIGH");
+          if (!hitLow && open.LOW && i - open.LOW.endIndex > ALERT_EPISODE_GAP) closeEp("LOW");
+          if (!hitSpike && open.SPIKE && i - open.SPIKE.endIndex > ALERT_EPISODE_GAP) closeEp("SPIKE");
           lastVal = val;
         }
+        ["HIGH","LOW","SPIKE"].forEach(closeEp);
       }
-
-      // 冰堵／分子篩自動警示：事件段置於清單最前，不被突波事件淹沒
-      try { detectedAlerts = scanDpAlerts_().concat(detectedAlerts); } catch (e) {}
-
-      // Update Alert Stats
+      episodes.forEach(ep => {
+        ep.durationMin = Math.round((ep.endIndex - ep.startIndex + 1) * sampleMin * 10) / 10;
+        ep.rule = ep.count > 1
+          ? `${ep.ruleBase}｜事件段 ${ep.startTime} ~ ${ep.endTime}，共 ${ep.count} 筆超標、持續約 ${ep.durationMin} 分鐘，峰值 ${ep.peakVal.toFixed(2)} ${ep.unit}（點選定位峰值）`
+          : ep.ruleBase;
+        delete ep.ruleBase; delete ep.peakScore;
+      });
+      episodes.sort((a, b) => a.startIndex - b.startIndex);
+      let special = [];
+      try { special = scanDpAlerts_(); } catch (e) {}
+      special.forEach(a => { if (a.isEpisode === undefined) a.isEpisode = true; });
+      const all = special.concat(episodes);
+      alertEpisodeTotal = all.length;
+      const capped = capAlertsByCategory_(all);
+      detectedAlerts = capped.kept;
+      alertDroppedByCap = capped.dropped;
       const totalAlerts = detectedAlerts.length;
-      document.getElementById("valAlertsCount").innerText = isCapped ? `${totalAlerts.toLocaleString()}+ 筆` : `${totalAlerts.toLocaleString()} 筆`;
-      document.getElementById("valAlertDesc").innerText = isCapped
-        ? `已達記憶體保護上限 (${MAX_ALERTS.toLocaleString()} 筆)，請調校閾值`
-        : (totalAlerts > 0 ? "需工程介入複核" : "全部正常運轉");
-
-      // 1. 方案 A: 標題列 Badge
+      document.getElementById("valAlertsCount").innerText = `${totalAlerts.toLocaleString()} 段`;
+      document.getElementById("valAlertDesc").innerText = totalAlerts > 0
+        ? `事件段聚合（原始超標 ${alertRawExceedCount.toLocaleString()} 筆${alertDroppedByCap ? `，分類上限保留最高等級+最近段、省略 ${alertDroppedByCap.toLocaleString()} 段` : ""}）`
+        : "全部正常運轉";
       updateAlertBadge();
-
-      // 2. 方案 B: 分類篩選標籤嵌入細項件數
       updateFilterChipCounts();
-
-      // 3. 方案 C + D: 渲染清單並同步更新摘要資訊列
       renderAlertList();
     }
 
@@ -4952,8 +4930,8 @@ License: MIT
       }
 
       const totalInFilter = filtered.length;
-      const isTruncated = totalInFilter > 100;
-      const displayedCount = Math.min(totalInFilter, 100);
+      const isTruncated = totalInFilter > alertListLimit;
+      const displayedCount = Math.min(totalInFilter, alertListLimit);
       const hiddenHint = (isSyncVisibleChartsActive && hiddenByChart > 0)
         ? `，已依圖面隱藏過濾 ${hiddenByChart} 筆`
         : "";
@@ -4961,7 +4939,7 @@ License: MIT
       if (isTruncated) {
         summaryBar.className = "alert-summary-bar truncated";
         summaryBar.title = `涵蓋所有測點: ${uniqueTags.join(", ")}${hiddenHint}`;
-        summaryText.innerHTML = `顯示前 <strong>${displayedCount}</strong> 筆 / 共 <strong>${totalInFilter}</strong> 筆（涵蓋 ${tagCount} 個測點：${tagsDisplay}${hiddenHint}，已啟動效能保護）`;
+        summaryText.innerHTML = `顯示前 <strong>${displayedCount}</strong> 段 / 共 <strong>${totalInFilter}</strong> 段（涵蓋 ${tagCount} 個測點：${tagsDisplay}${hiddenHint}，已啟動效能保護）`;
         if (summaryIcon) {
           summaryIcon.innerHTML = `<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`;
           summaryIcon.setAttribute("stroke", "#f59e0b");
@@ -4969,7 +4947,7 @@ License: MIT
       } else {
         summaryBar.className = "alert-summary-bar has-alerts";
         summaryBar.title = `涵蓋測點: ${uniqueTags.join(", ")}${hiddenHint}`;
-        summaryText.innerHTML = `顯示 <strong>${displayedCount}</strong> 筆 / 共 <strong>${totalInFilter}</strong> 筆（涵蓋 ${tagCount} 個測點：${tagsDisplay}${hiddenHint}）`;
+        summaryText.innerHTML = `顯示 <strong>${displayedCount}</strong> 段 / 共 <strong>${totalInFilter}</strong> 段（涵蓋 ${tagCount} 個測點：${tagsDisplay}${hiddenHint}）`;
         if (summaryIcon) {
           summaryIcon.innerHTML = `<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>`;
           summaryIcon.setAttribute("stroke", "#ef4444");
@@ -5010,15 +4988,15 @@ License: MIT
         return;
       }
 
-      // Display up to 100 alerts to prevent DOM lag
-      const maxDisplay = Math.min(filtered.length, 100);
+      // V5.9.0 分頁渲染：每頁 100 段，「顯示更多」逐頁載入，整年度清單不卡 DOM
+      const maxDisplay = Math.min(filtered.length, alertListLimit);
       for (let i = 0; i < maxDisplay; i++) {
         const alert = filtered[i];
         const item = document.createElement("div");
         item.className = `alert-item ${alert.level}`;
         item.onclick = () => focusChartTimestamp(alert.index, alert.time, alert, item);
         item.innerHTML = `
-          <div class="alert-item-time">${alert.time}</div>
+          <div class="alert-item-time">${alert.isEpisode && alert.count > 1 ? `${alert.startTime} ~ ${alert.endTime}（${alert.count} 筆）` : alert.time}</div>
           <div class="alert-item-tag">
             <span>${alert.tag} ${alert.zhName && alert.zhName !== alert.tag ? `<span style="font-size:0.75rem; color:#94a3b8; font-weight:normal;">(${alert.zhName})</span>` : ''}</span>
             <span class="alert-item-val">${typeof alert.val === 'number' ? alert.val.toFixed(2) : alert.val} ${alert.unit}</span>
@@ -5027,10 +5005,19 @@ License: MIT
         `;
         container.appendChild(item);
       }
+      if (filtered.length > maxDisplay) {
+        const more = document.createElement("button");
+        more.className = "toggle-all-btn";
+        more.style.cssText = "width:100%;padding:10px;margin-top:8px;color:#38bdf8;border-color:rgba(56,189,248,0.4);";
+        more.innerText = `顯示更多（已顯示 ${maxDisplay} / 共 ${filtered.length} 段）`;
+        more.onclick = () => { alertListLimit += 100; renderAlertList(); };
+        container.appendChild(more);
+      }
     }
+    let alertListLimit = 100;
 
     function filterAlerts(type, btn, fromCard) {
-      // V5.8.1：點狀態卡必須看得到結果——衍生測點事件（ΔPnorm/產率比/DATA 等 tag 不在圖面
+      // V5.9.0：點狀態卡必須看得到結果——衍生測點事件（ΔPnorm/產率比/DATA 等 tag 不在圖面
       // 可見測點清單）會被「僅顯示圖面可見測點警報」整批濾掉，且清單在卡片下方需捲動，
       // 舊版點了像沒反應。卡片點擊時自動解除該同步過濾、捲到清單並高亮。
       if (fromCard && isSyncVisibleChartsActive) {
@@ -5040,6 +5027,7 @@ License: MIT
         try { updateAlertBadge(); updateFilterChipCounts(); } catch (e) {}
       }
       currentFilter = type;
+      alertListLimit = 100;
       document.querySelectorAll(".alert-filter-bar .filter-chip").forEach(c => c.classList.remove("active"));
       const chipIdByType = { HIGH: "chipAlertHigh", LOW: "chipAlertLow", SPIKE: "chipAlertSpike", ICING: "chipAlertIcing", MOLSIEVE: "chipAlertMolsieve", DEWPOINT: "chipAlertDewpoint", DTEMP: "chipAlertDtemp", LIN: "chipAlertLin", VALVE: "chipAlertValve", XCHECK: "chipAlertXcheck", YIELD: "chipAlertYield", STOPSTART: "chipAlertStop", DATAQ: "chipAlertDataq" };
       const target = btn || document.getElementById(chipIdByType[type] || "chipAlertAll");
@@ -6633,7 +6621,7 @@ License: MIT
       }
     }
 
-    // ===== 相關數據膠囊（V5.8.1 四分頁統一）：依當前分頁選定測點重算，點膠囊切換對應軸/測點 =====
+    // ===== 相關數據膠囊（V5.9.0 四分頁統一）：依當前分頁選定測點重算，點膠囊切換對應軸/測點 =====
     // 舊版僅雙Y渲染此列，切到散佈/直方/均線殘留雙Y的舊膠囊（標籤與測點不符），
     // 且 pickCorrTarget_ 只設不存在的 anaDualRight1，點了完全無效。
     let corrCacheKey_ = "";
@@ -6985,9 +6973,10 @@ License: MIT
         return;
       }
 
-      let csv = "發生時間,機型,儀表位號,實測數值,工程單位,觸發規則,警示等級\r\n";
+      let csv = "事件段開始,事件段結束,峰值時間,機型,儀表位號,峰值,工程單位,超標筆數,持續分鐘,類別,觸發規則,警示等級\r\n";
+      const esc = v => String(v == null ? "" : v).replace(/"/g, '""');
       detectedAlerts.forEach(a => {
-        csv += `"${a.time}","${detectedModel}","${a.tag}",${a.val},"${a.unit}","${a.rule}","${a.level}"\r\n`;
+        csv += `"${esc(a.startTime || a.time)}","${esc(a.endTime || a.time)}","${esc(a.time)}","${esc(detectedModel)}","${esc(a.tag)}",${a.val},"${esc(a.unit)}",${a.count || 1},${a.durationMin || ""},"${esc(a.type)}","${esc(a.rule)}","${esc(a.level)}"\r\n`;
       });
 
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
