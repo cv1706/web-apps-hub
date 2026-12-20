@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.10.2 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.10.3 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1163,7 +1163,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.2</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.3</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1795,7 +1795,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.2</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.10.3</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -1916,6 +1916,7 @@ License: MIT
               <li><strong>儀表交叉核對</strong>：PT/TT/LT/AIT/AT/FT/Q 讀值連續 &gt;=240 分鐘完全不變判卡錶；冗餘配對（同基名 _1/_2、_A/_B、PT-501×1000 vs PT118、FT-501 vs QN2）以首段 25% 差值中位數為基準，偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）判偏差/漂移。卡錶或漂移測點的相關警示先視為待確認，勿單獨處置製程。</li>
               <li><strong>產率比/能效</strong>：產率比＝QN2/Q_AIR_CB（Q&gt;0.5×中位流量才計），近期 12hr 中位數較前半段基準下降 5/7/10% 分級；衍生測點「產率比 (QN2/Q_AIR_CB)」可於主圖與進階工作台選軸。比功率＝功率/QN2，無功率/電流測點時顯示無電表數據，不造假。</li>
               <li><strong>已知停機排除（V5.10.1）</strong>：狀態燈正下方、第二期分析上方「⏸ 已知停機時段」列（點展開設定）可新增多筆起訖＋備註、貼上多行匯入、匯出/匯入 JSON，依機台存 localStorage 載入自動套用；自動偵測停機段可一鍵加入；排除冰堵/分子篩/獵振/產率比/基準漂移/前兆判讀，圖上深灰色帶「已知停機（排除）」，原始數據不刪、取消啟用重算，刪除雙確認。</li>
+              <li><strong>自動偵測停機顯示（V5.10.3）</strong>：已知停機面板展開後恆顯示「自動偵測停機段」區段與段數；有段時逐段或全部一鍵加入，0 段時明示「本區間未偵測到停機段（流量 &lt; 中位 5% 持續 ≥30 分）」且全部加入按鈕停用。</li>
               <li><strong>重點警語高亮（V5.10.2）</strong>：第二期漂移/前兆、自動週報與圖形自動解說只高亮真正有問題的項目——紅（三級/明顯漂移/已達門檻）、橘（二級/緩慢漂移/碰門檻時間/卡錶/獵振飽和段）、黃（一級/趨勢注意/待確認/不可解讀）色徽章；正常、基準穩定、無卡錶、未達門檻、無事件不等於無風險等不亮。</li>
               <li><strong>停機/啟動</strong>：Q_AIR_CB &lt; 中位流量 5% 持續 &gt;=30 分鐘為停機段，Q 圖以灰色色帶標示、事件清單可點選聚焦；並比較冷箱 ΔPnorm 停機前 2hr 與啟動後 30 分~2.5hr 中位數，下降 &gt;5% 疑冰堵因停機融化重置、上升 &gt;5% 啟動後阻力增加需複核。</li>
               <li>四項皆新增狀態燈卡與事件分類（閥門/儀表核對/產率比/停機啟動），點卡片篩選右側清單、點事件聚焦圖表；缺測點顯示無數據。</li>
@@ -2529,8 +2530,15 @@ License: MIT
         : "尚無已知停機時段。";
       const auto = document.getElementById("ksAutoList");
       const eps = (typeof phase1State !== "undefined" && phase1State && phase1State.stopEpisodes) || [];
-      if (auto) auto.innerHTML = eps.length ? `自動偵測停機段 ${eps.length} 段 <button class="filter-chip" onclick="ksAddAllAuto_()">全部加入已知停機</button><br>` + eps.slice(-20).map((ep, i) =>
-        `<div style="padding:2px 0;">${ep.startTime} ~ ${ep.endTime} <button class="filter-chip" onclick="ksAddAuto_(${eps.length - Math.min(20, eps.length) + i})">加入已知停機</button></div>`).join("") : "";
+      if (auto) auto.innerHTML = `<div style="border:1px solid rgba(56,189,248,0.35);border-radius:6px;padding:8px 10px;background:rgba(14,116,144,0.12);">`
+        + `<div style="font-weight:800;color:#7dd3fc;">🔍 自動偵測停機段：${eps.length} 段</div>`
+        + (eps.length
+          ? `<div style="margin:4px 0;"><button class="filter-chip" onclick="ksAddAllAuto_()">全部加入已知停機（${eps.length} 段）</button></div>`
+            + eps.slice(-20).map((ep, i) => `<div style="padding:2px 0;">${ep.startTime} ~ ${ep.endTime} <button class="filter-chip" onclick="ksAddAuto_(${eps.length - Math.min(20, eps.length) + i})">加入已知停機</button></div>`).join("")
+            + (eps.length > 20 ? `<div style="color:#94a3b8;">僅列最近 20 段，「全部加入」含全部 ${eps.length} 段。</div>` : "")
+          : `<div style="margin:4px 0;color:#cbd5e1;">本區間未偵測到停機段（判定：Q_AIR_CB 流量 &lt; 中位流量 5% 持續 ≥30 分鐘）。</div>`
+            + `<button class="filter-chip" disabled style="opacity:0.45;cursor:not-allowed;" title="本區間未偵測到停機段，無可加入時段">全部加入已知停機（0 段）</button>`)
+        + `</div>`;
     }
     function ksRecompute_() { ksSave_(); ksRender_();
       try { currentBaseline = null; } catch (e) {}
