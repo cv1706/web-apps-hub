@@ -1507,7 +1507,7 @@ License: MIT
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 10px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <div class="modal-title">偏差與警示事件聚合統計總表</div>
+          <div class="modal-title">偏差與警示事件聚合統計總表（測點聚合，點列展開事件段明細）</div>
         </div>
         <button class="modal-close" onclick="closeAlertSummaryModal()">&times;</button>
       </div>
@@ -1515,7 +1515,7 @@ License: MIT
         <!-- Alert KPI Summary Strip -->
         <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 18px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
           <div style="display: flex; align-items: center; gap: 14px; font-size: 0.88rem; flex-wrap: wrap;">
-            <div><span style="color: var(--text-muted);">警報總數：</span><strong id="asmTotalAlerts" style="color: #ef4444; font-family: monospace; font-size: 1.1rem;">0</strong> 筆</div>
+            <div><span style="color: var(--text-muted);">警報總數：</span><strong id="asmTotalAlerts" style="color: #ef4444; font-family: monospace; font-size: 1.1rem;">0</strong> 段（與分類 chip 段數一致）</div>
             <div><span style="color: var(--text-muted);">涉及測點：</span><strong id="asmTotalTags" style="color: #38bdf8; font-family: monospace; font-size: 1.1rem;">0</strong> 個</div>
             <div style="color: rgba(255,255,255,0.2);">|</div>
             <div><span style="color: var(--text-muted);">超上限：</span><strong id="asmHighCount" style="color: #fca5a5;">0</strong></div>
@@ -1553,7 +1553,7 @@ License: MIT
                 <th>名稱與單位</th>
                 <th style="width: 120px;">所屬分組</th>
                 <th style="width: 100px; text-align: right; cursor: pointer; color: #38bdf8;" onclick="toggleSortAlertSummary('total')" title="點擊切換升降排序">
-                  警報次數 <span id="asmSortTotalIcon">▼</span>
+                  事件段數 <span id="asmSortTotalIcon">▼</span>
                 </th>
                 <th style="width: 80px; text-align: right;">超上限</th>
                 <th style="width: 80px; text-align: right;">低於下限</th>
@@ -7094,18 +7094,20 @@ License: MIT
             lowCount: 0,
             spikeCount: 0,
             mostSevere: a,
-            firstTime: a.time,
+            episodes: [],
+            firstTime: a.startTime || a.time,
             lastTime: a.time
           };
           tagMap.set(a.tag, item);
         }
 
         item.totalCount++;
+        item.episodes.push(a);
         if (a.type === "HIGH") item.highCount++;
         else if (a.type === "LOW") item.lowCount++;
         else if (a.type === "SPIKE") item.spikeCount++;
 
-        item.lastTime = a.time;
+        item.lastTime = a.endTime || a.time;
 
         // 評估最嚴重極值
         if (item.mostSevere) {
@@ -7251,8 +7253,55 @@ License: MIT
             </button>
           </td>
         `;
+        tr.style.cursor = "pointer";
+        tr.title = "點列展開/收合此測點事件段明細";
+        tr.onclick = (ev) => { if (ev.target.closest("button")) return; toggleSummaryDrilldown_(item, tr); };
         tbody.appendChild(tr);
       });
+    }
+    // V5.9.0 總表下鑽：測點聚合列 -> 事件段明細（段數與 chip/總表一致），明細點選定位峰值
+    function toggleSummaryDrilldown_(item, tr) {
+      const next = tr.nextElementSibling;
+      if (next && next.classList.contains("asm-drilldown")) { next.remove(); return; }
+      document.querySelectorAll(".asm-drilldown").forEach(el => el.remove());
+      const detail = document.createElement("tr");
+      detail.className = "asm-drilldown";
+      const td = document.createElement("td");
+      td.colSpan = 10;
+      td.style.cssText = "background:rgba(2,6,23,0.65);padding:10px 14px;";
+      const typeName = { HIGH:"超上限", LOW:"低於下限", SPIKE:"突波", ICING:"冰堵", MOLSIEVE:"分子篩", DEWPOINT:"露點", DTEMP:"溫差", LIN:"LIN", VALVE:"閥門", XCHECK:"儀表核對", YIELD:"產率比", STOPSTART:"停機啟動", DATAQ:"數據品質" };
+      let shown = 0;
+      const head = document.createElement("div");
+      head.style.cssText = "font-weight:700;color:#7dd3fc;margin-bottom:6px;font-size:0.82rem;";
+      head.innerText = `${item.tag} 事件段明細：共 ${item.episodes.length} 段（點段定位峰值）`;
+      td.appendChild(head);
+      const list = document.createElement("div");
+      td.appendChild(list);
+      const renderMore = () => {
+        const end = Math.min(item.episodes.length, shown + 100);
+        for (let i = shown; i < end; i++) {
+          const a = item.episodes[i];
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;padding:5px 8px;border-bottom:1px solid rgba(148,163,184,0.12);cursor:pointer;font-size:0.78rem;";
+          row.innerHTML = `<span style="color:#f59e0b;font-weight:700;">${typeName[a.type] || a.type}</span><span style="font-family:monospace;">${a.startTime || a.time}${a.endTime && a.endTime !== (a.startTime || a.time) ? " ~ " + a.endTime : ""}</span><span>峰值 ${typeof a.val === "number" ? a.val.toFixed(2) : a.val} ${a.unit || ""}</span>${a.count ? `<span>${a.count} 筆超標</span>` : ""}${a.durationMin ? `<span>約 ${a.durationMin} 分鐘</span>` : ""}<span style="color:#94a3b8;">${a.rule || ""}</span>`;
+          row.onclick = () => { closeAlertSummaryModal(); if (typeof focusChartTimestamp === "function") focusChartTimestamp(a.index, a.time, a, null); };
+          list.appendChild(row);
+        }
+        shown = end;
+        const oldBtn = td.querySelector(".asm-more");
+        if (oldBtn) oldBtn.remove();
+        if (shown < item.episodes.length) {
+          const btn = document.createElement("button");
+          btn.className = "toggle-all-btn asm-more";
+          btn.style.cssText = "width:100%;padding:8px;margin-top:6px;color:#38bdf8;";
+          btn.innerText = `顯示更多明細（已顯示 ${shown} / 共 ${item.episodes.length} 段）`;
+          btn.onclick = renderMore;
+          td.appendChild(btn);
+        }
+      };
+      renderMore();
+      detail.appendChild(td);
+      tr.after(detail);
     }
 
     function focusTagFromSummary(tag) {
