@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.8.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.8.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1102,7 +1102,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1284,6 +1284,7 @@ License: MIT
           <button class="filter-chip" id="chipAlertXcheck" onclick="filterAlerts('XCHECK', this)">儀表核對 (0)</button>
           <button class="filter-chip" id="chipAlertYield" onclick="filterAlerts('YIELD', this)">產率比 (0)</button>
           <button class="filter-chip" id="chipAlertStop" onclick="filterAlerts('STOPSTART', this)">停機啟動 (0)</button>
+          <button class="filter-chip" id="chipAlertDataq" onclick="filterAlerts('DATAQ', this)">數據品質 (0)</button>
       </div>
 
       <!-- Sync Visible Charts Toolbar -->
@@ -1733,7 +1734,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.8.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
@@ -2511,7 +2512,7 @@ License: MIT
           : trendOnly ? `趨勢注意（約 ${k.trend.etaDays.toFixed(1)} 天碰一級門檻）`
           : names[k.curLevel] + (k.curLevel >= 1 ? `（持續 ${Math.round(k.curRunMin)} 分鐘）` : "")
             + (k.trailingInvalid > 30 ? `（尾端低流量/停機，最新可判讀 ${k.latestTime}）` : "");
-        return `<div onclick="filterAlerts('${k.type}')" title="點擊篩選右側${k.label}事件段" style="flex:1;min-width:260px;cursor:pointer;background:rgba(15,23,42,0.72);border:1px solid ${color}66;border-left:5px solid ${color};border-radius:8px;padding:10px 14px;">
+        return `<div onclick="filterAlerts('${k.type}', null, true)" title="點擊篩選右側${k.label}事件段" style="flex:1;min-width:260px;cursor:pointer;background:rgba(15,23,42,0.72);border:1px solid ${color}66;border-left:5px solid ${color};border-radius:8px;padding:10px 14px;">
           <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#e2e8f0;">
             <span style="width:11px;height:11px;border-radius:50%;background:${color};box-shadow:0 0 9px ${color};display:inline-block;"></span>
             ${k.label} <span style="color:${color};">${status}</span>
@@ -2522,8 +2523,8 @@ License: MIT
       };
       const exCard = (c) => {
         const color = (c.curLevel === 0 && c.trend) ? "#facc15" : colors[c.curLevel];
-        const status = (c.curLevel === 0 && c.trend) ? "趨勢注意" : names[c.curLevel];
-        return `<div onclick="filterAlerts('${c.type}')" title="點擊篩選右側${c.label}事件" style="flex:1;min-width:260px;cursor:pointer;background:rgba(15,23,42,0.72);border:1px solid ${color}66;border-left:5px solid ${color};border-radius:8px;padding:10px 14px;">
+        const status = c.statusText || ((c.curLevel === 0 && c.trend) ? "趨勢注意" : names[c.curLevel]);
+        return `<div onclick="filterAlerts('${c.type}', null, true)" title="點擊篩選右側${c.label}事件" style="flex:1;min-width:260px;cursor:pointer;background:rgba(15,23,42,0.72);border:1px solid ${color}66;border-left:5px solid ${color};border-radius:8px;padding:10px 14px;">
           <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#e2e8f0;">
             <span style="width:11px;height:11px;border-radius:50%;background:${color};box-shadow:0 0 9px ${color};display:inline-block;"></span>
             ${c.label} <span style="color:${color};">${status}</span>
@@ -3695,6 +3696,17 @@ License: MIT
             sub: blank.length ? `空白測點：${blank.join("、")}` : "無空白測點" });
         } catch (e) {}
         try { scanPhase1Alerts_(alerts, cards); } catch (e) {}
+        // V5.8.1：AIT119 卡錶時露點卡不得顯示正常（讀值貼底如 -100.1°C 是儀表假象，露點判讀待確認）
+        try {
+          const dewCard = cards.find(c => c.type === "DEWPOINT");
+          const stuck = alerts.filter(a => a.type === "XCHECK" && /^AIT119/i.test(String(a.tag || "")) && String(a.zhName || "").includes("卡錶"));
+          if (dewCard && stuck.length) {
+            dewCard.curLevel = Math.max(1, dewCard.curLevel || 0);
+            dewCard.statusText = "待確認（AIT119 卡錶）";
+            dewCard.detail += `・⚠️ AIT119 卡錶 ${stuck.length} 處，露點判讀待確認、勿以正常結案`;
+            dewCard.sub += "；先查感測器/傳送器/量程下限，修復前露點穿透判讀無效";
+          }
+        } catch (e) {}
       } catch (e) {}
       extraAlertState = { cards };
       return alerts;
@@ -4803,7 +4815,7 @@ License: MIT
       let dewpointCount = 0;
       let dtempCount = 0;
       let linCount = 0;
-      let valveCount = 0, xcheckCount = 0, yieldCount = 0, stopCount = 0;
+      let valveCount = 0, xcheckCount = 0, yieldCount = 0, stopCount = 0, dataqCount = 0;
       const len = activeAlerts.length;
       for (let i = 0; i < len; i++) {
         const t = activeAlerts[i].type;
@@ -4819,6 +4831,7 @@ License: MIT
         else if (t === "XCHECK") xcheckCount++;
         else if (t === "YIELD") yieldCount++;
         else if (t === "STOPSTART") stopCount++;
+        else if (t === "DATAQ") dataqCount++;
       }
       const chipAll = document.getElementById("chipAlertAll");
       const chipHigh = document.getElementById("chipAlertHigh");
@@ -4846,6 +4859,8 @@ License: MIT
       if (chipXcheck) chipXcheck.innerText = `儀表核對 (${xcheckCount})`;
       if (chipYield) chipYield.innerText = `產率比 (${yieldCount})`;
       if (chipStop) chipStop.innerText = `停機啟動 (${stopCount})`;
+      const chipDataq = document.getElementById("chipAlertDataq");
+      if (chipDataq) chipDataq.innerText = `數據品質 (${dataqCount})`;
     }
 
     // Update Status and Truncation Summary Bar below Filter Chips (Options C & D)
@@ -4990,17 +5005,31 @@ License: MIT
       }
     }
 
-    function filterAlerts(type, btn) {
+    function filterAlerts(type, btn, fromCard) {
+      // V5.8.1：點狀態卡必須看得到結果——衍生測點事件（ΔPnorm/產率比/DATA 等 tag 不在圖面
+      // 可見測點清單）會被「僅顯示圖面可見測點警報」整批濾掉，且清單在卡片下方需捲動，
+      // 舊版點了像沒反應。卡片點擊時自動解除該同步過濾、捲到清單並高亮。
+      if (fromCard && isSyncVisibleChartsActive) {
+        isSyncVisibleChartsActive = false;
+        const tgl = document.getElementById("syncVisibleChartsToggle");
+        if (tgl) tgl.checked = false;
+        try { updateAlertBadge(); updateFilterChipCounts(); } catch (e) {}
+      }
       currentFilter = type;
       document.querySelectorAll(".alert-filter-bar .filter-chip").forEach(c => c.classList.remove("active"));
-      const target = btn || (typeof event !== 'undefined' && event.target ? event.target.closest('.filter-chip') : null);
-      if (target) {
-        target.classList.add("active");
-      } else {
-        const fallback = document.getElementById(type === "HIGH" ? "chipAlertHigh" : type === "LOW" ? "chipAlertLow" : type === "SPIKE" ? "chipAlertSpike" : type === "ICING" ? "chipAlertIcing" : type === "MOLSIEVE" ? "chipAlertMolsieve" : type === "DEWPOINT" ? "chipAlertDewpoint" : type === "DTEMP" ? "chipAlertDtemp" : type === "LIN" ? "chipAlertLin" : type === "VALVE" ? "chipAlertValve" : type === "XCHECK" ? "chipAlertXcheck" : type === "YIELD" ? "chipAlertYield" : type === "STOPSTART" ? "chipAlertStop" : "chipAlertAll");
-        if (fallback) fallback.classList.add("active");
-      }
+      const chipIdByType = { HIGH: "chipAlertHigh", LOW: "chipAlertLow", SPIKE: "chipAlertSpike", ICING: "chipAlertIcing", MOLSIEVE: "chipAlertMolsieve", DEWPOINT: "chipAlertDewpoint", DTEMP: "chipAlertDtemp", LIN: "chipAlertLin", VALVE: "chipAlertValve", XCHECK: "chipAlertXcheck", YIELD: "chipAlertYield", STOPSTART: "chipAlertStop", DATAQ: "chipAlertDataq" };
+      const target = btn || document.getElementById(chipIdByType[type] || "chipAlertAll");
+      if (target) target.classList.add("active");
       renderAlertList();
+      if (fromCard) {
+        const panel = document.getElementById("inspectorPanel");
+        if (panel) {
+          try { panel.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { panel.scrollIntoView(); }
+          const prevShadow = panel.style.boxShadow;
+          panel.style.boxShadow = "0 0 0 2px #38bdf8, 0 0 18px rgba(56,189,248,0.55)";
+          setTimeout(() => { panel.style.boxShadow = prevShadow; }, 1600);
+        }
+      }
     }
 
     // Render Grouped Time-Series Charts
@@ -6580,28 +6609,36 @@ License: MIT
       }
     }
 
-    // ===== 相關數據膠囊：左軸變動自動算正/負相關，點膠囊設右軸對照 =====
+    // ===== 相關數據膠囊（V5.8.1 四分頁統一）：依當前分頁選定測點重算，點膠囊切換對應軸/測點 =====
+    // 舊版僅雙Y渲染此列，切到散佈/直方/均線殘留雙Y的舊膠囊（標籤與測點不符），
+    // 且 pickCorrTarget_ 只設不存在的 anaDualRight1，點了完全無效。
     let corrCacheKey_ = "";
-    function renderCorrTargetsBar_(leftMeta, range) {
+    let corrPickedKey_ = ""; // 最近點選目標（✓ 標記/已切換提示）
+    const CORR_TAB_TARGET_ = { dualY: "anaDualRight1", scatter: "anaScatterY", dist: "anaDistTag", roc: "anaRocTag" };
+    function renderCorrTargetsBar_(baseMeta, range, tab) {
       const bar = document.getElementById("corrTargetsBar");
-      if (!bar || !leftMeta) return;
-      const cacheKey = leftMeta.key + "|" + range.startIdx + "|" + range.endIdx + "|" + rawDataset.length;
+      if (!bar || !baseMeta) return;
+      tab = tab || activeAnalyticsTab || "dualY";
+      const targetId = CORR_TAB_TARGET_[tab];
+      if (!targetId) { bar.style.display = "none"; return; }
+      const targetEl = document.getElementById(targetId);
+      const targetKey = targetEl ? targetEl.value : "";
+      const cacheKey = tab + "|" + baseMeta.key + "|" + targetKey + "|" + corrPickedKey_ + "|" + range.startIdx + "|" + range.endIdx + "|" + rawDataset.length;
       if (cacheKey === corrCacheKey_ && bar.innerHTML) { bar.style.display = "flex"; return; }
       corrCacheKey_ = cacheKey;
       const n = range.endIdx - range.startIdx + 1;
       const step = Math.max(1, Math.floor(n / 5000));
-      const leftBase = String(leftMeta.tag || "").replace(/_VAL$/i, "");
+      const baseTag = String(baseMeta.tag || "").replace(/_VAL$/i, "");
       const xs = [];
       for (let i = range.startIdx; i <= range.endIdx; i += step) {
-        const v = rawDataset[i][leftMeta.key];
+        const v = rawDataset[i][baseMeta.key];
         xs.push(typeof v === "number" && isFinite(v) ? v : null);
       }
       const results = [];
       parameterMetadata.forEach(m => {
-        if (m.key === leftMeta.key) return;
+        if (m.key === baseMeta.key) return;
         if (m.validCount !== undefined && m.validCount < 2) return;
-        // 排除含左軸本身的衍生測點假相關（如 PT144 與 PT144-PT146）
-        if (m.isCalculated && leftBase && String(m.tag || "").toUpperCase().indexOf(leftBase.toUpperCase()) !== -1) return;
+        if (m.isCalculated && baseTag && String(m.tag || "").toUpperCase().indexOf(baseTag.toUpperCase()) !== -1) return;
         let cnt = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, k = 0;
         for (let i = range.startIdx; i <= range.endIdx; i += step, k++) {
           const x = xs[k], y = rawDataset[i][m.key];
@@ -6616,25 +6653,42 @@ License: MIT
       });
       const pos = results.filter(o => o.r >= 0.5).sort((a, b) => b.r - a.r).slice(0, 6);
       const neg = results.filter(o => o.r <= -0.5).sort((a, b) => a.r - b.r).slice(0, 3);
+      const actionTxt = tab === "dualY" ? "點選設右軸對照" : tab === "scatter" ? "點選設 Y 軸" : "點選切換分析測點";
       const pill = (o, isNeg) => {
-        const col = isNeg ? "#fda4af" : "#6ee7b7", bdr = isNeg ? "#f43f5e" : "#10b981";
-        const bg = isNeg ? "rgba(244,63,94,0.12)" : "rgba(16,185,129,0.12)";
-        const safeK = String(o.meta.key).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-        return `<button type="button" onclick="pickCorrTarget_('${safeK}')" title="點選設到右 Y 軸與 ${leftMeta.tag} 對照" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${o.meta.tag} ${o.meta.zhName && o.meta.zhName !== o.meta.tag ? o.meta.zhName + " " : ""}r=${o.r.toFixed(2)}</button>`;
+        const isSel = o.meta.key === targetKey && (tab === "dualY" || tab === "scatter");
+        const col = isSel ? "#7dd3fc" : isNeg ? "#fda4af" : "#6ee7b7";
+        const bdr = isSel ? "#38bdf8" : isNeg ? "#f43f5e" : "#10b981";
+        const bg = isSel ? "rgba(56,189,248,0.22)" : isNeg ? "rgba(244,63,94,0.12)" : "rgba(16,185,129,0.12)";
+        return `<button type="button" data-corr-key="${encodeURIComponent(o.meta.key)}" onclick="pickCorrTarget_(decodeURIComponent(this.dataset.corrKey), '${tab}')" title="${actionTxt}：${o.meta.tag}" style="padding:3px 9px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:0.75rem;font-weight:700;cursor:pointer;">${isSel ? "✓ " : ""}${o.meta.tag} ${o.meta.zhName && o.meta.zhName !== o.meta.tag ? o.meta.zhName + " " : ""}r=${o.r.toFixed(2)}</button>`;
       };
-      const title = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🔗 與 ${leftMeta.tag} 相關數據（點選設右軸對照）：</span>`;
+      const pickedMeta = corrPickedKey_ ? parameterMetadata.find(m => m.key === corrPickedKey_) : null;
+      const pickedNote = pickedMeta && (pickedMeta.key === targetKey || pickedMeta.key === baseMeta.key)
+        ? `<span style="color:#7dd3fc;font-weight:700;">✓ 已切換：${pickedMeta.tag}</span>` : "";
+      const title = `<span style="color:#94a3b8;font-weight:700;margin-right:4px;">🔗 與 ${baseMeta.tag} 相關數據（${actionTxt}）：</span>`;
       bar.innerHTML = title + (pos.length || neg.length
         ? pos.map(o => pill(o, false)).join("") + neg.map(o => pill(o, true)).join("")
-        : `<span style="color:#64748b;">無明顯相關測點（|r| &lt; 0.5）</span>`);
+        : `<span style="color:#64748b;">無明顯相關測點（|r| &lt; 0.5）</span>`) + pickedNote;
       bar.style.display = "flex";
     }
-    function pickCorrTarget_(key) {
-      const rSel = document.getElementById("anaDualRight1");
-      if (!rSel) return;
-      rSel.value = key;
-      renderDualYChart();
+    function pickCorrTarget_(key, tab) {
+      tab = tab || activeAnalyticsTab || "dualY";
+      const targetId = CORR_TAB_TARGET_[tab];
+      const sel = targetId ? document.getElementById(targetId) : null;
+      if (!sel) return;
+      // 確認目標選項存在（衍生測點 key 含特殊字元時避免設值失敗靜默無效）
+      let found = false;
+      for (let i = 0; i < sel.options.length; i++) if (sel.options[i].value === key) { found = true; break; }
+      if (!found) return;
+      corrPickedKey_ = key;
+      corrCacheKey_ = ""; // 強制膠囊列重算/✓ 更新
+      sel.value = key;
+      const renderFn = { dualY: "renderDualYChart", scatter: "renderScatterChart", dist: "renderDistChart", roc: "renderRocChart" }[tab];
+      if (renderFn && typeof window[renderFn] === "function") window[renderFn]();
+      const box = document.getElementById("analyticsChartBox");
+      if (box) { try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
     }
     window.pickCorrTarget_ = pickCorrTarget_;
+    window.renderCorrTargetsBar_ = renderCorrTargetsBar_;
     // Modal & Threshold Configuration
     function renderPriorityTargetsBar_(startIdx, endIdx) {
       const bar = document.getElementById("priorityTargetsBar");
@@ -8229,6 +8283,8 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       document.getElementById("btnExportAnalyticsPNG").style.display = hideChart ? "none" : "inline-flex";
 
       if (hideChart) {
+        const cBar = document.getElementById("corrTargetsBar");
+        if (cBar) cBar.style.display = "none";
         document.getElementById("analyticsMetricStrip").style.display = "none";
         const pBar = document.getElementById("priorityTargetsBar");
         if (pBar) pBar.style.display = "none";
@@ -8287,7 +8343,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       const rightVal = document.getElementById("anaDualRight1").value;
       const rightMeta = rightVal ? getMetaByKey(rightVal) : null;
       const scaleMode = document.getElementById("anaDualScaleMode")?.value || "auto";
-      try { renderCorrTargetsBar_(leftMeta, range); } catch (e) {}
+      try { renderCorrTargetsBar_(leftMeta, range, "dualY"); } catch (e) {}
       const chart = ensureAnalyticsChart();
 
       const dispIdx = displaySampleIndices_(range.startIdx, range.endIdx, 4000);
@@ -8566,6 +8622,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
       const range = rangeOpt || getAnalyticsRangeIndices();
       const xMeta = getMetaByKey(document.getElementById("anaScatterX").value);
       const yMeta = getMetaByKey(document.getElementById("anaScatterY").value);
+      try { renderCorrTargetsBar_(xMeta, range, "scatter"); } catch (e) {}
       const chart = ensureAnalyticsChart();
 
       const reg = computePearsonAndRegression(xMeta.key, yMeta.key, range.startIdx, range.endIdx);
@@ -8608,7 +8665,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
         const bg = isSel ? "rgba(56,189,248,0.22)" : (isHigh ? "rgba(16,185,129,0.14)" : "rgba(30,41,59,0.85)");
         const col = isHigh ? "#34d399" : "#e2e8f0";
         const shortLbl = item.label.length > 22 ? item.label.slice(0, 22) + "…" : item.label;
-        return `<button type="button" onclick="document.getElementById('anaScatterY').value='${item.key.replace(/'/g, "\\'")}';renderScatterChart();" style="padding:3px 8px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:11.5px;font-weight:700;cursor:pointer;">${shortLbl} (r=${item.r.toFixed(3)})</button>`;
+        return `<button type="button" data-corr-key="${encodeURIComponent(item.key)}" onclick="pickCorrTarget_(decodeURIComponent(this.dataset.corrKey), 'scatter')" style="padding:3px 8px;border-radius:99px;border:1px solid ${bdr};background:${bg};color:${col};font-size:11.5px;font-weight:700;cursor:pointer;">${isSel ? "✓ " : ""}${shortLbl} (r=${item.r.toFixed(3)})</button>`;
       }).join("");
       strip.innerHTML = `
         <span>有效樣本數：<strong>${reg.n.toLocaleString()}</strong></span>
@@ -8652,6 +8709,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
     function renderDistChart(rangeOpt) {
       const range = rangeOpt || getAnalyticsRangeIndices();
       const meta = getMetaByKey(document.getElementById("anaDistTag").value);
+      try { renderCorrTargetsBar_(meta, range, "dist"); } catch (e) {}
       const binCount = parseInt(document.getElementById("anaDistBins").value, 10) || 30;
       const chart = ensureAnalyticsChart();
 
@@ -8741,6 +8799,7 @@ panel.innerHTML='<div style="font-weight:800;font-size:0.85rem;color:#7dd3fc;mar
     function renderRocChart(rangeOpt) {
       const range = rangeOpt || getAnalyticsRangeIndices();
       const meta = getMetaByKey(document.getElementById("anaRocTag").value);
+      try { renderCorrTargetsBar_(meta, range, "roc"); } catch (e) {}
       const win = parseInt(document.getElementById("anaRocWin").value, 10) || 60;
       const chart = ensureAnalyticsChart();
 
