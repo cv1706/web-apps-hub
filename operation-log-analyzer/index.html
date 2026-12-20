@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.9.1 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.9.2 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -58,7 +58,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
     }
 
 
-    // V5.9.1: 圖表 tooltip 卡住修復——開任何 modal/overlay、滑鼠離開圖表、Esc 時強制隱藏
+    // V5.9.2: 圖表 tooltip 卡住修復——開任何 modal/overlay、滑鼠離開圖表、Esc 時強制隱藏
     function hideAllChartTooltips_() {
       try {
         const insts = [];
@@ -882,7 +882,7 @@ License: MIT
       z-index: 9999;
     }
 
-    /* V5.9.1: ECharts tooltip 預設 z-index 9999999 會壓過 modal(9999) 且卡住不消失；
+    /* V5.9.2: ECharts tooltip 預設 z-index 9999999 會壓過 modal(9999) 且卡住不消失；
        主圖 tooltip 降至 modal 之下，modal 內圖表 tooltip 維持在 modal 內容之上 */
     .echarts-tooltip { z-index: 9000 !important; }
     .modal-backdrop .echarts-tooltip { z-index: 10000 !important; }
@@ -1154,7 +1154,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.1</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.2</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1735,40 +1735,15 @@ License: MIT
 
         <!-- Tab 6: Glossary & Interpretation Guide -->
         <div id="analyticsGlossaryPane" style="display: none; padding: 6px 4px; color: #e2e8f0; line-height: 1.65;">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px;">
-            <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;">
-              <div style="font-weight: 800; font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px;">一、 趨勢與變化指標</div>
-              <ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1;">
-                <li><b>趨勢斜率（Slope）</b>：線性迴歸計算之平均變化速度（單位／筆）。正值代表長期上升，負值代表長期下降。</li>
-                <li><b>區間淨變化（Δ）</b>：區間內「最後一筆 − 第一筆」，衡量總累積偏移量。</li>
-                <li><b>變化率（dV/dt 與 ΔV）</b>：相鄰兩筆數值差或瞬時變化速度，用於捕捉突波（Spike）與急跌。</li>
-                <li><b>預計觸及紅線（TTL）</b>：依近期斜率線性外推，預估再經幾筆將觸及規格上限或下限。</li>
-              </ul>
-            </div>
-            <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;">
-              <div style="font-weight: 800; font-size: 0.95rem; color: #fbbf24; margin-bottom: 8px;">二、 穩定度與震盪指標</div>
-              <ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1;">
-                <li><b>相鄰點方向反轉率（Flip Rate）</b>：相鄰變化正負反轉比例。過高代表控制閥或迴路可能發生 <b>Hunting（高頻震盪）</b>。</li>
-                <li><b>標準差（σ）</b>：所有數據偏離平均值的離散程度；σ 越小代表運轉越穩定。</li>
-                <li><b>峰谷全距（P-P）</b>：區間內「最大值 − 最小值」，反映最大振幅。</li>
-              </ul>
-            </div>
-            <div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;">
-              <div style="font-weight: 800; font-size: 0.95rem; color: #34d399; margin-bottom: 8px;">三、 關聯性、分佈與物理修正</div>
-              <ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1;">
-                <li><b>相關係數（r）與 R²</b>：|r| &gt;= 0.8 為高度相關，0.4 ~ 0.8 為中度相關，&lt; 0.4 為獨立變化；R² 為 X 解釋 Y 變異之比例。</li>
-                <li><b>四分位數（Q1 / Median / Q3）與 IQR</b>：Q1 至 Q3 涵蓋中間 50% 常態數據，IQR = Q3 − Q1，不易受極端值干擾。</li>
-                <li><b>標準化壓降（ΔP_norm）</b>：依 ΔP_actual × (Q₀ / Q_AIR_CB)² 換算回基準進氣量，消除負載波動造成的誤判。</li>
-              </ul>
-            </div>
-          </div>
+          <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:10px;">詞條統一格式：定義／判斷門檻公式／處置。新功能上線時同步新增對應詞條（交付檢查清單固定項）。</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 16px;"><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #38bdf8; margin-bottom: 8px;">一、趨勢與變化指標</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>趨勢斜率（Slope）</b>：定義—線性迴歸之平均變化速度（單位／天）；判斷—正值長期上升、負值下降，配合 R² 看可信度；處置—斜率朝紅線走且 R² 高時提前安排點檢。</li><li><b>區間淨變化（Δ）</b>：定義—區間最後一筆 − 第一筆；判斷—衡量總累積偏移，與斜率方向互核；處置—偏移大但斜率平緩多為階梯跳變，查切換事件。</li><li><b>變化率（dV/dt、ΔV）</b>：定義—相鄰兩筆差值／瞬時變化速度；判斷—突波（Spike）與急跌偵測，移動均線濾雜訊後看真趨勢；處置—單筆尖峰先查儀表與切換瞬態，勿直接處置製程。</li><li><b>預計觸及紅線（TTL / Time-to-Limit）</b>：定義—依近期斜率線性外推觸及規格上下限之天數；判斷—180 天內觸及才預警，擬合視窗可切換近期 30%／近 10／30 筆／全區間；處置—外推非確定故障日，排巡檢複核而非立即停機。</li><li><b>移動平均（MA）</b>：定義—視窗內平均（如 60 筆）平滑曲線；判斷—原始值細半透明、均線粗實線，交叉與背離看轉折；處置—均線持續偏離原始中位代表趨勢已變。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #fbbf24; margin-bottom: 8px;">二、穩定度、震盪與閥門</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>獵振（Hunting）</b>：定義—控制迴路不穩定，閥門在設定點附近來回大幅擺動停不下來，常見 PB 太小（增益過高）、積分太快、閥門死區／黏滯、量測雜訊；判斷—60 分鐘窗 zigzag 2.5% 計轉折，≥5 週期/hr 且中位振幅 ≥6% 判獵振；正常調節閥翻轉本就 18–45 次/hr，不以翻轉次數單獨判讀；處置—查 PB／積分整定、閥門死區與黏滯、量測雜訊；長期獵振加速閥門磨耗。</li><li><b>飽和（Saturation）</b>：定義—平時調節的閥貼邊全開／全關失去調節能力，PV 與 SV 平行卻閥全開即典型飽和；判斷—中位數 5–95% 的調節閥 ≥98% 或 ≤2% 持續 ≥15 分判飽和（≥60 分二級、≥240 分三級）；常態貼邊閥（如排空閥常關）不判；處置—查負載是否超設計、管路阻塞、控制器輸出與氣源；飽和期間迴路等同開環。</li><li><b>zigzag 轉折計數</b>：定義—忽略小於門檻的抖動、只計方向反轉且振幅達門檻的轉折點；判斷—獵振用 2.5% 門檻計週期與中位振幅；處置—門檻太小會把雜訊當振盪，判讀看振幅不看次數。</li><li><b>相鄰點方向反轉率（Flip Rate）</b>：定義—相鄰變化正負反轉比例；判斷—過高代表迴路可能高頻震盪，與獵振互核；處置—配合振幅判斷，單獨高不處置。</li><li><b>標準差（σ）與峰谷全距（P-P）</b>：定義—σ 為偏離平均的離散程度；P-P＝最大值−最小值；判斷—σ 越小越穩定；P-P 反映最大振幅；處置—σ 漸增代表穩定度劣化，查控制與負載。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #34d399; margin-bottom: 8px;">三、製程判讀（冷箱／前處理）</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>ΔPnorm 正規化壓降</b>：定義—ΔP × (Q0/Q_AIR_CB)²，換算回基準流量 Q0 的壓降，消除負載波動誤判；判斷—冷箱 PT144−PT146、基準比例一級 ×1.086／二級 ×1.186／三級 ×1.320；前處理 PT190−PT144、×1.116／×1.322／×1.566；持續 ≥15 分觸發；Q&lt;0.5Q0 不判讀；處置—看正規化線趨勢與門檻，不看原始與正規化差距；基準依各機台自身紀錄、勿套他機數值。</li><li><b>冷箱冰堵（Icing / CO₂ Plugging）</b>：定義—水分結冰或 CO₂ 乾冰在板翅流道累積，截面積縮小、偏流、傳熱惡化；判斷—冷箱 ΔPnorm 分級＋熱端溫差／露點／LT131／AT116 複合確認；處置—一級縮短再生週期、二級降載補壓規劃 Derime、三級有序停機，嚴禁硬推壓力。</li><li><b>分子篩老化</b>：定義—吸附劑粉化使壓降上升，或孔道中毒使容量衰減、穿透提前；判斷—前處理 ΔPnorm 分級＋AIT119 週期末段抬頭；處置—調慢均壓閥、查除油過濾與排水、縮短再生週期、歲修抽檢粉化率。</li><li><b>露點穿透（Dewpoint Breakthrough）</b>：定義—AIT119 露點上升代表水分／CO₂ 未被吸附、穿透進冷箱；判斷—−90／−75／−65°C 分級、持續 15 分、日峰值連升趨勢預警；AIT119 卡錶時判讀待確認；處置—查再生週期與吸附容量，先確認儀表未卡錶。</li><li><b>熱端溫差（ΔT）</b>：定義—TT142−TT145，主換熱器冷量回收指標；判斷—門檻取規格 5.6／7.6／10.5°C 與各機台基準比例較高者；處置—溫差擴大配合 ΔPnorm 查冰堵與冷量回收，排除環境高溫干擾。</li><li><b>基準（Baseline）與 Q0</b>：定義—各機台穩定區間（Q 在中位 ±15%、非停機）中位數算出的基準流量與基準 ΔPnorm；判斷—可手動微調鎖定；紀錄本身異常時自動基準會把異常當正常；處置—確認正常後鎖定基準，異常紀錄勿重算基準。</li><li><b>基準漂移（跨期老化）</b>：定義—週基準（7 天桶、穩定工況）隨時間的斜率，量化老化速度；判斷—mbar/週、%/週、R²，外推一級門檻穿越週數；有效週 &lt;3 顯示無數據；處置—斜率朝門檻走提前規劃歲修，外推非確定故障日。</li><li><b>異常前兆</b>：定義—事件段前 6 小時露點／溫差／ΔPnorm 斜率特徵 vs 正常窗；判斷—事件 &lt;3 段僅描述不推論；前兆窗含停機標示污染、不可解讀；處置—前兆成立時提高監測頻率，污染窗勿當製程訊號。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #a78bfa; margin-bottom: 8px;">四、儀表核對與數據品質</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>卡錶（Frozen / Stuck）</b>：定義—讀值長時間完全不變，感測器或傳送器失效；判斷—PT/TT/LT/AIT/AT/FT/Q 連續 ≥240 分不變判卡錶；處置—該測點相關警示視為待確認，先修儀表勿處置製程。</li><li><b>漂移（Drift）</b>：定義—冗餘測點差值隨時間緩慢偏移；判斷—冗餘配對（_1/_2、_A/_B 等）偏差 P95 或漂移斜率×天數超門檻（mbar 100、bar 0.1、% 5、°C 2、流量 8%）；處置—安排校正，漂移期間以健康測點為準。</li><li><b>儀表交叉核對</b>：定義—用冗餘測點互比區分真異常與儀表假象；判斷—卡錶／偏差／漂移三類，相關警示標待確認；處置—真異常才處置製程，假象先修儀表。</li><li><b>數據品質</b>：定義—缺口、空白測點、取樣間隔異常；判斷—缺口與空白欄自動標示，空白測點改選有數據者；處置—數據缺口期間結論降級，勿跨缺口外推。</li><li><b>巡檢交叉核對</b>：定義—APSA 巡檢讀值與連續紀錄最近值比對；判斷—|偏差| ≥5% 紅字，主圖菱形標記；處置—偏差大查抄表、單位換算與儀表校正。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #f472b6; margin-bottom: 8px;">五、能效與存量</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>產率比（Yield Ratio）</b>：定義—QN2/Q_AIR_CB，單位進氣的氮氣產出；判斷—Q&gt;0.5×中位流量才計；近期 12hr 中位較前半段基準下降 5／7／10% 分級；處置—下降配合 ΔPnorm／溫差查冰堵、放空內漏、流量計校正。</li><li><b>比功率（Specific Power）</b>：定義—功率／QN2，單位產氣耗電；判斷—無功率／電流測點顯示無電表數據，不造假；處置—上升查空壓機效率與放空損失。</li><li><b>LIN 存量與 runway</b>：定義—液氮液位與依消耗速率推估至 40% 的可用時數；判斷—液位 ≤50／40／35% 分級；消耗較前三段 +20% 警示；處置—runway 短提前安排補液，消耗突增查洩漏與負載。</li><li><b>消耗週期（Δ%、%/天）</b>：定義—補液高點到低點為一段純消耗，Δ%＝低點−高點；判斷—%/天 與上週期比 ±5% 持平，R² 看線性可信度；處置—看 %/天 不看 Δ%（週期長 Δ% 自然大）。</li><li><b>停機／啟動事件</b>：定義—流量歸零與恢復的區段，及 ΔPnorm 前後對照；判斷—Q_AIR_CB &lt; 中位流量 5% 持續 ≥30 分為停機；啟動後 ΔPnorm 降 &gt;5% 疑冰堵融化重置、升 &gt;5% 阻力增加；處置—啟動暫態事件勿當製程異常，阻力上升複核冰堵。</li></ul></div><div style="background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px 16px;"><div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">六、事件、統計與圖表判讀</div><ul style="margin: 0; padding-left: 18px; font-size: 0.84rem; color: #cbd5e1; line-height:1.7;"><li><b>事件段聚合</b>：定義—連續超標合併成一段（起訖／峰值／持續／筆數），間隔 ≤5 筆容忍抖動；判斷—分類上限每類 1,000 段、總量 8,000 段，支援整年度；計數皆為段數；處置—點段定位峰值；原始筆數僅作對照，勿與段數混淆。</li><li><b>相關係數 r 與 R²</b>：定義—r 量連動方向與強度，R² 為 X 解釋 Y 變異比例；判斷—|r|≥0.8 高度、0.4–0.8 中度、&lt;0.4 獨立；衍生測點假相關已排除；處置—相關不等於因果，配合製程知識判讀。</li><li><b>四分位數與 IQR</b>：定義—Q1／中位／Q3 涵蓋中間 50%，IQR＝Q3−Q1；判斷—不易受極端值干擾，箱型圖鬚線外為離群；處置—區分整體偏移與少數離群，停機污染會拉長鬚線。</li><li><b>狀態燈分級</b>：定義—綠正常／黃一級／橘二級／紅三級，單次超標黃燈、連續確認升級；判斷—各機台歷史中位基準、持續時間與複合條件共同判定；處置—先看等級與趨勢箭頭，再點卡看事件清單。</li><li><b>圖形自動解說</b>：定義—規則式即時判讀（連動、斜率、離群、分布），非 AI 生成；判斷—測點／區間變更原子更新，專項行只顯示該測點結論；處置—深度因果見分頁 5 複製 Prompt（含專章）。</li></ul></div></div>
           <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 14px 18px;">
-            <div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">四、 現場標準四步判讀方法</div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: #7dd3fc; margin-bottom: 8px;">現場標準四步判讀方法</div>
             <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: #e2e8f0; line-height: 1.7;">
-              <li><b>看分頁 1（雙 Y 軸疊圖）</b>：確認是否超標、超標方向（高於上限或低於下限），同單位參數已自動對齊刻度。</li>
-              <li><b>看分頁 3（直方圖與箱型圖）</b>：區分是「整體製程偏移」還是「常態正常但少數時段偶發離群」。</li>
-              <li><b>看分頁 4（移動均線與 dV/dt）</b>：濾除單次雜訊後，確認趨勢斜率是持續惡化還是已止跌回穩。</li>
-              <li><b>看分頁 2（XY 散佈與 Top 5 關聯參數）</b>：直接點選「🔥 自動排行 Top 5 關聯參數」，鎖定 |r| 最高的連動測點作為現場查修切入點。</li>
+              <li><b>看狀態燈與事件段</b>：先確認等級、趨勢與事件段，再點卡篩選清單定位峰值。</li>
+              <li><b>看分頁 1（雙 Y 軸疊圖）</b>：確認是否超標與方向，同單位自動對齊刻度，ΔPnorm 看趨勢不看差距。</li>
+              <li><b>看分頁 3／4（分佈與均線）</b>：區分整體偏移或少數離群，濾雜訊後看斜率是惡化或止穩。</li>
+              <li><b>看分頁 2（XY 與 Top 5）</b>：點相關膠囊鎖定連動測點，先排除卡錶／漂移假象再處置製程。</li>
             </ol>
           </div>
         </div>
@@ -1786,7 +1761,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.1</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.9.2</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
