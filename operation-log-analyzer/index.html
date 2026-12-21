@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>工業運轉參數智能檢驗工具 V5.11.0 - Industrial Operation Log Inspector</title>
+  <title>工業運轉參數智能檢驗工具 V5.11.1 - Industrial Operation Log Inspector</title>
   <script>
 
 /*
@@ -1163,7 +1163,7 @@ License: MIT
   <header class="header-bar">
     <div>
       <div class="brand-title">
-        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.11.0</span>
+        工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.11.1</span>
         <span class="badge">離線版 SPA</span>
       </div>
       <div class="header-subtitle">
@@ -1801,7 +1801,7 @@ License: MIT
             #analyticsGuidePane figcaption{font-size:.76rem;color:#94a3b8;margin-top:4px}
             #analyticsGuidePane code{background:#020617;border:1px solid #334155;border-radius:4px;padding:1px 5px;font-size:.8rem;color:#fda4af}
           </style>
-          <div style="font-size:.85rem;color:#94a3b8;margin-bottom:10px;">本介紹對應 V5.11.0 工作台。讀者定位：自己查閱＋同事／新進工程師培訓。圖例含真實畫面截圖與判讀示意圖，文中數字範例來自 YEASHIN／ATC 真實紀錄實跑，僅供理解判讀方式，勿套用到其他機台。</div>
+          <div style="font-size:.85rem;color:#94a3b8;margin-bottom:10px;">本介紹對應 V5.11.1 工作台。讀者定位：自己查閱＋同事／新進工程師培訓。圖例含真實畫面截圖與判讀示意圖，文中數字範例來自 YEASHIN／ATC 真實紀錄實跑，僅供理解判讀方式，勿套用到其他機台。</div>
           <div class="g-nav">
             <button onclick="document.getElementById('guide-s1').scrollIntoView({behavior:'smooth'})">1 定位與前置</button>
             <button onclick="document.getElementById('guide-s2').scrollIntoView({behavior:'smooth'})">2 畫面導覽</button>
@@ -1852,6 +1852,15 @@ License: MIT
               <li><b>圖例開關與 tooltip</b>：點圖例可暫時隱藏曲線看底層；滑鼠停留看該時刻各測點值。手機版六分頁單列橫滑，圖表單指拖曳、雙指縮放。</li>
               <li><b>空白測點</b>：欄位全空的測點會自動跳過、改選有數據者；缺測點的功能顯示「無數據」不造假（例：無電表測點時比功率不顯示數字）。</li>
             </ul>
+                      <div class="g-h2">分析範圍怎麼選（決策表）</div>
+            <table>
+              <tr><th>問題類型</th><th>選全域</th><th>選縮放視窗</th></tr>
+              <tr><td>老化／漂移／週基準</td><td>✅ 需要長區間，週桶才夠多</td><td>✗ 區間太短斜率失真</td></tr>
+              <tr><td>單一事件查因</td><td>△ 背景雜訊多</td><td>✅ 主圖先框事件前後 ±2 小時再進工作台</td></tr>
+              <tr><td>分佈型態</td><td>✅ 看整體工況組成</td><td>✅ 排除停機後看純運轉分佈，兩者對照最有資訊</td></tr>
+              <tr><td>相關係數</td><td>△ 工況混合會灌水 r</td><td>✅ 穩定運轉段的 r 才可信</td></tr>
+            </table>
+            <p><b>膠囊 r 的算法</b>：以目前分析範圍內兩測點逐筆配對算 Pearson 相關係數，衍生測點（如 ΔPnorm 對其母測點、產率比對 QN2）這類數學上必然相關的假相關已排除。r 高只代表「值得點開看」，因果要靠分頁 1 先後順序＋製程知識。負相關膠囊同樣重要：例產率比與 ΔPnorm 負相關，正是冰堵吃產能的證據鏈一環。</p>
           </div>
 
           <div class="g-card" id="guide-s4">
@@ -1876,6 +1885,24 @@ License: MIT
               <li><b>原始 vs ΔPnorm</b>：原始壓降高於 ΔPnorm 多半是流量高於基準 Q0 的正常放大；ΔPnorm 本身抬升才是流道阻力真的變大。Q&lt;0.5Q0 時不判讀 ΔPnorm。</li>
             </ul>
             <div class="g-warn">⚠️ 雙軸假連動：兩軸刻度各自縮放，形狀相似不代表數值相關。先看自動解說的 r 值，再下連動結論；r 低就不要硬湊故事。</div>
+                      <div class="g-h2">操作步驟（標準流程）</div>
+            <ol>
+              <li>左軸選「主角」測點（事件相關或狀態燈指向者）；冷箱機型選冷箱／前處理壓降時，系統自動疊加對應 ΔPnorm 與分級門檻線。</li>
+              <li>看相關膠囊，點最相關者上右軸；或手動選你懷疑的連動對象。</li>
+              <li>先讀自動解說的 r 與連動方向，再看圖找轉折點先後。</li>
+              <li>需要細看時切「縮放視窗」範圍，或在圖上框選放大；匯出 PNG 前先把圖例不需要的曲線關掉。</li>
+            </ol>
+            <div class="g-h2">ΔPnorm 深入：公式、門檻與複合確認</div>
+            <p>公式：<code>ΔPnorm = ΔP × (Q0/Q_AIR_CB)²</code>，冷箱 ΔP＝PT144−PT146、前處理 ΔP＝PT190−PT144。壓降與流量平方成正比，正規化是把不同負載下的壓降換算回基準流量 Q0 同一把尺。Q0 與基準 ΔPnorm 由各機台穩定區間（Q 在中位 ±15%、非停機）中位數算出。</p>
+            <table>
+              <tr><th>項目</th><th>一級</th><th>二級</th><th>三級</th><th>觸發條件</th></tr>
+              <tr><td>冷箱 ΔPnorm（基準比例）</td><td>×1.086</td><td>×1.186</td><td>×1.320</td><td rowspan="2">連續 ≥一級門檻持續 15 分鐘抓成事件段，等級以段內峰值判定；Q&lt;0.5Q0 不判讀</td></tr>
+              <tr><td>前處理 ΔPnorm（基準比例）</td><td>×1.116</td><td>×1.322</td><td>×1.566</td></tr>
+              <tr><td>熱端溫差 TT142−TT145</td><td>5.6–7.5°C</td><td>7.6–10.5°C</td><td>&gt;10.5°C</td><td>門檻取規格與各機台基準比例較高者，排除環境高溫干擾</td></tr>
+              <tr><td>AIT119 露點</td><td>−90°C</td><td>−75°C</td><td>−65°C</td><td>持續 15 分鐘；卡錶時標待確認</td></tr>
+            </table>
+            <p><b>複合確認</b>：冷箱事件若溫差 ≥5.6°C、AIT119 &gt;−90°C、LT131 波動 &gt;20%、AT116 &gt;1 ppm 任一成立標「已確認」，否則「待確認」（不擋警示）。判讀順序：ΔPnorm 碰門檻只是入場券，複合條件決定可信度，週基準斜率決定急迫性。趨勢預警另有條件：近 3 日中位連升、最新日中位 ≥一級門檻 92%、近 7 日斜率推估 7 天內碰門檻，狀態燈顯示趨勢注意——還沒超標就先提醒。</p>
+            <p><b>實例</b>：HTC 某時刻原始冷箱壓降 250.00 mbar、Q=4,016、Q0=3,988，ΔPnorm＝250×(3,988/4,016)²＝246.48 mbar。原始線高於正規化線只是流量高於 Q0 的正常換算，不是冰堵；看正規化線本身是否持續上升並逼近門檻。</p>
           </div>
 
           <div class="g-card" id="guide-s5">
@@ -1898,6 +1925,15 @@ License: MIT
               <li><b>離群比例</b>：自動解說會報離群點佔比；比例高先想工況混合（運轉＋停機混在一起），切縮放視窗或登記已知停機後再看。</li>
             </ul>
             <div class="g-warn">⚠️ 相關不等於因果：兩測點都受第三因素（負載、環境溫度）驅動時 r 也會高。配合分頁 1 的先後順序與製程知識再判讀。</div>
+                      <div class="g-h2">r 分級與斜率讀法</div>
+            <table>
+              <tr><th>|r|</th><th>判讀</th><th>下一步</th></tr>
+              <tr><td>≥0.8</td><td>高度連動</td><td>回分頁 1 看先後順序，判斷誰驅動誰</td></tr>
+              <tr><td>0.4–0.8</td><td>中度連動</td><td>可能有第三因素，切穩定運轉段重算</td></tr>
+              <tr><td>&lt;0.4</td><td>近乎獨立</td><td>不要硬湊因果，換膠囊下一個候選</td></tr>
+            </table>
+            <p><b>斜率帶單位讀</b>：例 X=Q_AIR_CB、Y=原始壓降，斜率單位 mbar/(Nm³/h)。流道潔淨時壓降應與流量平方成正比，散佈呈上彎曲線；若同一流量下壓降整體墊高（點雲上移），就是阻力增加——這正是 ΔPnorm 要抓的訊號，散佈圖是它的視覺驗證。斜率變陡但截距不變 vs 截距墊高但斜率不變，處置方向不同：前者查流道截面積縮小，後者查基準偏移或儀表零點。</p>
+            <p><b>離群處理流程</b>：離群比例高→先切縮放視窗排除停機／啟動段→仍離群→用事件查核快搜調閱離群時刻→確認是切換瞬態就登記已知停機或標註，是真異常就進事件清單追蹤。不要為了讓 r 好看而刪數據。</p>
           </div>
 
           <div class="g-card" id="guide-s6">
@@ -1920,6 +1956,16 @@ License: MIT
               <li><b>箱型比較</b>：同單位多測點並列，IQR 最寬者波動最大；全距超過 IQR 8 倍＝鬚線被停機／異常段拉歪，比較前先排除非運轉段。</li>
             </ul>
             <div class="g-tip">✅ 實務順序：先看型態（雙峰／定值／長尾）排除數據問題，再看中位數水準是否偏移，最後才談製程處置。</div>
+                      <div class="g-h2">型態判讀對照表</div>
+            <table>
+              <tr><th>型態</th><th>可能原因</th><th>驗證方法</th></tr>
+              <tr><td>單峰對稱、Mean≈Median</td><td>穩定運轉</td><td>中位數與基準比，偏移 &lt;5% 視為正常</td></tr>
+              <tr><td>雙峰</td><td>兩種工況混合（運轉＋停機、兩種負載）</td><td>登記已知停機或切縮放視窗後應變單峰</td></tr>
+              <tr><td>右偏長尾（Mean&gt;Median）</td><td>少數高值時段（異常段、啟動尖峰）</td><td>查事件清單高值時刻，判讀以中位數為準</td></tr>
+              <tr><td>幾乎定值、IQR 極小</td><td>卡錶／量程下限／訊號凍結</td><td>連續 ≥240 分鐘不變判卡錶；相關警示標待確認</td></tr>
+              <tr><td>整體平移、型態不變</td><td>水準真的移了（老化、結垢、基準偏移）</td><td>配合週基準斜率與冗餘測點核對，排除儀表漂移</td></tr>
+            </table>
+            <p><b>IQR 的實務意義</b>：IQR 是中間 50% 數據的寬度，不受極端值干擾。同單位箱型比較時，IQR 最寬的測點波動最大，優先查它的控制迴路；中位數跨距大代表同類測點水準不一致，查安裝位置與校正。鬚線全距超過 IQR 8 倍，箱體已被停機／異常段拉歪，先排除非運轉段再比較，否則結論全是污染。</p>
           </div>
 
           <div class="g-card" id="guide-s7">
@@ -1942,6 +1988,13 @@ License: MIT
               <li><b>跳變時刻</b>：最大單步跳升／跳降的時刻與幅度會列出；跳變大於 IQR 時優先查該時刻的閥門動作與事件，單筆尖峰先查儀表與切換瞬態，勿直接處置製程。</li>
               <li><b>方向反轉率</b>：相鄰變化正負反轉比例。&gt;45% 疑迴路震盪（Hunting）或雜訊大，30–45% 控制不算平穩，&lt;30% 訊號平順。獵振正式判讀另有門檻（60 分鐘窗 zigzag 2.5%、≥5 週期/hr 且中位振幅 ≥6%），反轉率只作互核。</li>
             </ul>
+                      <div class="g-h2">視窗與參數選擇</div>
+            <ul>
+              <li><b>移動平均視窗</b>：預設 60 筆（1 分鐘取樣＝1 小時）。看小時級趨勢用 60，看班次級用更大視窗；視窗越大越平滑但轉折延遲越久，均線交叉點不是事件發生點。</li>
+              <li><b>迴歸斜率單位</b>：自動解說給「單位/100 筆」，換算成天要乘上每日筆數（1 分鐘取樣 1,440 筆/天）。斜率方向與均線位移同向、且位移 &gt;0.25×IQR，趨勢才成立。</li>
+              <li><b>dV/dt 跳變處置流程</b>：跳變時刻→事件查核快搜調閱→看同時刻閥位／流量是否同步動作→同步＝切換瞬態，標註即可；不同步且持續＝真異常，進事件清單；單筆尖峰下一筆回復＝儀表雜訊，勿處置製程。</li>
+              <li><b>反轉率與獵振的關係</b>：反轉率 &gt;45% 只是「疑似」，獵振正式門檻是 60 分鐘窗 zigzag 2.5% 計轉折、≥5 週期/hr 且中位振幅 ≥6%。正常調節閥翻轉本就 18–45 次/hr，只看次數會誤報，看振幅才準。</li>
+            </ul>
           </div>
 
           <div class="g-card" id="guide-s8">
@@ -1963,6 +2016,22 @@ License: MIT
               <li><b>分級預警標準表</b>：左欄上方按鈕開啟，冰堵／分子篩四級門檻與處置對照，判讀等級有疑義時以此表為準。</li>
               <li><b>驗證 AI 結論</b>：AI（規則或 LLM）給的每個結論，都要能回到分頁 1–4 的圖上找到證據；找不到證據的結論先標待確認，不要直接排處置。</li>
             </ul>
+                      <div class="g-h2">Prompt 裡有什麼（複製前先知道）</div>
+            <ul>
+              <li>機台 Profile、紀錄區間、基準 Q0 與門檻；狀態燈與事件段彙總（段數、等級、峰值）。</li>
+              <li>第一期專章：獵振／飽和段、儀表卡錶／漂移、產率比與比功率、停機／啟動前後 ΔPnorm 對照。</li>
+              <li>第二期專章：週基準表與老化量化、前兆結論、巡檢偏差；無數據項目明標「請勿推測」。</li>
+              <li>最近一次圖形自動解說，讓 AI 知道你正在看哪張圖。</li>
+              <li>要求 AI 做因果推論並區分真異常／儀表假象——回覆若沒區分，追問它。</li>
+            </ul>
+            <div class="g-h2">TTL 與漂移外推的算法與邊界</div>
+            <p>TTL（預計觸及紅線天數）＝（規格限值 − 目前值）÷ 斜率，斜率由所選視窗線性迴歸。180 天內才預警。邊界：線性外推假設趨勢不變，製程處置、負載改變、季節因素都會讓它失效；TTL 是「排巡檢的優先序」，不是故障日期。週基準漂移同理：斜率朝門檻走才估穿越週數，斜率反向或 R² 極低就不預估，系統不會硬湊日期。</p>
+            <table>
+              <tr><th>漂移 |%/週|</th><th>判讀</th><th>處置節奏</th></tr>
+              <tr><td>&lt;0.2</td><td>基準穩定</td><td>例行監測</td></tr>
+              <tr><td>0.2–0.5</td><td>緩慢漂移</td><td>排程複核，納入歲修清單</td></tr>
+              <tr><td>≥0.5</td><td>明顯漂移</td><td>提前規劃處置，不要等碰門檻</td></tr>
+            </table>
           </div>
 
           <div class="g-card" id="guide-s9">
@@ -1977,6 +2046,15 @@ License: MIT
               <tr><td>停機後異常</td><td>主畫面登記已知停機→重看狀態燈→分頁5 前兆</td><td>啟動後 ΔPnorm 降&gt;5% 疑冰堵融化重置、升&gt;5% 阻力增加</td><td>啟動暫態勿當製程異常；阻力上升複核冰堵</td></tr>
             </table>
             <p>通用四步：<b>看狀態燈與事件段 → 分頁 1 確認超標與方向 → 分頁 3/4 分辨偏移或離群、趨勢惡化或止穩 → 分頁 2 鎖定連動測點</b>，先排除卡錶／漂移假象再處置製程。</p>
+                      <div class="g-h2">資料長度與取樣需求（下結論前先確認）</div>
+            <table>
+              <tr><th>判讀</th><th>最低需求</th><th>建議</th></tr>
+              <tr><td>獵振／飽和</td><td>1 分鐘取樣、連續數小時</td><td>5 分鐘取樣會漏掉週期，獵振結論降級</td></tr>
+              <tr><td>跨期基準漂移</td><td>有效週 ≥3</td><td>連續 30 天起、90 天最佳；單檔上限 50,000 筆，整年度每月分段下載多檔合併</td></tr>
+              <tr><td>異常前兆</td><td>事件段 ≥3</td><td>事件太少僅描述不推論；前兆窗含停機標污染</td></tr>
+              <tr><td>產率比趨勢</td><td>穩定運轉段足夠</td><td>Q&gt;0.5×中位流量才計，低負載段不判</td></tr>
+              <tr><td>儀表卡錶</td><td>連續 ≥240 分鐘不變</td><td>先確認不是量程下限貼底（如 AIT119 −100.3°C）</td></tr>
+            </table>
           </div>
 
           <div class="g-card" id="guide-s10">
@@ -1997,6 +2075,15 @@ License: MIT
               <tr><td>露點全期 −100°C＝吸附效果極佳</td><td>疑卡錶／量程下限，判讀待確認，先修儀表</td></tr>
               <tr><td>AI 報告寫了結論＝可以排處置</td><td>回分頁 1–4 找到圖上證據才算數</td></tr>
             </table>
+                        <div class="g-h2">培訓檢查清單（新進工程師自測）</div>
+            <ol>
+              <li>能說出主畫面與工作台的分工，並先點事件再進工作台。</li>
+              <li>能解釋 ΔPnorm 為什麼要正規化、Q&lt;0.5Q0 為什麼不判讀。</li>
+              <li>看到斜率先看 R²，R² 低不排處置。</li>
+              <li>雙峰先想工況混合、定值先想卡錶、長尾先查事件時刻。</li>
+              <li>AI 結論能回分頁 1–4 找到圖上證據，找不到標待確認。</li>
+              <li>知道各機台基準不可互套、公司數據不送雲端 LLM。</li>
+            </ol>
             <p style="color:#94a3b8;font-size:.8rem;">本介紹隨工作台改版同步更新；新增功能時除專有名詞詞條外，本頁對應章節一併補充（交付檢查固定項）。</p>
           </div>
         </div>
@@ -2014,7 +2101,7 @@ License: MIT
       <div class="modal-header">
         <div>
           <div class="modal-title" style="display: flex; align-items: center; gap: 10px;">
-            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.11.0</span> — 操作使用說明
+            工業運轉參數智能檢驗工具 <span style="font-size:0.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid rgba(56,189,248,0.35);margin-left:6px;vertical-align:middle;">V5.11.1</span> — 操作使用說明
             <span class="help-badge-note">v2.1.0 (2026-12-14)</span>
             <span class="help-badge-note">100% 純前端離線運算</span>
           </div>
