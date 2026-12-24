@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BEYBLADE X 組裝與賽事戰術工具 v11.3</title>
+    <title>BEYBLADE X 組裝與賽事戰術工具 v11.4</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
@@ -64,10 +64,10 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="font-display font-extrabold text-base sm:text-lg tracking-wider bg-gradient-to-r from-cyan-400 via-white to-orange-400 bg-clip-text text-transparent">
-                            BEYBLADE X 組裝與賽事戰術工具 v11.3
+                            BEYBLADE X 組裝與賽事戰術工具 v11.4
                         </h1>
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-500/15 text-orange-300 border border-orange-500/40">
-                            SSOT 真相來源版｜9×9×11 = 891 組
+                            SSOT 真相來源版｜12×9×10 = 1,080 組
                         </span>
                         <span id="save-status-badge" class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
                             已儲存 (初始化中...)
@@ -139,11 +139,11 @@
                 <div class="bg-cyber-card border border-gray-800 rounded-2xl p-4">
                     <div class="text-xs text-gray-400 font-medium">鋼鐵戰刃 (BLADE)</div>
                     <div class="mt-1 flex items-baseline gap-2">
-                        <span id="stat-owned-blades" class="font-display font-extrabold text-2xl text-cyan-400">9</span>
-                        <span class="text-xs text-gray-500">/ <span id="stat-total-blades">101</span> 款收錄</span>
+                        <span id="stat-owned-blades" class="font-display font-extrabold text-2xl text-cyan-400">12</span>
+                        <span class="text-xs text-gray-500">/ <span id="stat-total-blades">102</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-blades" class="bg-cyan-400 h-full transition-all duration-300" style="width: 9%"></div>
+                        <div id="bar-blades" class="bg-cyan-400 h-full transition-all duration-300" style="width: 12%"></div>
                     </div>
                 </div>
 
@@ -161,21 +161,21 @@
                 <div class="bg-cyber-card border border-gray-800 rounded-2xl p-4">
                     <div class="text-xs text-gray-400 font-medium">軸心 (BIT)</div>
                     <div class="mt-1 flex items-baseline gap-2">
-                        <span id="stat-owned-bits" class="font-display font-extrabold text-2xl text-emerald-400">11</span>
+                        <span id="stat-owned-bits" class="font-display font-extrabold text-2xl text-emerald-400">10</span>
                         <span class="text-xs text-gray-500">/ <span id="stat-total-bits">55</span> 款收錄</span>
                     </div>
                     <div class="mt-2 w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                        <div id="bar-bits" class="bg-emerald-400 h-full transition-all duration-300" style="width: 20%"></div>
+                        <div id="bar-bits" class="bg-emerald-400 h-full transition-all duration-300" style="width: 18%"></div>
                     </div>
                 </div>
 
                 <div class="bg-gradient-to-br from-gray-900 to-cyan-950/35 border border-cyan-500/35 rounded-2xl p-4 glow-cyan">
                     <div class="text-xs text-cyan-300 font-medium">備選總排列組合數</div>
                     <div class="mt-1 flex items-baseline gap-1.5">
-                        <span id="stat-total-combos" class="font-display font-extrabold text-2xl sm:text-3xl text-white">891</span>
+                        <span id="stat-total-combos" class="font-display font-extrabold text-2xl sm:text-3xl text-white">1,080</span>
                         <span class="text-xs text-cyan-400 font-bold">種搭配</span>
                     </div>
-                    <div id="stat-formula-text" class="mt-1.5 text-[11px] font-mono text-gray-400">9 × 9 × 11 = 891 組</div>
+                    <div id="stat-formula-text" class="mt-1.5 text-[11px] font-mono text-gray-400">12 × 9 × 10 = 1,080 組</div>
                 </div>
             </section>
 
@@ -301,7 +301,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-800">
                         <div>
                             <h2 class="text-base font-bold text-white">個人零件庫存勾選</h2>
-                            <p class="text-xs text-gray-400 mt-0.5">預設 9 戰刃 / 9 固鎖盤 / 11 軸心（共 891 組），需要更新時再展開</p>
+                            <p class="text-xs text-gray-400 mt-0.5">預設 12 戰刃 / 9 固鎖盤 / 10 軸心（共 1,080 組），需要更新時再展開</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button onclick="toggleInventoryPanel()" id="btn-toggle-inventory" class="px-2.5 py-1.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/40 text-[11px] font-bold transition-all">
@@ -311,7 +311,7 @@
                                 💾 手動儲存
                             </button>
                             <button onclick="resetToDefaultUserInventory()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-[11px] font-bold transition-all">
-                                ↺ 還原預設庫存 (9×9×11)
+                                ↺ 還原預設庫存 (12×9×10)
                             </button>
                         </div>
                     </div>
@@ -375,7 +375,7 @@
                         </div>
                         <div class="px-3 py-1.5 rounded-xl bg-gray-900 border border-gray-700 text-xs">
                             <span class="text-gray-400">備選數量：</span>
-                            <span id="filtered-combos-count" class="font-display font-extrabold text-cyan-400 text-sm">891</span>
+                            <span id="filtered-combos-count" class="font-display font-extrabold text-cyan-400 text-sm">1,080</span>
                             <span class="text-gray-400">組</span>
                         </div>
                     </div>
@@ -746,6 +746,7 @@
                 { id: "b_wyvern_gale", name: "翼龍神翼", rawName: "UX-10-03 翼龍神翼 (Wyvern Gale)", type: "Stamina", weight: 32.0, score: 86, variants: ["UX-10-03", "BX-24"] },
                 { id: "b_tyranno_roar", name: "暴龍咆哮", rawName: "UX-15-02 暴龍咆哮 (Tyranno Roar)", type: "Attack", weight: 36.5, score: 94, variants: ["UX-15-02"] },
                 { id: "b_knight_lance", name: "騎士長槍", rawName: "BX-13 騎士長槍 (Knight Lance)", type: "Defense", weight: 34.4, score: 88, variants: ["BX-13", "BX-24"] },
+                { id: "b_knight_mail", name: "騎士圓甲", rawName: "UX-10 騎士圓甲 (Knight Mail)", type: "Defense", weight: 36.6, score: 94, variants: ["UX-10", "BXG-42"] },
                 { id: "b_hells_scythe_v2", name: "惡魔紅鐮 V2", rawName: "BX 惡魔紅鐮 V2 (Hells Scythe V2)", type: "Balance", weight: 34.8, score: 93, variants: ["BX-04", "BX-48-04"] },
                 { id: "b_dran_sword", name: "蒼龍神劍", rawName: "BX-01 蒼龍神劍 (Dran Sword)", type: "Attack", weight: 35.1, score: 90, variants: ["BX-01", "BXG-49"] },
                 { id: "b_hells_scythe", name: "惡魔紅鐮", rawName: "BX-02 惡魔紅鐮 (Hells Scythe)", type: "Balance", weight: 33.2, score: 91, variants: ["BX-02"] },
@@ -825,7 +826,7 @@
         };
 
         // =========================================================================
-        // 2. 使用者個人已擁有零件預設清單 (`USER_OWNED_PRESET` 9×9×11 = 891 組)
+        // 2. 使用者個人已擁有零件預設清單 (`USER_OWNED_PRESET` 12×9×10 = 1,080 組)
         // =========================================================================
         const USER_OWNED_PRESET = {
             blades: [
@@ -837,48 +838,31 @@
                 "魔導神杖",
                 "鳳凰飛翼",
                 "霜輝銀狼",
-                "惡魔紅鐮 V2"
+                "惡魔紅鐮 V2",
+                "騎士圓甲",
+                "榮耀武神",
+                "蒼龍爆刃"
             ],
             ratchets: [
-                "0-80", "9-80", "3-80", "4-80", "4-50", "5-70", "9-60", "3-60", "0-70"
+                "0-80", "0-70", "3-60", "3-80", "4-50", "4-80", "5-70", "9-60", "9-80"
             ],
             bits: [
-                "WB", "B", "LC", "N", "LF", "DS", "F", "GF", "R", "H", "GN"
+                "WB", "B", "DS", "F", "GF", "GN", "LC", "LF", "N", "R"
             ]
         };
 
         // =========================================================================
-        // 3. 實戰流派設定 (`ARCHETYPE_CONFIG`)
+        // 6. 應用程式狀態管理、模式UI同步、存檔與備份還原 (`beyblade_x_v11_4_data`)
         // =========================================================================
-        const ARCHETYPE_CONFIG = {
-            STAMINA: {
-                title: "🌀 持久消耗流派（Stamina）",
-                desc: "以低摩擦球形／寬球軸搭配圓滑固鎖盤與外周重量戰刃，搶佔盤心拚尾速完勝。",
-                launch: "建議 0° 水平發射，力道 75%~85%。",
-                style: "bg-amber-950/25 border-amber-500/40 text-amber-200",
-                bits: new Set(["B", "WB", "O", "LO", "FB", "DB", "MO"])
-            },
-            LOW_ATTACK: {
-                title: "⚡ 低重心速攻流派（Low Attack）",
-                desc: "鎖定 45~60 高度固鎖盤搭配平面／突擊軸心，開局畫弧鑽進對手下方高速爆裂。",
-                launch: "建議前傾 15°~25°（朝 12 點鐘下壓），力道 95%~100%。",
-                style: "bg-red-950/25 border-red-500/40 text-red-200",
-                bits: new Set(["R", "LR", "F", "LF", "UF", "FF", "GF", "LC", "A"])
-            },
-            DEFENSE: {
-                title: "🛡️ 重裝反擊／控場流派（Defense & Counter）",
-                desc: "利用高防爆抗性軸心與厚重戰刃卸除對手開局猛攻，反彈擊飛或穩守反打。",
-                launch: "建議微向右傾 10°~15°（往 3 點鐘傾），力道 80%~90%。",
-                style: "bg-emerald-950/25 border-emerald-500/40 text-emerald-200",
-                bits: new Set(["H", "N", "GN", "DS", "UN", "W", "HN"])
-            },
-            SURPRISE: {
-                title: "💥 高爆發奇襲流派（Burst / Xtreme）",
-                desc: "運用高齒輪咬合軸心與超重攻擊戰刃，前 5 秒內發動極限加速一擊決勝負。",
-                launch: "建議前傾 20°~25° 大幅下壓，力道 95%~100% 全力強拉。",
-                style: "bg-purple-950/25 border-purple-500/40 text-purple-200",
-                bits: new Set(["GF", "A", "RA", "UF", "LF", "LC", "R"])
-            }
+        const UNIFIED_STORAGE_KEY = "beyblade_x_v11_4_data";
+        const STORAGE_KEYS = {
+            CUSTOM_RAW: "beyx_custom_raw_v11_4",
+            MODE: "beyx_mode_v11_4",
+            INV_DEDUP: "beyx_inv_dedup_v11_4",
+            INV_RAW: "beyx_inv_raw_v11_4",
+            DECK_DEDUP: "beyx_deck_dedup_v11_4",
+            DECK_RAW: "beyx_deck_raw_v11_4",
+            EVENTS: "beyx_events_v11_4"
         };
 
         // =========================================================================
@@ -925,17 +909,37 @@
         }
 
         // =========================================================================
-        // 6. 應用程式狀態管理、模式UI同步、存檔與備份還原 (`beyblade_x_v11_3_data`)
+        // 4.5 實戰流派分類設定 (`ARCHETYPE_CONFIG`)
         // =========================================================================
-        const UNIFIED_STORAGE_KEY = "beyblade_x_v11_3_data";
-        const STORAGE_KEYS = {
-            CUSTOM_RAW: "beyx_custom_raw_v11_3",
-            MODE: "beyx_mode_v11_3",
-            INV_DEDUP: "beyx_inv_dedup_v11_3",
-            INV_RAW: "beyx_inv_raw_v11_3",
-            DECK_DEDUP: "beyx_deck_dedup_v11_3",
-            DECK_RAW: "beyx_deck_raw_v11_3",
-            EVENTS: "beyx_events_v11_3"
+        const ARCHETYPE_CONFIG = {
+            STAMINA: {
+                title: "🌀 持久消耗流（Stamina）",
+                desc: "以高外周重量與低摩擦球形軸心為核心，透過穩定的盤心旋轉與尾速優勢消耗對手體力贏得旋轉勝利（Spin Finish）。",
+                launch: "建議 0° 水平（平行盤面）發射，力道 75%~85%，避免過度暴衝造成落地摩擦損耗。",
+                style: "bg-amber-950/30 border-amber-500/40 text-amber-200",
+                bits: new Set(["B", "WB", "O", "LO", "FB", "DB", "MO"])
+            },
+            LOW_ATTACK: {
+                title: "⚡ 低重心速攻流（Low Attack）",
+                desc: "搭配 60 以下低重心固鎖盤與高機動平軸（R / LF / F），鑽入對手防線下方發動高速 Xtreme Dash 擊飛或爆裂。",
+                launch: "建議前傾 15°~25°（朝 12 點鐘下壓，落地往左 9 點鐘畫弧切入），力道 95%~100%。",
+                style: "bg-red-950/30 border-red-500/40 text-red-200",
+                bits: new Set(["R", "LR", "F", "LF", "LC", "UF", "FF", "A", "GF"])
+            },
+            DEFENSE: {
+                title: "🛡️ 重裝反擊控場流（Defense / Counter）",
+                desc: "利用高抗爆軸心（H / DS / N / GN）與厚重裝甲卸除對手開局猛攻，等待對手失衡後順勢反打。",
+                launch: "建議微向右傾 10°~15°（往 3 點鐘傾，落地退半步避戰），力道 80%~90%。",
+                style: "bg-emerald-950/30 border-emerald-500/40 text-emerald-200",
+                bits: new Set(["H", "DS", "N", "GN", "UN", "W", "WB"])
+            },
+            SURPRISE: {
+                title: "💥 高爆發奇襲流（Burst / Extreme）",
+                desc: "使用齒輪咬合極強或爆發力極高的攻擊軸（GF / A / UF），在開局前 5 秒搶佔極限軌道尋求一擊 KO。",
+                launch: "建議大幅前傾 20°~25°（防止開局直線衝進口袋），全力強拉 95%~100%。",
+                style: "bg-purple-950/30 border-purple-500/40 text-purple-200",
+                bits: new Set(["GF", "A", "UF", "FF", "LC", "LF", "R", "LR"])
+            }
         };
 
         // =========================================================================
@@ -1083,7 +1087,7 @@
                 localStorage.setItem(STORAGE_KEYS.MODE, state.mode);
 
                 const unifiedPayload = {
-                    version: "v11.3",
+                    version: "v11.4",
                     savedAt: nowStr,
                     mode: state.mode,
                     invDedup: JSON.parse(localStorage.getItem(STORAGE_KEYS.INV_DEDUP) || "null"),
@@ -1116,7 +1120,7 @@
 
                 const backupData = {
                     app: "BEYBLADE_X_BUILDER",
-                    version: "v11.3",
+                    version: "v11.4",
                     exportedAt: formatNowTimestamp(),
                     mode: state.mode,
                     ownedPartNames: {
@@ -1380,7 +1384,7 @@
             autoBuildBestDeck(false);
             refreshAllUI();
             saveStateToStorage(false);
-            showToast("已還原為最新 9×9×11 = 891 組預設庫存與 T1 競技級 3on3 牌組！", "success");
+            showToast("已還原為最新 12×9×10 = 1,080 組預設庫存與最強 3on3 牌組！", "success");
         }
 
         function refreshAllUI() {
@@ -1857,7 +1861,7 @@
 
         function copyDeckToClipboard() {
             const db = getActiveDB();
-            const lines = ["【BEYBLADE X 3on3 出賽牌組與發射技巧 (v11.3)】"];
+            const lines = ["【BEYBLADE X 3on3 出賽牌組與發射技巧 (v11.4)】"];
             state.deck.forEach((slot, idx) => {
                 if (!slot) {
                     lines.push(`${idx + 1} 號機：(未設定)`);
@@ -2626,7 +2630,7 @@
             return [
                 "BEGIN:VCALENDAR",
                 "VERSION:2.0",
-                "PRODID:-//BEYBLADE X Builder v11.3//Event Calendar//ZH",
+                "PRODID:-//BEYBLADE X Builder v11.4//Event Calendar//ZH",
                 "CALSCALE:GREGORIAN",
                 ...vevents,
                 "END:VCALENDAR"
